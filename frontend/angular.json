@@ -35,7 +35,12 @@
                 "output": "ng-card-table"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "@fontsource/cinzel/600.css",
+              "@fontsource/cinzel/700.css",
+              "@fontsource/lato/400.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

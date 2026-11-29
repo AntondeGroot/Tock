@@ -375,6 +375,13 @@ async function openBoard(browser: Browser, sessionId: string, device: Device): P
   await ctx.addCookies([{ name: 'playerid', value: VIEWER, url: UI }]);
   const page = await ctx.newPage();
   await page.goto(`/?sessionid=${sessionId}&playerid=${VIEWER}`);
+  // Everything that loops (card sheen and pulse, landing-tile pulse, turn dot, title shine) is
+  // switched off from the start, so the page reaches its final, still look long before the shot.
+  // Freezing them only at the shot (`animations: 'disabled'` alone) re-paints those layers in its
+  // last instant, and their edges then come out a few pixels different from run to run.
+  await page.addStyleTag({
+    content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+  });
   await page.waitForSelector('ct-card.card', { timeout: 30_000 });
   await page.waitForSelector('.tile', { timeout: 30_000 });
   await page.waitForSelector('ct-card.card.face-down', { timeout: 30_000 });
