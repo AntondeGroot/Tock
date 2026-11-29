@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * Smoke tests for the preview HTML endpoints.
@@ -16,7 +16,7 @@ import org.springframework.web.client.RestTemplate;
  */
 class PreviewApiTest extends BaseUnitTest {
 
-  private final RestTemplate rest = new RestTemplate();
+  private final RestClient rest = RestClient.create();
   private static final String BASE = "http://localhost:4200/preview/";
 
   private static final List<String> SCENARIOS = List.of(
@@ -25,7 +25,7 @@ class PreviewApiTest extends BaseUnitTest {
   @Test
   void allScenarios_return200_withHtmlBody() {
     for (String scenario : SCENARIOS) {
-      ResponseEntity<String> resp = rest.getForEntity(BASE + scenario, String.class);
+      ResponseEntity<String> resp = rest.get().uri(BASE + scenario).retrieve().toEntity(String.class);
       assertEquals(200, resp.getStatusCode().value(),
           "Expected 200 for: " + scenario);
       String body = resp.getBody();
@@ -39,7 +39,7 @@ class PreviewApiTest extends BaseUnitTest {
 
   @Test
   void listPage_returns200_withAllScenarioLinks() {
-    ResponseEntity<String> resp = rest.getForEntity("http://localhost:4200/preview", String.class);
+    ResponseEntity<String> resp = rest.get().uri("http://localhost:4200/preview").retrieve().toEntity(String.class);
     assertEquals(200, resp.getStatusCode().value());
     String body = resp.getBody();
     assertNotNull(body);
@@ -51,7 +51,7 @@ class PreviewApiTest extends BaseUnitTest {
 
   @Test
   void cardsScenario_hasPlayerLink_forActivePlayer() {
-    ResponseEntity<String> resp = rest.getForEntity(BASE + "cards", String.class);
+    ResponseEntity<String> resp = rest.get().uri(BASE + "cards").retrieve().toEntity(String.class);
     String body = resp.getBody();
     assertNotNull(body);
     assertTrue(body.contains("your turn"), "Expected active-player label in cards scenario");
@@ -60,7 +60,7 @@ class PreviewApiTest extends BaseUnitTest {
 
   @Test
   void medalsScenario_hasPlayerLinks_forAllThreePlayers() {
-    ResponseEntity<String> resp = rest.getForEntity(BASE + "medals", String.class);
+    ResponseEntity<String> resp = rest.get().uri(BASE + "medals").retrieve().toEntity(String.class);
     String body = resp.getBody();
     assertNotNull(body);
     assertTrue(body.contains("Player 1"), "Expected Player 1 link");
@@ -71,6 +71,6 @@ class PreviewApiTest extends BaseUnitTest {
   @Test
   void unknownScenario_returns404() {
     assertThrows(HttpClientErrorException.NotFound.class,
-        () -> rest.getForEntity(BASE + "nonexistent", String.class));
+        () -> rest.get().uri(BASE + "nonexistent").retrieve().toEntity(String.class));
   }
 }

@@ -12,10 +12,11 @@ public class SpringAppSuiteExtension implements BeforeAllCallback {
   public void beforeAll(ExtensionContext context) {
     context.getRoot()
         .getStore(NAMESPACE)
-        .getOrComputeIfAbsent("spring-app", key -> new SpringAppResource(), SpringAppResource.class);
+        .computeIfAbsent("spring-app", key -> new SpringAppResource(), SpringAppResource.class);
   }
 
-  private static class SpringAppResource implements ExtensionContext.Store.CloseableResource {
+  /** JUnit closes AutoCloseable values in the root store once the whole run is done. */
+  private static class SpringAppResource implements AutoCloseable {
     private boolean started = false;
 
     private SpringAppResource() {
