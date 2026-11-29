@@ -7,7 +7,7 @@
   <packaging>pom</packaging>
   <properties>
     <snakeyaml.version>2.7</snakeyaml.version>
-    <spring-boot.version>3.5.16</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
     <spotbugs.version>4.10.5.0</spotbugs.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
@@ -57,10 +57,6 @@
         <groupId>javax.validation</groupId>
         <artifactId>validation-api</artifactId>
         <version>2.0.1.Final</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-validation</artifactId>
       </dependency>
     </dependencies>
   </dependencyManagement>
