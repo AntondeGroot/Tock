@@ -865,6 +865,10 @@ components:
           type: integer
         recommendedStepsPawn2:
           type: integer
+        # Where a refused move runs into trouble: the tile it would land on while another of the
+        # mover's own pawns stands there, or the pawn blocking its path. The board marks them red.
+        blockedTiles:
+          $ref: '#/components/schemas/MoveSet'
     MoveResponse:
       type: object
       description:
@@ -901,6 +905,11 @@ components:
             Optional numeric detail for a rejection — e.g. for MUST_MOVE_EXACT_STEPS it is the
             number of steps the pawn can actually move ("you can only move X steps").
           type: integer
+        # For a refused move, the tile that stops it, so a preview can show where the problem is:
+        # the landing tile when another of the pawn's own player's pawns stands there, or the tile
+        # of the pawn blocking the path (a blockade on a start tile, a pawn in the finish lane).
+        blockedTile:
+          $ref: '#/components/schemas/PositionKey'
 
     CardResponse:
       type: object

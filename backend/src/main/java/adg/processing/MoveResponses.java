@@ -5,6 +5,7 @@ import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRejectionReason;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.MoveResult;
+import com.adg.openapi.model.PositionKey;
 
 /**
  * Helpers for marking a {@link MoveResponse} as rejected. Each returns {@code false} so a guard
@@ -23,6 +24,16 @@ final class MoveResponses {
       MoveResponse response, MoveResult result, MoveRejectionReason reason, Integer detail) {
     response.setRejectionDetail(detail);
     reject(response, result, reason);
+  }
+
+  /**
+   * Refuse a move whose pawn would land on {@code tile}, where another of its own player's pawns
+   * stands — and name that tile, so the preview can mark it as not allowed.
+   */
+  static void rejectOwnPawnOn(MoveResponse response, PositionKey tile) {
+    reject(
+        response, MoveResult.CANNOT_MAKE_MOVE, MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN);
+    response.setBlockedTile(tile);
   }
 
   /**

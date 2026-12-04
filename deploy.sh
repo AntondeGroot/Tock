@@ -82,16 +82,20 @@ kill "$E2E_BACKEND_PID" 2>/dev/null; E2E_BACKEND_PID=""; trap - EXIT
 
 # Tomcat itself is provisioned by the GameRoom project (setup-tomcat.sh); this script only drops
 # the WAR in. keezen.war is served at /keezen, the prefix the Angular app is built for.
-WEBAPPS=/var/lib/tomcat10/webapps
+# The Tomcat that setup-tomcat.sh installs: its unit name is also the name of its folders. Keep it
+# in step with GameRoom: an old version's folders stay behind after an upgrade, so dropping the WAR
+# there succeeds, but nothing serves it.
+TOMCAT=tomcat11
+WEBAPPS=/var/lib/$TOMCAT/webapps
 TOMCAT_URL=http://127.0.0.1:8090
-LOG_FILE=/var/log/tomcat10/keezen.log
+LOG_FILE=/var/log/$TOMCAT/keezen.log
 
-if ! $SSH "test -d $WEBAPPS"; then
-  echo "❌ No Tomcat on $TARGET. Run ./setup-tomcat.sh in the GameRoom project first."
+if ! $SSH "systemctl is-active --quiet $TOMCAT && test -d $WEBAPPS"; then
+  echo "❌ $TOMCAT is not running on $TARGET. Run ./setup-tomcat.sh in the GameRoom project first."
   exit 1
 fi
 
-# Written every deploy. Tomcat's unit only lets the JVM write under /var/log/tomcat10, and a file
+# Written every deploy. Tomcat's unit only lets the JVM write under /var/log/$TOMCAT, and a file
 # of its own keeps Keezen's log apart from the other apps sharing Tomcat's console.
 echo "⚙️  Writing application override config..."
 $SSH "sudo mkdir -p /opt/keezen && sudo tee /opt/keezen/application-override.yaml > /dev/null << 'EOF'
@@ -115,7 +119,7 @@ $SSH "for i in \$(seq 1 90); do
   if [ $WEBAPPS/keezen -nt $WEBAPPS/keezen.war ] && curl -sf -o /dev/null $TOMCAT_URL/keezen/game-options; then exit 0; fi
   sleep 2
 done
-echo '❌ Keezen did not come up in Tomcat. See $LOG_FILE and journalctl -u tomcat10.'
+echo '❌ Keezen did not come up in Tomcat. See $LOG_FILE and journalctl -u $TOMCAT.'
 exit 1"
 
 echo "🧹 Retiring the standalone service..."

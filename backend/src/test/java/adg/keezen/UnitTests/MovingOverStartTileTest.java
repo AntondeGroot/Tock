@@ -69,6 +69,24 @@ class MovingOverStartTileTest {
     assertEquals(new PositionKey("0", 13), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
+  // Without "exact steps" the blockade only turns the pawn around: the move is allowed, so there is
+  // nothing to warn about, and the blockade must not be marked as blocking it.
+  @Test
+  void bouncingOffABlockade_IsAllowed_SoNoTileIsMarkedAsBlocked() {
+    // GIVEN
+    Card card = givePlayerCard(cardsDeck, 0, 2);
+    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 15));
+    placePawnOnNest(gameState, "1", new PositionKey("1", 0));
+
+    // WHEN
+    createMoveRequest(moveMessage, pawn1, card);
+    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+
+    // THEN
+    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
+    assertNull(moveResponse.getBlockedTile());
+  }
+
   @Test
   void movingOverStartTile0_0Forwards_NotPossibleWhenPlayerIsThere_PawnMovesBackwards() {
     // when the pawn is on position 15 and takes two steps it will end up at position 13

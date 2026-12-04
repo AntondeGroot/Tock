@@ -259,4 +259,21 @@ describe('Board turn actions', () => {
     // in the order the server discarded them — the pile's own order, as the cards stack on it
     expect(board.cardTable.pile().map((c) => `${c.suit}_${c.value}`)).toEqual(OPPONENT_FORFEIT);
   });
+
+  // Not a turn action, but the move preview needs this spec's session to reach the server at all.
+  // A refused move comes back with only the tile that stops it: that tile warns in red, and
+  // nothing pulses gold, since there is nowhere the pawn may go.
+  it('marks the tile that stops a refused move in red, without the gold landing pulse', () => {
+    board.selection.selectCard(CARD.uuid);
+    board.selection.selectPawn(PAWN_KEY);
+    http
+      .expectOne(`/moves/${SESSION}/${VIEWER}/test`)
+      .flush({ blockedTiles: [{ playerId: VIEWER, tileNr: 10 }] });
+    fixture.detectChanges();
+
+    const tiles = (cls: string): number =>
+      fixture.nativeElement.querySelectorAll(`.tile.${cls}`).length;
+    expect(tiles('tile-capture-warning')).toBe(1);
+    expect(tiles('tile-highlight-pulse')).toBe(0);
+  });
 });

@@ -185,6 +185,22 @@ class ExactMoveRequiredTest {
   }
 
   @Test
+  void enteringFinish_BlockedByOwnPawnInFinish_NamesThatPawnsTile() {
+    // pawn "1" at (0,13) + 6 steps → would reach (1,19), but its own pawn at (1,16) is in the way
+    // GIVEN
+    Card card = givePlayerCard(cardsDeck, 1, 6);
+    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 13));
+    placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+
+    // WHEN
+    createMoveRequest(moveMessage, pawn1, card);
+    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+
+    // THEN the preview can mark the pawn that blocks the path
+    assertEquals(new PositionKey("1", 16), moveResponse.getBlockedTile());
+  }
+
+  @Test
   void enteringFinish_FirstTileBlockedByOwnPawn_OvershootEntry_CannotMove() {
     // pawn "1" at (0,13) + 6 steps → would reach (1,19) but (1,16) is blocked
     // → without setting: bounces back to (0,11)
