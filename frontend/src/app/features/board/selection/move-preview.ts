@@ -19,6 +19,8 @@ function tileKey(playerId: string, tileNr: number): string {
  */
 export class MovePreview {
   private readonly landingTiles = signal<Set<string>>(new Set());
+  /** Tiles the move would land on but may not: another of the mover's own pawns stands there. */
+  private readonly blockedTiles = signal<Set<string>>(new Set());
 
   constructor(
     private readonly moves: MovesService,
@@ -35,12 +37,18 @@ export class MovePreview {
     return this.landingTiles().has(tileKey(playerId, tileNr));
   }
 
+  /** Whether the previewed move would land on this tile, but may not (an own pawn is there). */
+  isBlocked(playerId: string, tileNr: number): boolean {
+    return this.blockedTiles().has(tileKey(playerId, tileNr));
+  }
+
   /** The previewed landing tiles, as keys — for deriving which of them capture a teammate. */
   readonly tiles = this.landingTiles.asReadonly();
 
   /** Drop the preview: the selection is gone, or a move is being submitted. */
   clear(): void {
     this.landingTiles.set(new Set());
+    this.blockedTiles.set(new Set());
   }
 
   /** Re-run the preview for the current selection. */
@@ -58,6 +66,9 @@ export class MovePreview {
         }
         // Highlight the landing tile(s) — the last tile of each pawn's path.
         this.landingTiles.set(new Set((res.tiles ?? []).map((t) => tileKey(t.playerId, t.tileNr))));
+        this.blockedTiles.set(
+          new Set((res.blockedTiles ?? []).map((t) => tileKey(t.playerId, t.tileNr))),
+        );
       },
       error: () => {
         /* fire-and-forget: errors are non-critical here */

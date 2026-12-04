@@ -104,9 +104,10 @@
   }
 }
 
-// Teammate-capture warning: landing here would send your own side home. Deliberately NOT
-// just "gold but red" — a persistent red ring plus a throbbing fill reads differently in
-// FORM from the gold grow-in disc, so it's distinguishable without relying on hue alone.
+// Landing warning: landing here would send your own side home (a teammate), or isn't allowed at
+// all (another of your own pawns stands there). Deliberately NOT just "gold but red" — a
+// persistent red ring plus a throbbing fill reads differently in FORM from the gold grow-in disc,
+// so it's distinguishable without relying on hue alone.
 .tile-capture-warning::after {
   content: '';
   position: absolute;

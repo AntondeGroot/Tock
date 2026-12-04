@@ -12,9 +12,9 @@
           <div
             class="tile"
             [class.tile-highlight-pulse]="
-              isPreview(t.playerId, t.tileNr) && !isTeammateCapture(t.playerId, t.tileNr)
+              isPreview(t.playerId, t.tileNr) && !isLandingWarning(t.playerId, t.tileNr)
             "
-            [class.tile-capture-warning]="isTeammateCapture(t.playerId, t.tileNr)"
+            [class.tile-capture-warning]="isLandingWarning(t.playerId, t.tileNr)"
             [style.left.%]="t.x / 6"
             [style.top.%]="t.y / 6"
             [style.--tile-color]="t.color"

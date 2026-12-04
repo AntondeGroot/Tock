@@ -47,6 +47,8 @@ describe('teammateCaptureKeys', () => {
 });
 
 describe('teammateCaptureTiles (board projection)', () => {
+  const FIVE = 5;
+  const JACK = 11;
   const players: Player[] = [
     { id: '0', name: 'A', teamId: 0 },
     { id: '1', name: 'B', teamId: 1 },
@@ -62,10 +64,16 @@ describe('teammateCaptureTiles (board projection)', () => {
   it('flags previewed tiles landing on a teammate, not opponents', () => {
     const preview = new Set(['track:5', 'track:8']);
     const pawns = [pawnAt('2', 'track', 5), pawnAt('1', 'track', 8)];
-    expect([...teammateCaptureTiles(preview, pawns, players, '0')]).toEqual(['track:5']);
+    expect([...teammateCaptureTiles(preview, pawns, players, '0', FIVE)]).toEqual(['track:5']);
+  });
+
+  it('does not warn when a Jack switches places with a teammate: no one is sent home', () => {
+    const preview = new Set(['track:5']);
+    const pawns = [pawnAt('2', 'track', 5)];
+    expect(teammateCaptureTiles(preview, pawns, players, '0', JACK).size).toBe(0);
   });
 
   it('is empty without a viewer', () => {
-    expect(teammateCaptureTiles(new Set(['track:5']), [], players, null).size).toBe(0);
+    expect(teammateCaptureTiles(new Set(['track:5']), [], players, null, FIVE).size).toBe(0);
   });
 });

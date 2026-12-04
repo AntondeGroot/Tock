@@ -167,6 +167,7 @@ public class ProcessOnSplit {
       // Surface the reason the first pawn's part of the split could not be made.
       reject(response, moveResponsePawn1.getResult(),
           moveResponsePawn1.getRejectionReason(), moveResponsePawn1.getRejectionDetail());
+      response.setBlockedTile(moveResponsePawn1.getBlockedTile());
       return false;
     }
 
@@ -178,6 +179,7 @@ public class ProcessOnSplit {
       // Surface the reason the second pawn's part of the split could not be made.
       reject(response, moveResponsePawn2.getResult(),
           moveResponsePawn2.getRejectionReason(), moveResponsePawn2.getRejectionDetail());
+      response.setBlockedTile(moveResponsePawn2.getBlockedTile());
       return false;
     }
 

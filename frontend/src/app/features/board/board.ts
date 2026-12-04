@@ -446,10 +446,19 @@ export class Board implements OnInit, OnDestroy {
       this.state()?.pawns ?? [],
       this.state()?.players ?? [],
       this.viewerId,
+      this.selection.cardValue(),
     ),
   );
   protected isTeammateCapture(playerId: string, tileNr: number): boolean {
     return this.teammateCaptureTiles().has(`${playerId}:${tileNr}`);
+  }
+
+  /**
+   * Whether this tile gets the red warning: the move would send a teammate home, or it would land
+   * on another of the mover's own pawns, which isn't allowed at all.
+   */
+  protected isLandingWarning(playerId: string, tileNr: number): boolean {
+    return this.isTeammateCapture(playerId, tileNr) || this.selection.isBlocked(playerId, tileNr);
   }
 
   // Step-box label + input-border colours match each pawn's board highlight colour

@@ -105,6 +105,11 @@ export class MoveSelection {
     return this.preview.has(playerId, tileNr);
   }
 
+  /** Whether the previewed move would land on this tile but may not: an own pawn stands there. */
+  isBlocked(playerId: string, tileNr: number): boolean {
+    return this.preview.isBlocked(playerId, tileNr);
+  }
+
   // ── What the view does ─────────────────────────────────────────────────────
 
   selectCard(uuid: number): void {

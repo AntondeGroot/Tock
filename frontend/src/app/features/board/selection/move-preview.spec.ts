@@ -106,6 +106,21 @@ describe('MovePreview', () => {
     expect(preview.has('1', 4)).toBe(true);
   });
 
+  // A refused move comes back with no landing tiles, only the tile that stops it — the board marks
+  // that one red. Dropping the preview must drop it too, or the red outlives the selection.
+  it('holds the blocked tile of a refused move until the preview is cleared', () => {
+    selection.setPlayerId('1');
+    selection.setCard(SEVEN);
+    selection.addPawn(PAWN_A);
+    moves.answerWith({ blockedTiles: [{ playerId: '1', tileNr: 10 }] });
+    preview.refresh();
+    expect(preview.isBlocked('1', 10)).toBe(true);
+
+    preview.clear();
+
+    expect(preview.isBlocked('1', 10)).toBe(false);
+  });
+
   // Half a move — a card with no pawn, or a pawn the state no longer knows — is not something the
   // server can answer, so the preview must go dark rather than leave the last move's tiles pulsing
   // under a selection that no longer exists.

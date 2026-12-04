@@ -1,5 +1,8 @@
 import { Pawn as ApiPawn, Player } from '../../../api';
 
+/** The Jack's card value: it switches two pawns instead of walking one. */
+const JACK = 11;
+
 /**
  * Team play, step 3: which previewed landing tiles would capture a *teammate's* pawn.
  *
@@ -31,15 +34,17 @@ export function teammateCaptureKeys(
 /**
  * The board's teammate-capture projection: from the previewed tiles + the current pawns/players,
  * the tiles the viewer's move would land on a teammate. Empty without a viewer. The mover is the
- * viewer (you only ever preview your own move).
+ * viewer (you only ever preview your own move). Empty for a Jack too: switching places with a
+ * teammate sends no one home, so there is nothing to warn about.
  */
 export function teammateCaptureTiles(
   previewTiles: Set<string>,
   pawns: ApiPawn[],
   players: Player[],
   viewerId: string | null | undefined,
+  cardValue: number | null,
 ): Set<string> {
-  if (!viewerId) return new Set<string>();
+  if (!viewerId || cardValue === JACK) return new Set<string>();
   const teamOf = (playerId: string) => players.find((p) => p.id === playerId)?.teamId ?? null;
   const occupants = pawns.map((p) => ({
     key: `${p.currentTileId.playerId}:${p.currentTileId.tileNr}`,

@@ -1,6 +1,7 @@
 package adg.keezen.UnitTests;
 
 import static adg.keezen.UnitTests.GameStateUtil.*;
+import static com.adg.openapi.model.MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -66,6 +67,22 @@ class MovingOnBoardSamePlayerBlockingTest {
     // THEN Gamestate is correct
     assertEquals(new PositionKey("0", 9), gameState.getPawn(pawn1).getCurrentTileId());
     assertEquals(new PositionKey("0", 10), gameState.getPawn(pawn2).getCurrentTileId());
+  }
+
+  @Test
+  void landingOnOwnPawn_NamesThatTileAsBlocked() {
+    // GIVEN
+    Card card = givePlayerCard(cardsDeck, 0, 1);
+    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 9));
+    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+
+    // WHEN
+    createMoveRequest(moveMessage, pawn1, card);
+    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+
+    // THEN the preview can mark the tile it would have landed on
+    assertEquals(DESTINATION_OCCUPIED_BY_OWN_PAWN, moveResponse.getRejectionReason());
+    assertEquals(new PositionKey("0", 10), moveResponse.getBlockedTile());
   }
 
   @Test

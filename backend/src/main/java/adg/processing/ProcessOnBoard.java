@@ -70,6 +70,9 @@ public class ProcessOnBoard {
       GameState gs, Pawn pawn1, PositionKey targetTileId, MoveResponse response) {
     if (!gs.canMoveToTile(pawn1, targetTileId)) {
       reject(response, CANNOT_MAKE_MOVE, MoveRejectionReason.START_TILE_OCCUPIED);
+      if (gs.cannotMoveToTileBecauseSamePlayer(pawn1, targetTileId)) {
+        response.setBlockedTile(targetTileId); // the preview marks it as not allowed
+      }
       return false;
     }
     return true;

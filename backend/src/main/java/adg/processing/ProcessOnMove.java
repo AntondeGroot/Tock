@@ -169,6 +169,7 @@ public class ProcessOnMove {
     Log.info("GameState: OnMove: normal route is blocked by a start tile, move backwards");
     if (gs.isExactMoveRequired()) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
+      markBlocker(new PositionKey(gs.nextPlayerId(playerIdOfTile), START_TILE));
       return false;
     }
     next = LAST_TILE - next % LAST_TILE;
@@ -213,6 +214,7 @@ public class ProcessOnMove {
     Log.info("GameState: OnMove: pawn wants to go backwards but is blocked by a start tile, goes forwards");
     if (gs.isExactMoveRequired()) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
+      markBlocker(new PositionKey(playerIdOfTile, START_TILE));
       return false;
     }
     next = -next + 2;
@@ -228,7 +230,7 @@ public class ProcessOnMove {
     if (board.canMoveToTile(pawn1, startTile)) {
       landOnTile(startTile);
     } else if (startTileIsBlockedByOwnPawn(startTile)) {
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN);
+      MoveResponses.rejectOwnPawnOn(response, startTile);
     } else {
       landBeyondBlockadedStartTile();
     }
@@ -241,16 +243,13 @@ public class ProcessOnMove {
 
   /** Three steps back, then the blockade turns the pawn around for its last step. */
   private void landBeyondBlockadedStartTile() {
-    if (gs.isExactMoveRequired()) {
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
+    PositionKey tile2 = new PositionKey(playerIdOfTile, 2);
+    if (!gs.isExactMoveRequired() && board.canMoveToTile(pawn1, tile2)) {
+      landOnTile(tile2);
       return;
     }
-    PositionKey tile2 = new PositionKey(playerIdOfTile, 2);
-    if (board.canMoveToTile(pawn1, tile2)) {
-      landOnTile(tile2);
-    } else {
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
-    }
+    reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
+    markBlocker(new PositionKey(playerIdOfTile, START_TILE));
   }
 
   // ── Route: pawn already on finish ────────────────────────────────────────
@@ -259,6 +258,7 @@ public class ProcessOnMove {
     Log.info("GameState: OnMove: pawn is already on the finish");
     if (board.isPawnTightlyClosedIn(pawn1, currentTileId)) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.PAWN_CLOSED_IN_FINISH);
+      markBlocker(finishTile(currentTileId.getTileNr() + Integer.signum(nrSteps)));
       return;
     }
     if (movesOutOfFinish()) {
@@ -306,11 +306,26 @@ public class ProcessOnMove {
     if (nrSteps < 0) {
       // Bouncing backwards means own pawns box this one in from behind.
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.PAWN_CLOSED_IN_FINISH);
+      markBlocker(nearestPawnBehindInFinish());
       return;
     }
     int highestReachable = board.checkHighestTileNrYouCanMoveTo(pawn1, currentTileId, nrSteps);
     reject(CANNOT_MAKE_MOVE, MoveRejectionReason.MUST_MOVE_EXACT_STEPS,
         highestReachable - currentTileId.getTileNr());
+    markBlocker(finishTile(highestReachable + 1));
+  }
+
+  /** The tile {@code tileNr} of the finish lane the pawn is in. */
+  private PositionKey finishTile(int tileNr) {
+    return new PositionKey(playerIdOfTile, tileNr);
+  }
+
+  /** The first pawn behind this one in its finish lane, or null when there is none. */
+  private PositionKey nearestPawnBehindInFinish() {
+    for (int tileNr = currentTileId.getTileNr() - 1; tileNr > LAST_TILE; tileNr--) {
+      if (board.getPawn(finishTile(tileNr)) != null) return finishTile(tileNr);
+    }
+    return null;
   }
 
   private void executePingPongMove() {
@@ -357,7 +372,7 @@ public class ProcessOnMove {
     }
     if (board.cannotMoveToTileBecauseSamePlayer(pawn1, targetTileId)) {
       gs.clearResponse(response);
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN);
+      MoveResponses.rejectOwnPawnOn(response, targetTileId);
       return;
     }
     landOnTile(targetTileId);
@@ -380,6 +395,7 @@ public class ProcessOnMove {
     if (gs.isExactMoveRequired()) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.MUST_MOVE_EXACT_STEPS,
           highestReachable - currentTileId.getTileNr());
+      markBlocker(new PositionKey(gs.nextPlayerId(playerIdOfTile), highestReachable + 1));
       return false;
     }
     if (highestReachable > LAST_TILE) {
@@ -398,8 +414,21 @@ public class ProcessOnMove {
     trail.add(nextTileId);
     if (board.canMoveToTile(pawn1, nextTileId)) {
       executeMoveAlongTrail(nextTileId);
+    } else if (board.cannotMoveToTileBecauseSamePlayer(pawn1, nextTileId)) {
+      MoveResponses.rejectOwnPawnOn(response, nextTileId);
     } else {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.DESTINATION_BLOCKED);
+      markBlocker(nextTileId);
+    }
+  }
+
+  /**
+   * Name {@code tile} as what stops this move, so the preview can mark where the problem is — but
+   * only when a pawn stands there: the end of the finish lane is a wall with nothing to point at.
+   */
+  private void markBlocker(PositionKey tile) {
+    if (tile != null && board.getPawn(tile) != null) {
+      response.setBlockedTile(tile);
     }
   }
 

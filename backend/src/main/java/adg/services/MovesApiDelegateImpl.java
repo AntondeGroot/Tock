@@ -56,6 +56,9 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
     if (move.getMovePawn2() != null && !move.getMovePawn2().isEmpty()) {
       testMoveResponse.addTilesItem(move.getMovePawn2().getLast());
     }
+    if (move.getBlockedTile() != null) {
+      testMoveResponse.addBlockedTilesItem(move.getBlockedTile());
+    }
 
     // For a 7-split, suggest the allocation that lands a pawn deepest in the finish (the obvious
     // intent). Pawn order is preserved and only valid splits are suggested; null when N/A.

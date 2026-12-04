@@ -1,6 +1,5 @@
 package adg.processing;
 
-import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.PLAYER_DOES_NOT_HAVE_CARD;
 
@@ -69,7 +68,8 @@ public final class MoveExecutor {
       return;
     }
     if (board.cannotMoveToTileBecauseSamePlayer(pawn0, targetTileId)) {
-      rejectMove(gs, response, CANNOT_MAKE_MOVE);
+      gs.clearResponse(response);
+      MoveResponses.rejectOwnPawnOn(response, targetTileId);
       return;
     }
 
