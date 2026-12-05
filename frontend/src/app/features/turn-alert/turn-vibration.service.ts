@@ -22,8 +22,14 @@ export class TurnVibration {
     writeCookie(VIBRATE_COOKIE, enabled ? '1' : '0');
   }
 
-  /** Buzz once — if the player wants it, and the device can. */
+  /**
+   * Buzz once — if the player wants it, and the device can. A browser only lets a page vibrate
+   * once the player has tapped it: before that the call is refused, with an error in the console.
+   * So a game opened on the player's own turn stays quiet until their first tap.
+   */
   yourTurn(): void {
-    if (this.enabled() && 'vibrate' in navigator) navigator.vibrate(BUZZ_MS);
+    // A browser that doesn't say whether the page was tapped: just try.
+    const tapped = navigator.userActivation?.hasBeenActive ?? true;
+    if (this.enabled() && tapped && 'vibrate' in navigator) navigator.vibrate(BUZZ_MS);
   }
 }

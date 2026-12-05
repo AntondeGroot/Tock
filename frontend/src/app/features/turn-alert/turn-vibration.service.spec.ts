@@ -13,6 +13,7 @@ describe('TurnVibration', () => {
 
   afterEach(() => {
     delete (navigator as { vibrate?: unknown }).vibrate;
+    delete (navigator as { userActivation?: unknown }).userActivation;
     document.cookie = 'vibrateOnTurn=; path=/; max-age=0';
   });
 
@@ -28,6 +29,25 @@ describe('TurnVibration', () => {
     TestBed.resetTestingModule();
     TestBed.inject(TurnVibration).yourTurn();
 
+    expect(vibrate).toHaveBeenCalledOnce();
+  });
+
+  // A browser only lets a page vibrate once the player has tapped it; before that it refuses the
+  // call and logs an error. A game opened on the player's own turn therefore doesn't try — the
+  // buzz returns from the first turn after they have touched the page.
+  it("doesn't try to buzz before the player has tapped the page", () => {
+    const userActivation = { hasBeenActive: false };
+    Object.defineProperty(navigator, 'userActivation', {
+      value: userActivation,
+      configurable: true,
+    });
+    const vibration = TestBed.inject(TurnVibration);
+
+    vibration.yourTurn();
+    expect(vibrate).not.toHaveBeenCalled();
+
+    userActivation.hasBeenActive = true;
+    vibration.yourTurn();
     expect(vibrate).toHaveBeenCalledOnce();
   });
 });

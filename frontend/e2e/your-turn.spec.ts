@@ -10,12 +10,17 @@ interface BuzzLog {
   buzzes: number[];
 }
 
-/** Records the page's buzzes instead of vibrating: the test browser has no motor to drive. */
+/**
+ * Records the page's buzzes instead of vibrating: the test browser has no motor to drive. It also
+ * plays a player who has tapped the page before: a browser only lets a page vibrate after a tap,
+ * and the turn here starts as the page opens.
+ */
 async function recordBuzzes(page: Page): Promise<void> {
   await page.context().addInitScript(() => {
     const log = window as unknown as BuzzLog;
     log.buzzes = [];
     navigator.vibrate = (pattern: VibratePattern) => log.buzzes.push(Number(pattern)) > 0;
+    Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: true } });
   });
 }
 
