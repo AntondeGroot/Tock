@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Pawn as ApiPawn, Player } from '../../api';
 import { seatColor } from '../../player-colors';
-import { Pt, buildBoard } from './geometry/board-geometry';
+import { buildBoard } from './geometry/board-geometry';
 import { projectCountBadges, projectNestDiscs, projectPawns, projectTiles } from './board-view';
 import { countBadgeSpot } from './geometry/count-badge';
 import { buildLargeBoard } from './geometry/large/large-board';
@@ -77,29 +77,6 @@ describe('projectPawns', () => {
     const [vm] = projectPawns(geo(), [pawn], PLAYERS, anim);
     expect(vm.x).toBe(12);
     expect(vm.y).toBe(34);
-  });
-
-  // On a large layout a pawn at home stands in one of its nest's small holes, so it is drawn
-  // smaller. That holds while it stands still there: a pawn walking out of the nest — or anywhere
-  // else, here on the track — is drawn at its usual size.
-  it.each([
-    ['standing in its nest', nestPawn('0', 0), new Map<string, Pt>(), true],
-    [
-      'on the track',
-      { ...nestPawn('0', 1), currentTileId: { playerId: '1', tileNr: 3 } },
-      new Map<string, Pt>(),
-      false,
-    ],
-    [
-      'walking out of its nest',
-      nestPawn('0', 2),
-      new Map([[pawnKey({ playerId: '0', pawnNr: 2 }), { x: 1, y: 2 }]]),
-      false,
-    ],
-  ])('tells whether a pawn %s is at home', (_where, pawn, anim, home) => {
-    const [vm] = projectPawns(geo(), [pawn], PLAYERS, anim);
-
-    expect(vm.home).toBe(home);
   });
 
   it('drops a pawn whose tile has no geometry', () => {

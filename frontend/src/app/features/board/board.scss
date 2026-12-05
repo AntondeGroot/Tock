@@ -477,11 +477,6 @@
   filter: brightness(0.55);
 }
 
-// A pawn at home on a large layout stands in one of the nest's holes, 0.8 tiles apart.
-.pawn.pawn--at-home {
-  width: calc(var(--cell, 5.8) * 0.8%);
-}
-
 // Large board, your turn: a gold border round the whole screen. It pulses — a quick flash that
 // fades — three times close together to catch the eye, then once every 4 s until you play.
 // Players who asked for less motion get the border without the pulse.
