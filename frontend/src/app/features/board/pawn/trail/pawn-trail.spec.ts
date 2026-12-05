@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MoveResponse, Pawn } from '../../../../api';
 import { BoardGeometry, Tile } from '../../geometry/board-geometry';
 import { PawnWalk } from '../pawn-animator';
-import { moveTrails } from './pawn-trail';
+import { moveTrails, PawnTrail, postponeTrail, postponeTrailsFrom } from './pawn-trail';
 
 /** Tiles every 10px along one straight row, so at 0.1px/ms the pawn takes 100ms per tile. */
 const rowOfTiles = (count: number): Tile[] =>
@@ -108,5 +108,60 @@ describe('moveTrails', () => {
 
     // THEN each trail has its own owner's colour
     expect(trails.map((t) => t.color)).toEqual(['colour-of-1', 'colour-of-2']);
+  });
+});
+
+describe('postponeTrail', () => {
+  // A trail held back for a late first frame must stay under its pawn all the way: not only its
+  // streak starts later, every tile it lights must light up that much later too.
+  it('starts the trail later, and lights each of its tiles that much later too', () => {
+    // GIVEN a trail starting at 1000ms that lights two tiles, at 1100ms and 1200ms
+    const trail: PawnTrail = {
+      color: '#123456',
+      points: [
+        { x: 0, y: 0 },
+        { x: 20, y: 0 },
+      ],
+      startMs: 1000,
+      durationMs: 200,
+      litTiles: [
+        { x: 10, y: 0, reachedAtMs: 1100 },
+        { x: 20, y: 0, reachedAtMs: 1200 },
+      ],
+      ripple: true,
+    };
+
+    // WHEN it is postponed by 50ms
+    const later = postponeTrail(trail, 50);
+
+    // THEN it starts at 1050ms and lights its tiles at 1150ms and 1250ms; it lasts just as long
+    expect(later.startMs).toBe(1050);
+    expect(later.litTiles.map((tile) => tile.reachedAtMs)).toEqual([1150, 1250]);
+    expect(later.durationMs).toBe(200);
+  });
+});
+
+describe('postponeTrailsFrom', () => {
+  // A new move is held back for its first frame, but a trail from the move before it may still be
+  // fading on the board. That one is already on screen, so it must keep its own timing: pushed
+  // back, it would jump back along the path it already drew.
+  it('holds back only the trails of the move just held, not an older one still fading', () => {
+    // GIVEN a trail still fading from 400ms, and the held move's trails from 1000ms: its pawn's
+    // own, and a captured pawn's that starts when it lands, at 1500ms
+    const trailFrom = (startMs: number): PawnTrail => ({
+      color: '#123456',
+      points: [],
+      startMs,
+      durationMs: 500,
+      litTiles: [],
+      ripple: true,
+    });
+    const trails = [trailFrom(400), trailFrom(1000), trailFrom(1500)];
+
+    // WHEN the move held from 1000ms is drawn first 50ms late
+    const after = postponeTrailsFrom(trails, { fromMs: 1000, byMs: 50 });
+
+    // THEN the fading trail keeps its start, and both of the held move's start 50ms later
+    expect(after.map((trail) => trail.startMs)).toEqual([400, 1050, 1550]);
   });
 });
