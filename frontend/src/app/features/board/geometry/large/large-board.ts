@@ -1,4 +1,4 @@
-import { BOARD_SIZE, BoardGeometry, GeomPlayer, Pt, Tile } from '../board-geometry';
+import { BOARD_SIZE, BoardGeometry, GeomPlayer, Pt, Tile, TileRef } from '../board-geometry';
 import { LargeLayout, largeLayoutFor } from './large-layouts';
 
 const TILES_PER_SECTION = 16;
@@ -42,7 +42,7 @@ export function buildLargeBoard(
     ...finishTiles(loop, layout, seats),
     ...nestTiles(layout, seats),
   ];
-  return toBoard(grid, boardSize);
+  return toBoard(grid, loop.length, boardSize);
 }
 
 /** The player in each seat, seat 0 first: turned so the viewer sits in the layout's viewer seat. */
@@ -108,8 +108,11 @@ function nestTiles(layout: LargeLayout, seats: string[]): GridTile[] {
   });
 }
 
-/** The grid scaled to the board's width, with room for half a pawn round the outer tiles. */
-function toBoard(grid: GridTile[], boardSize: number): BoardGeometry {
+/**
+ * The grid scaled to the board's width, with room for half a pawn round the outer tiles. The grid's
+ * first `trackLength` tiles are the track, in the order the loop runs.
+ */
+function toBoard(grid: GridTile[], trackLength: number, boardSize: number): BoardGeometry {
   const minX = Math.min(...grid.map((t) => t.x)) - MARGIN;
   const minY = Math.min(...grid.map((t) => t.y)) - MARGIN;
   const width = Math.max(...grid.map((t) => t.x)) + MARGIN - minX;
@@ -127,7 +130,26 @@ function toBoard(grid: GridTile[], boardSize: number): BoardGeometry {
       return t && { x: t.x, y: t.y };
     },
     deckSegment: (playerId) => prongMouth(tiles, cell, playerId),
+    trackBetween: (from, to) => trackBetween(tiles.slice(0, trackLength), from, to),
   };
+}
+
+/**
+ * The tiles between two track tiles, the short way round the loop: a move never goes further than
+ * one section between two waypoints, and the loop is at least four sections long.
+ */
+function trackBetween(track: Tile[], from: TileRef, to: TileRef): Pt[] {
+  const indexOf = (ref: TileRef) =>
+    track.findIndex((t) => t.playerId === ref.playerId && t.tileNr === ref.tileNr);
+  const [i, j] = [indexOf(from), indexOf(to)];
+  if (i < 0 || j < 0) return [];
+  const n = track.length;
+  const ahead = (j - i + n) % n;
+  const [step, count] = ahead <= n - ahead ? [1, ahead] : [-1, n - ahead];
+  return Array.from({ length: Math.max(0, count - 1) }, (_, k) => {
+    const t = track[(i + step * (k + 1) + n) % n];
+    return { x: t.x, y: t.y };
+  });
 }
 
 /**

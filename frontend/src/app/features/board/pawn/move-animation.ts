@@ -28,19 +28,24 @@ function entersFinish(path: PositionKey[] | undefined): boolean {
   return !!from && !!to && from.tileNr < FIRST_FINISH_TILE && to.tileNr >= FIRST_FINISH_TILE;
 }
 
-/** A pawn's tile path as the pixel waypoints the animator walks; undefined when it isn't moving. */
+/**
+ * A pawn's tile path as the pixel waypoints the animator walks; undefined when it isn't moving.
+ * Walking the track, on a board with corners of its own, it passes every track tile between the
+ * server's waypoints; otherwise — a Jack switch, a captured pawn flung home — it goes straight.
+ */
 function pawnWalk(
   g: BoardGeometry,
   pawn: ApiPawn | undefined,
   move: PositionKey[] | undefined,
-  delayMs = 0,
+  { delayMs = 0, alongTrack = false } = {},
 ): PawnWalk | undefined {
   if (!pawn || !move) return undefined;
   const points: Pt[] = [];
-  for (const t of move) {
+  move.forEach((t, i) => {
+    if (alongTrack && i > 0) points.push(...(g.trackBetween?.(move[i - 1], t) ?? []));
     const p = g.position(t.playerId, t.tileNr);
     if (p) points.push(p);
-  }
+  });
   return { id: pawnKey(pawn.pawnId), points, delayMs };
 }
 
@@ -49,15 +54,16 @@ function pawnWalk(
  * both at once — and a captured pawn is flung home as its killer arrives on its tile.
  */
 export function moveAnimation(g: BoardGeometry, mr: MoveResponse): MoveAnimation {
-  const pawn1 = pawnWalk(g, mr.pawn1, mr.movePawn1);
-  const pawn2 = pawnWalk(g, mr.pawn2, mr.movePawn2);
+  const alongTrack = mr.moveType !== 'switch';
+  const pawn1 = pawnWalk(g, mr.pawn1, mr.movePawn1, { alongTrack });
+  const pawn2 = pawnWalk(g, mr.pawn2, mr.movePawn2, { alongTrack });
   const killDelay1 = pawn1 ? walkDurationMs(pawn1.points) : 0;
   const killDelay2 = pawn2 ? walkDurationMs(pawn2.points) : 0;
   const walks = [
     pawn1,
     pawn2,
-    pawnWalk(g, mr.pawnKilledByPawn1, mr.movePawnKilledByPawn1, killDelay1),
-    pawnWalk(g, mr.pawnKilledByPawn2, mr.movePawnKilledByPawn2, killDelay2),
+    pawnWalk(g, mr.pawnKilledByPawn1, mr.movePawnKilledByPawn1, { delayMs: killDelay1 }),
+    pawnWalk(g, mr.pawnKilledByPawn2, mr.movePawnKilledByPawn2, { delayMs: killDelay2 }),
   ].filter((w): w is PawnWalk => w !== undefined);
   const finishLandingsMs = [
     { path: mr.movePawn1, landingMs: killDelay1 },

@@ -44,6 +44,18 @@ export interface BoardGeometry {
   position(playerId: string, tileNr: number): Pt | undefined;
   /** The [start, end] pixels of a player's card-deck line (where their hand fans). */
   deckSegment(playerId: string): [Pt, Pt] | undefined;
+  /**
+   * The track tiles a pawn passes walking from one track tile to the other, both ends left out —
+   * for a board whose corners are not where the server puts its waypoints (it sends the cross's).
+   * Absent on the cross itself, where the straight lines between those waypoints follow the track.
+   */
+  trackBetween?(from: TileRef, to: TileRef): Pt[];
+}
+
+/** A tile by its section and number, as the server names it. */
+export interface TileRef {
+  playerId: string;
+  tileNr: number;
 }
 
 /** Matches Point.roundedValue: round to one decimal. */
