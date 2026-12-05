@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Pawn as ApiPawn, Player } from '../../api';
 import { seatColor } from '../../player-colors';
 import { buildBoard } from './geometry/board-geometry';
-import { projectPawns, projectTiles } from './board-view';
+import { projectCountBadges, projectPawns, projectTiles } from './board-view';
+import { countBadgeSpot } from './geometry/count-badge';
 import { pawnKey } from './pawn/pawn-key';
 
 // A real geometry for a 3-player game (viewer = player 0), so the projections are exercised
@@ -85,5 +86,19 @@ describe('projectPawns', () => {
       nestTileId: { playerId: '0', tileNr: -1 },
     };
     expect(projectPawns(geo(), [ghost], PLAYERS, new Map())).toHaveLength(0);
+  });
+});
+
+describe('projectCountBadges', () => {
+  // On the large board each other player's hand shows as a badge: the number of cards they hold,
+  // in their seat colour, on the spot beside their nest. The viewer sees their own hand, so they
+  // get no badge.
+  it('gives each opponent a badge with their card count and colour, and the viewer none', () => {
+    const badges = projectCountBadges(geo(), { '0': 5, '1': 4, '2': 3 }, PLAYERS, '0');
+
+    expect(badges).toEqual([
+      { playerId: '1', ...countBadgeSpot(geo(), '1'), count: 4, color: seatColor(1) },
+      { playerId: '2', ...countBadgeSpot(geo(), '2'), count: 3, color: seatColor(2) },
+    ]);
   });
 });

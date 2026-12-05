@@ -22,6 +22,7 @@ import {
 } from '../../api';
 import { finalize } from 'rxjs';
 import { buildBoard } from './geometry/board-geometry';
+import { fitToTiles } from './geometry/fit-to-tiles';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
 import { turnEdge } from './turn/turn-edge';
@@ -35,7 +36,7 @@ import { TradePanel } from './trade/trade-panel/trade-panel';
 import { highlightForPawn1, highlightForPawn2, stepBoxColor } from './pawn/pawn-highlight';
 import { BoardCardFly } from './cards/board-card-fly';
 import { OpponentFans } from './cards/opponent-fans';
-import { projectPawns, projectTiles } from './board-view';
+import { projectCountBadges, projectPawns, projectTiles } from './board-view';
 import { TeamTradeController } from './trade/team-trade-controller';
 import { GameStateStream } from './game-state-stream';
 import { PawnAnimator } from './pawn/pawn-animator';
@@ -52,6 +53,7 @@ import { hintKeyFor, isSpecialCard } from './cards/special-cards';
 import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
+import { LargeBoard } from '../large-board/large-board.service';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 import { TeamHandoff } from '../team-handoff/team-handoff.service';
 import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
@@ -147,6 +149,8 @@ export class Board implements OnInit, OnDestroy {
   private readonly teamHandoff = inject(TeamHandoff);
   private readonly sound = inject(SoundService);
   private readonly gameStore = inject(GameStore);
+  /** The "Large board" setting: on a phone, a bigger board with card counts instead of fans. */
+  protected readonly largeBoard = inject(LargeBoard);
   private readonly session = resolveGameSession();
   protected readonly sessionId = this.session.sessionId;
   protected readonly viewerId = this.session.playerId;
@@ -156,10 +160,11 @@ export class Board implements OnInit, OnDestroy {
     const s = this.state();
     const viewer = this.viewerId;
     if (!s?.players || !viewer) return undefined;
-    return buildBoard(
+    const board = buildBoard(
       s.players.map((p) => ({ id: p.id, playerInt: p.playerInt! })),
       viewer,
     );
+    return this.largeBoard.active() ? fitToTiles(board) : board;
   });
   protected readonly tiles = computed(() => {
     const g = this.geometry();
@@ -174,6 +179,13 @@ export class Board implements OnInit, OnDestroy {
       : [];
   });
   protected readonly cell = computed(() => this.geometry()?.cellDistance ?? 0);
+  /** On the large board, each opponent's card count beside their nest, where their fan would be. */
+  protected readonly countBadges = computed(() => {
+    const g = this.geometry();
+    const players = this.state()?.players;
+    if (!this.largeBoard.active() || !g || !players) return [];
+    return projectCountBadges(g, this.roundCards.counts(), players, this.viewerId);
+  });
   /** Six or more players: on a phone the board may then use nearly the full width (board.scss). */
   protected readonly bigTable = this.gameStore.bigTable;
   /** Who is on turn — nobody once the game is over, though the server still names the last mover. */
@@ -220,6 +232,7 @@ export class Board implements OnInit, OnDestroy {
     () => this.geometry(),
     this.cardTable,
     this.viewerId,
+    () => this.largeBoard.active(),
   );
   // Bridges Keezen board geometry to the card table for the viewer's own plays and team trades.
   private readonly cardFly = new BoardCardFly(() => this.geometry(), this.cardTable);

@@ -20,7 +20,7 @@ export const API_URL = process.env.E2E_API_URL ?? 'http://localhost:4200';
 // The layout specs each set up their own games once, then only look: every test opens a fresh
 // page in its own viewport and language and measures it, changing nothing on the server. So they
 // can run side by side. Every other spec plays moves on its game and stays one at a time.
-const LAYOUT_SPECS = /(controls|header|hint)-layout\.spec\.ts/;
+const LAYOUT_SPECS = /(controls|header|hint|large-board)-layout\.spec\.ts/;
 // CI's runner has 4 cores, shared with ng serve and the backend: fewer workers there.
 const LAYOUT_WORKERS = process.env.CI ? 2 : 4;
 

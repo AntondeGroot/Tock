@@ -11,6 +11,7 @@ import { HintsQuestion } from './features/card-hints/hints-question/hints-questi
 import { ChatPanel } from './features/chat/chat';
 import { Translations } from './i18n/translations.service';
 import { basePath } from './base-path';
+import { LargeBoard } from './features/large-board/large-board.service';
 
 @Component({
   selector: 'app-root',
@@ -31,6 +32,7 @@ import { basePath } from './base-path';
 })
 export class App {
   protected readonly i18n = inject(Translations);
+  protected readonly largeBoard = inject(LargeBoard);
 
   constructor() {
     // SCSS background images can't read <base href> (CSS url() resolves against the
