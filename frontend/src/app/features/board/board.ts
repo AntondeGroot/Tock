@@ -21,9 +21,9 @@ import {
   TradeService,
 } from '../../api';
 import { finalize } from 'rxjs';
-import { BOARD_SIZE } from './geometry/board-geometry';
-import { boardFor } from './geometry/board-for';
+import { BoardChoice } from './board-choice';
 import { tableLayout } from './cards/table-layout';
+import { PileSlot } from './cards/pile-slot';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
 import { turnEdge } from './turn/turn-edge';
@@ -37,7 +37,7 @@ import { TradePanel } from './trade/trade-panel/trade-panel';
 import { highlightForPawn1, highlightForPawn2, stepBoxColor } from './pawn/pawn-highlight';
 import { BoardCardFly } from './cards/board-card-fly';
 import { OpponentFans } from './cards/opponent-fans';
-import { projectCountBadges, projectNestDiscs, projectPawns, projectTiles } from './board-view';
+import { projectCountBadges, projectPawns, projectTiles } from './board-view';
 import { TeamTradeController } from './trade/team-trade-controller';
 import { GameStateStream } from './game-state-stream';
 import { PawnAnimator } from './pawn/pawn-animator';
@@ -55,6 +55,8 @@ import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
 import { LargeBoard } from '../large-board/large-board.service';
+import { TurnVibration } from '../turn-alert/turn-vibration.service';
+import { TurnStartBuzz } from '../turn-alert/turn-start-buzz';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 import { TeamHandoff } from '../team-handoff/team-handoff.service';
 import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
@@ -62,6 +64,7 @@ import { allPawnsHome, teammateOf } from './selection/team-control';
 import { TransitionSounds } from './feedback/transition-sounds';
 import { RoundCardsAnimator } from './cards/round-cards-animator';
 import { parseCard } from './cards/played-card';
+import { compactFace } from './cards/compact-face';
 
 @Component({
   selector: 'app-board',
@@ -152,32 +155,21 @@ export class Board implements OnInit, OnDestroy {
   private readonly gameStore = inject(GameStore);
   /** The "Large board" setting: on a phone, a bigger board with card counts instead of fans. */
   protected readonly largeBoard = inject(LargeBoard);
+  /** A short buzz as the viewer's turn starts (Settings can turn it off). */
+  private readonly turnStartBuzz = new TurnStartBuzz(inject(TurnVibration));
   private readonly session = resolveGameSession();
   protected readonly sessionId = this.session.sessionId;
   protected readonly viewerId = this.session.playerId;
   private readonly streamUrl = `${basePath()}/gamestates/${this.sessionId}/${this.viewerId}/stream`;
   protected readonly state = signal<GameStatePush | undefined>(undefined);
-  /** The board to draw: the cross, or with the large board on, a large layout or the grown cross. */
-  private readonly chosenBoard = computed(() => {
-    const s = this.state();
-    const viewer = this.viewerId;
-    if (!s?.players || !viewer) return undefined;
-    const seats = s.players.map((p) => ({ id: p.id, playerInt: p.playerInt! }));
-    return boardFor(seats, viewer, this.largeBoard.active());
-  });
-  protected readonly geometry = computed(() => this.chosenBoard()?.geometry);
-  /** On a large layout, the round disc under each player's nest. */
-  protected readonly nestDiscs = computed(() => {
-    const chosen = this.chosenBoard();
-    const players = this.state()?.players;
-    return chosen?.largeLayout && players ? projectNestDiscs(chosen.geometry, players) : [];
-  });
-  /** A large layout's height over its width: its hand, pile and deck lie below and beside it. */
-  private readonly largeLayoutAspect = computed(() => {
-    if (!this.largeBoard.active()) return undefined;
-    const chosen = this.chosenBoard();
-    return chosen?.largeLayout ? chosen.geometry.height / BOARD_SIZE : undefined;
-  });
+  /** Which board to draw — the cross, or a large layout — and what follows from it. */
+  private readonly boardChoice = new BoardChoice(
+    () => this.state(),
+    this.viewerId,
+    () => this.largeBoard.active(),
+  );
+  protected readonly geometry = this.boardChoice.geometry;
+  protected readonly nestDiscs = this.boardChoice.nestDiscs;
   protected readonly tiles = computed(() => {
     const g = this.geometry();
     const s = this.state();
@@ -190,9 +182,8 @@ export class Board implements OnInit, OnDestroy {
       ? projectPawns(g, s.pawns, s.players ?? [], this.pawnAnimator.positions())
       : [];
   });
-  protected readonly cell = computed(() => this.geometry()?.cellDistance ?? 0);
-  /** The board's height in board units: its width is always BOARD_SIZE, a large layout is taller. */
-  protected readonly boardHeight = computed(() => this.geometry()?.height ?? BOARD_SIZE);
+  protected readonly cell = this.boardChoice.cell;
+  protected readonly boardHeight = this.boardChoice.height;
   /** On the large board, each opponent's card count beside their nest, where their fan would be. */
   protected readonly countBadges = computed(() => {
     const g = this.geometry();
@@ -234,7 +225,7 @@ export class Board implements OnInit, OnDestroy {
   // the table back as a constructor argument — without the annotation that cycle infers as `any`.
   protected readonly cardTable: CardTable = new CardTable({
     hand: () => this.hand(),
-    layout: tableLayout(() => this.largeLayoutAspect()),
+    layout: tableLayout(() => this.boardChoice.largeLayoutAspect()),
   });
   // Owns the hand and counts the board renders: it diffs each push into deal-in animations and
   // holds a new round back until the play or forfeit that ended the previous one has settled.
@@ -255,6 +246,12 @@ export class Board implements OnInit, OnDestroy {
   private readonly cardFly = new BoardCardFly(() => this.geometry(), this.cardTable);
   // Which card values get the gold "special" highlight (Ace/Four/Seven/Jack/Queen/King).
   protected readonly isSpecial = isSpecialCard;
+  protected readonly compactFace = compactFace;
+  /** The large layout's pile slot, in the colour of whoever played the top card. */
+  protected readonly pileSlot = new PileSlot(
+    () => this.boardChoice.largeLayoutAspect(),
+    (playerId) => seatColor(this.playerInt(playerId)),
+  );
 
   // Turn-change / medal sounds: fed every push from handleGameState, fires on the transition.
   private readonly transitionSounds = new TransitionSounds(this.sound, this.pawnAnimator);
@@ -281,6 +278,8 @@ export class Board implements OnInit, OnDestroy {
     effect(() => this.syncSelection());
     effect(() => this.reactToOpponentCounts());
     effect(() => this.announceTeamHandoff());
+    effect(() => this.turnStartBuzz.react(this.isMyTurn()));
+    effect(() => this.pileSlot.react(this.roundCards.counts()));
     effect(() => this.teamTrade.reactToOutcome());
   }
 

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Settings } from './settings';
 import { CardHints } from '../../card-hints/card-hints.service';
 import { LargeBoard } from '../../large-board/large-board.service';
+import { TurnVibration } from '../../turn-alert/turn-vibration.service';
 
 describe('Settings', () => {
   let fixture: ComponentFixture<Settings>;
@@ -111,6 +112,30 @@ describe('Settings', () => {
     tap();
     expect(largeBoard.enabled()).toBe(false);
     expect(boardSwitch.getAttribute('aria-checked')).toBe('false');
+  });
+
+  // The buzz on your turn is on until a player turns it off. Like the other switches, it shows its
+  // state to a screen reader, and a tap flips the real setting both ways.
+  it('shows whether the buzz on your turn is on, and a tap turns it off and on again', () => {
+    onTestFinished(() => {
+      document.cookie = 'vibrateOnTurn=; path=/; max-age=0';
+    });
+    const vibration = TestBed.inject(TurnVibration);
+    openSettings();
+    const vibrateSwitch = element().querySelector<HTMLButtonElement>('.settings-switch--vibrate')!;
+    const tap = () => {
+      vibrateSwitch.click();
+      fixture.detectChanges();
+    };
+    expect(vibrateSwitch.getAttribute('aria-checked')).toBe('true');
+
+    tap();
+    expect(vibration.enabled()).toBe(false);
+    expect(vibrateSwitch.getAttribute('aria-checked')).toBe('false');
+
+    tap();
+    expect(vibration.enabled()).toBe(true);
+    expect(vibrateSwitch.getAttribute('aria-checked')).toBe('true');
   });
 
   // The colour screen lives inside the settings dialog. "Done" is the one way out a player needs:

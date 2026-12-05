@@ -47,6 +47,7 @@ export const nb: Dictionary = {
   settingsClose: 'Lukk',
   settingsCardHints: 'Korttips',
   settingsLargeBoard: 'Stort brett',
+  settingsVibrate: 'Vibrer når det er min tur',
   hintsQuestion: 'Trenger du fortsatt korttipsene?',
   hintsQuestionDetail: 'Uten dem blir brettet større. Du kan slå dem på igjen under Innstillinger.',
   hintsKeep: 'Ja, behold dem',

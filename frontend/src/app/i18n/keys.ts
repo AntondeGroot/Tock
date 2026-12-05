@@ -55,6 +55,7 @@ export type TranslationKey =
   | 'settingsClose'
   | 'settingsCardHints'
   | 'settingsLargeBoard'
+  | 'settingsVibrate'
   | 'hintsQuestion'
   | 'hintsQuestionDetail'
   | 'hintsKeep'

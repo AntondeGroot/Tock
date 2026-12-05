@@ -7,6 +7,10 @@
     [style.--board-aspect]="boardHeight() / 600"
     [style.--controls-h.px]="controlsHeight() || null"
   >
+    <!-- Large board, your turn: the whole screen edge pulses gold, so it can't be missed. -->
+    @if (largeBoard.active() && isMyTurn()) {
+      <div class="your-turn-edge" data-testid="your-turn-edge" aria-hidden="true"></div>
+    }
     <div class="stage">
       <div class="board" [style.--cell]="cell() / 6" [style.aspect-ratio]="600 / boardHeight()">
         <app-turn-streak [edge]="turnEdge()" [boardHeight]="boardHeight()" />
@@ -60,13 +64,36 @@
            box so the pile lines up with the board centre. The hand sits below in
            the reserved space (.stage padding). Opponents' hands are here too, as
            face-down fans laid out from the board's own geometry (see opponent-fans.ts). -->
+      <!-- Large layout: the pile's slot left of the hand — a dashed frame while empty, and round
+           the top card a border in the colour of whoever played it. -->
+      @if (pileSlot.slot(); as slot) {
+        <div class="pile-slot-layer" [style.aspect-ratio]="600 / boardHeight()">
+          <div
+            class="pile-slot"
+            data-testid="pile-slot"
+            [class.pile-slot--played]="slot.color"
+            [style.left.%]="slot.x"
+            [style.top]="slot.y + 'cqw'"
+            [style.--seat-color]="slot.color"
+          ></div>
+        </div>
+      }
       <ct-card-layer
         [table]="cardTable"
         [selectedUuid]="selection.cardUuid() ?? null"
         [isSpecial]="isSpecial"
         (cardClick)="selection.selectCard($event)"
         (cardHover)="hoverCard($event)"
+        [face]="largeBoard.active() ? compactCard : null"
       />
+      <!-- Large board: the compact card face — only the rank and one suit symbol, both large. -->
+      <ng-template #compactCard let-card>
+        @let face = compactFace(card);
+        <span class="compact-card" [class.compact-card--red]="face.red">
+          <span class="compact-card__rank">{{ face.rank }}</span>
+          <span class="compact-card__suit">{{ face.suit }}</span>
+        </span>
+      </ng-template>
       <!-- Large board: each opponent's card count, over the small stack their hand lies in. -->
       @if (countBadges().length) {
         <div class="count-badges" [style.aspect-ratio]="600 / boardHeight()">
