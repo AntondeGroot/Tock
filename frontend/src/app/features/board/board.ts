@@ -21,8 +21,9 @@ import {
   TradeService,
 } from '../../api';
 import { finalize } from 'rxjs';
-import { BOARD_SIZE, buildBoard } from './geometry/board-geometry';
-import { fitToTiles } from './geometry/fit-to-tiles';
+import { BOARD_SIZE } from './geometry/board-geometry';
+import { boardFor } from './geometry/board-for';
+import { tableLayout } from './cards/table-layout';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
 import { turnEdge } from './turn/turn-edge';
@@ -36,7 +37,7 @@ import { TradePanel } from './trade/trade-panel/trade-panel';
 import { highlightForPawn1, highlightForPawn2, stepBoxColor } from './pawn/pawn-highlight';
 import { BoardCardFly } from './cards/board-card-fly';
 import { OpponentFans } from './cards/opponent-fans';
-import { projectCountBadges, projectPawns, projectTiles } from './board-view';
+import { projectCountBadges, projectNestDiscs, projectPawns, projectTiles } from './board-view';
 import { TeamTradeController } from './trade/team-trade-controller';
 import { GameStateStream } from './game-state-stream';
 import { PawnAnimator } from './pawn/pawn-animator';
@@ -156,15 +157,26 @@ export class Board implements OnInit, OnDestroy {
   protected readonly viewerId = this.session.playerId;
   private readonly streamUrl = `${basePath()}/gamestates/${this.sessionId}/${this.viewerId}/stream`;
   protected readonly state = signal<GameStatePush | undefined>(undefined);
-  protected readonly geometry = computed(() => {
+  /** The board to draw: the cross, or with the large board on, a large layout or the grown cross. */
+  private readonly chosenBoard = computed(() => {
     const s = this.state();
     const viewer = this.viewerId;
     if (!s?.players || !viewer) return undefined;
-    const board = buildBoard(
-      s.players.map((p) => ({ id: p.id, playerInt: p.playerInt! })),
-      viewer,
-    );
-    return this.largeBoard.active() ? fitToTiles(board) : board;
+    const seats = s.players.map((p) => ({ id: p.id, playerInt: p.playerInt! }));
+    return boardFor(seats, viewer, this.largeBoard.active());
+  });
+  protected readonly geometry = computed(() => this.chosenBoard()?.geometry);
+  /** On a large layout, the round disc under each player's nest. */
+  protected readonly nestDiscs = computed(() => {
+    const chosen = this.chosenBoard();
+    const players = this.state()?.players;
+    return chosen?.largeLayout && players ? projectNestDiscs(chosen.geometry, players) : [];
+  });
+  /** A large layout's height over its width: its hand, pile and deck lie below and beside it. */
+  private readonly largeLayoutAspect = computed(() => {
+    if (!this.largeBoard.active()) return undefined;
+    const chosen = this.chosenBoard();
+    return chosen?.largeLayout ? chosen.geometry.height / BOARD_SIZE : undefined;
   });
   protected readonly tiles = computed(() => {
     const g = this.geometry();
@@ -220,7 +232,10 @@ export class Board implements OnInit, OnDestroy {
   // The helpers below drive it: roundCards deals, cardFly plays and trades, opponentFans moves the
   // other players' cards. Explicitly typed: the hand it reads comes from roundCards, which takes
   // the table back as a constructor argument — without the annotation that cycle infers as `any`.
-  protected readonly cardTable: CardTable = new CardTable({ hand: () => this.hand() });
+  protected readonly cardTable: CardTable = new CardTable({
+    hand: () => this.hand(),
+    layout: tableLayout(() => this.largeLayoutAspect()),
+  });
   // Owns the hand and counts the board renders: it diffs each push into deal-in animations and
   // holds a new round back until the play or forfeit that ended the previous one has settled.
   // A winner's leftover cards are flown off the hand the same way a forfeit flies the whole hand.
