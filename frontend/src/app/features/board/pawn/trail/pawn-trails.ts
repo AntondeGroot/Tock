@@ -56,13 +56,17 @@ export class PawnTrails implements OnDestroy {
   private paint(nowMs: number): void {
     const canvas = this.canvas().nativeElement;
     if (canvas.clientWidth === 0) return; // not laid out: nothing to see, and no size to draw at
-    const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
-    if (canvas.width !== size) canvas.width = canvas.height = size;
+    // A board may be taller than wide; board units are the same size along both axes.
+    const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
+    const width = Math.round(canvas.clientWidth * ratio);
+    const height = Math.round(canvas.clientHeight * ratio);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    ctx.setTransform(size / BOARD_SIZE, 0, 0, size / BOARD_SIZE, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.setTransform(width / BOARD_SIZE, 0, 0, width / BOARD_SIZE, 0, 0);
     for (const trail of this.trails) paintTrail(ctx, trail, nowMs, this.cell());
   }
 }

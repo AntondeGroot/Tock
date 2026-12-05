@@ -51,7 +51,11 @@
 .board {
   position: relative;
   width: 100%;
-  aspect-ratio: 1; // stays square as it shrinks
+  // As wide as the stage; its height follows the layout (aspect-ratio, bound by the component):
+  // square for the usual cross, taller for a large layout. Positions inside are in board units
+  // along the WIDTH for both axes (top in cqw), so a tall board needs no other maths.
+  aspect-ratio: 1;
+  container-type: inline-size;
 }
 
 .tile {
@@ -62,7 +66,7 @@
 
   // diameter = cell minus a small gap (~3px on a 600 board = 0.5%)
   width: calc((var(--cell, 5.8) - 0.5) * 1%);
-  height: calc((var(--cell, 5.8) - 0.5) * 1%);
+  aspect-ratio: 1;
 
   border: 1px solid rgba(0, 0, 0, 0.4);
   border-radius: 50%;
@@ -147,7 +151,7 @@
 .pawn {
   position: absolute;
   width: calc(var(--cell, 5.8) * 1.43%);
-  height: calc(var(--cell, 5.8) * 1.43%);
+  aspect-ratio: 1;
   transform: translate(-50%, -80%);
   box-sizing: border-box;
   cursor: pointer;
@@ -419,6 +423,7 @@
   left: 0;
   width: 100%;
   aspect-ratio: 1;
+  container-type: inline-size;
   pointer-events: none;
   z-index: 1000;
 }

@@ -37,6 +37,8 @@ export interface GeomPlayer {
 
 export interface BoardGeometry {
   tiles: Tile[];
+  /** The board's height in board units; its width is always BOARD_SIZE. Square boards: equal. */
+  height: number;
   cellDistance: number;
   /** Centre pixel of a specific tile, or undefined if it does not exist. */
   position(playerId: string, tileNr: number): Pt | undefined;
@@ -160,6 +162,7 @@ export function buildBoard(
 
   return {
     tiles: rotated,
+    height: boardSize,
     cellDistance: cell,
     position: (playerId, tileNr) => {
       const m = rotated.find((t) => t.playerId === playerId && t.tileNr === tileNr);
