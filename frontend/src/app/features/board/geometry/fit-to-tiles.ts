@@ -28,6 +28,7 @@ export function fitToTiles(g: BoardGeometry, boardSize = BOARD_SIZE): BoardGeome
   const tiles: Tile[] = g.tiles.map((t) => ({ ...t, ...fit(t) }));
   return {
     tiles,
+    height: boardSize,
     cellDistance: g.cellDistance * scale,
     position: (playerId, tileNr) => {
       const p = g.position(playerId, tileNr);

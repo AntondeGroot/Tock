@@ -21,7 +21,7 @@ import {
   TradeService,
 } from '../../api';
 import { finalize } from 'rxjs';
-import { buildBoard } from './geometry/board-geometry';
+import { BOARD_SIZE, buildBoard } from './geometry/board-geometry';
 import { fitToTiles } from './geometry/fit-to-tiles';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
@@ -179,6 +179,8 @@ export class Board implements OnInit, OnDestroy {
       : [];
   });
   protected readonly cell = computed(() => this.geometry()?.cellDistance ?? 0);
+  /** The board's height in board units: its width is always BOARD_SIZE, a large layout is taller. */
+  protected readonly boardHeight = computed(() => this.geometry()?.height ?? BOARD_SIZE);
   /** On the large board, each opponent's card count beside their nest, where their fan would be. */
   protected readonly countBadges = computed(() => {
     const g = this.geometry();

@@ -19,8 +19,10 @@ const GLOW_OVERHANG = 10;
 })
 export class TurnStreak {
   readonly edge = input<TurnEdge | undefined>(undefined);
+  /** The board's height in board units: a board may be taller than wide. */
+  readonly boardHeight = input(BOARD_SIZE);
 
-  protected readonly viewBox = `0 0 ${BOARD_SIZE} ${BOARD_SIZE}`;
+  protected readonly viewBox = computed(() => `0 0 ${BOARD_SIZE} ${this.boardHeight()}`);
 
   /**
    * The current edge as a list of at most one, tracked by player: a new player on turn creates a

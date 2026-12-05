@@ -7,8 +7,8 @@
     [style.--controls-h.px]="controlsHeight() || null"
   >
     <div class="stage">
-      <div class="board" [style.--cell]="cell() / 6">
-        <app-turn-streak [edge]="turnEdge()" />
+      <div class="board" [style.--cell]="cell() / 6" [style.aspect-ratio]="600 / boardHeight()">
+        <app-turn-streak [edge]="turnEdge()" [boardHeight]="boardHeight()" />
         @for (t of tiles(); track t.playerId + ':' + t.tileNr) {
           <div
             class="tile"
@@ -17,7 +17,7 @@
             "
             [class.tile-capture-warning]="isLandingWarning(t.playerId, t.tileNr)"
             [style.left.%]="t.x / 6"
-            [style.top.%]="t.y / 6"
+            [style.top]="t.y / 6 + 'cqw'"
             [style.--tile-color]="t.color"
           ></div>
         }
@@ -38,7 +38,7 @@
                   : undefined
             "
             [style.left.%]="p.x / 6"
-            [style.top.%]="p.y / 6"
+            [style.top]="p.y / 6 + 'cqw'"
             [style.z-index]="p.zIndex"
           />
         }
@@ -57,13 +57,13 @@
       />
       <!-- Large board: each opponent's card count, over the small stack their hand lies in. -->
       @if (countBadges().length) {
-        <div class="count-badges">
+        <div class="count-badges" [style.aspect-ratio]="600 / boardHeight()">
           @for (b of countBadges(); track b.playerId) {
             <div
               class="count-badge"
               [attr.data-testid]="'count-badge-' + b.playerId"
               [style.left.%]="b.x / 6"
-              [style.top.%]="b.y / 6"
+              [style.top]="b.y / 6 + 'cqw'"
               [style.--seat-color]="b.color"
             >
               {{ b.count }}
