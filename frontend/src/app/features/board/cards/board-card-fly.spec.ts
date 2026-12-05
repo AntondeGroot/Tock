@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Card as CardModel } from '../../../api';
 import { CardTable, DEFAULT_LAYOUT } from 'ng-card-table';
 import { BoardCardFly } from './board-card-fly';
+import { countBadgeSpot } from '../geometry/count-badge';
 import { buildBoard } from '../geometry/board-geometry';
 
 // Real geometry (viewer = player 0) so the fan-slot maths matches the app.
@@ -81,6 +82,31 @@ describe('BoardCardFly', () => {
       { suit: 1, value: 1, from: layout.hand(0, 2) },
       // and the king flies in to where it now lies: second of two
       { uuid: 7, suit: 0, value: 13, to: layout.hand(1, 2) },
+    );
+  });
+
+  // On the large board the teammate's hand lies as a small stack under their card-count badge, not
+  // as a fan: the card you give flies to that badge, and the King or Ace you get comes from it.
+  it("on the large board, trades with the stack under the teammate's badge", () => {
+    const stacked = new BoardCardFly(
+      () => geo,
+      table,
+      () => true,
+    );
+    const given: CardModel = { uuid: 3, suit: 1, value: 1 };
+    const received: CardModel = { uuid: 7, suit: 0, value: 13 };
+    hand.set([given]);
+    stacked.noteHand();
+    const spy = vi.spyOn(table, 'tradeSwap');
+
+    hand.set([received]);
+    stacked.tradeSwap('2', received, given);
+
+    const badge = countBadgeSpot(geo, '2')!;
+    expect(spy).toHaveBeenCalledWith(
+      { x: badge.x / 6, y: badge.y / 6, scale: 0.3 },
+      expect.anything(),
+      expect.anything(),
     );
   });
 

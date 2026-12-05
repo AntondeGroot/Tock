@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { CardFace, CardTable, PILE_ZONE, Pos } from 'ng-card-table';
 import {
   BoardGeometry,
@@ -7,6 +8,8 @@ import {
 } from '../geometry/board-geometry';
 import { countBadgeSpot } from '../geometry/count-badge';
 import { parseCard } from './played-card';
+import { Player } from '../../../api';
+import { CountBadgeVM, projectCountBadges } from '../board-view';
 
 /** The card table's zone holding a player's hand, face down. */
 const fanZone = (playerId: string) => `fan:${playerId}`;
@@ -32,6 +35,11 @@ export class OpponentFans {
   private nextUuid = -1_000_000;
   /** Whether a push has been seen: the first one is the table as it stands, not a deal. */
   private seen = false;
+  /**
+   * Per player, how many of their dealt cards are still in the air. A deal sends a hand's cards
+   * off one by one; the card-count badge counts each in as it lands, not the whole hand at once.
+   */
+  private readonly inFlight = signal<Record<string, number>>({});
 
   /**
    * @param stacked whether the large board is on: each hand then lies as one small stack under its
@@ -73,7 +81,10 @@ export class OpponentFans {
     const fresh = this.standInsFor(playerId, count);
     const zone = fanZone(playerId);
     if (seat === null) fresh.forEach((card) => this.table.place(card, zone));
-    else this.table.deal(fresh, { into: zone, delayMs: seat * SEAT_DEAL_MS });
+    else {
+      this.table.deal(fresh, { into: zone, delayMs: seat * SEAT_DEAL_MS });
+      this.countInAsTheyLand(playerId, fresh.length, seat * SEAT_DEAL_MS);
+    }
   }
 
   /**
@@ -153,5 +164,32 @@ export class OpponentFans {
     const spot = g && countBadgeSpot(g, playerId);
     if (!spot) return { x: 0, y: 0 };
     return { x: spot.x / 6, y: spot.y / 6, scale: FAN_SCALE };
+  }
+
+  /**
+   * On the large board, the card-count badge of each other player: the cards their hand holds, as
+   * far as they have landed. None on the usual board, which shows the fans themselves.
+   */
+  badges(counts: Record<string, number>, players: Player[]): CountBadgeVM[] {
+    const g = this.geometry();
+    if (!this.stacked() || !g) return [];
+    const inFlight = this.inFlight();
+    const landed = Object.fromEntries(
+      Object.entries(counts).map(([playerId, n]) => [playerId, n - (inFlight[playerId] ?? 0)]),
+    );
+    return projectCountBadges(g, landed, players, this.viewerId);
+  }
+
+  /**
+   * Count `count` cards dealt to a player as in the air, and each one in as it lands: the table
+   * sends them off `dealStaggerMs` apart, starting after `delayMs`, and each flies `flyMs`.
+   */
+  private countInAsTheyLand(playerId: string, count: number, delayMs: number): void {
+    const { dealStaggerMs, flyMs } = this.table.timing;
+    const add = (n: number) =>
+      this.inFlight.update((all) => ({ ...all, [playerId]: (all[playerId] ?? 0) + n }));
+    add(count);
+    for (let order = 0; order < count; order++)
+      setTimeout(() => add(-1), delayMs + order * dealStaggerMs + flyMs);
   }
 }
