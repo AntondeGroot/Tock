@@ -20,7 +20,8 @@ class PreviewApiTest extends BaseUnitTest {
   private static final String BASE = "http://localhost:4200/preview/";
 
   private static final List<String> SCENARIOS = List.of(
-      "2-players", "3-players", "4-players", "5-players", "8-players", "team", "8-players-teams", "medals", "game-end", "cards");
+      "2-players", "3-players", "4-players", "5-players", "8-players", "team", "8-players-teams", "medals", "game-end", "cards",
+      "large-4-players", "large-6-players", "large-7-players");
 
   @Test
   void allScenarios_return200_withHtmlBody() {
@@ -72,5 +73,25 @@ class PreviewApiTest extends BaseUnitTest {
   void unknownScenario_returns404() {
     assertThrows(HttpClientErrorException.NotFound.class,
         () -> rest.get().uri(BASE + "nonexistent").retrieve().toEntity(String.class));
+  }
+
+  /**
+   * The large-board scenarios open the game straight on the large board: every player link carries
+   * largeboard=1, which the app reads for that visit. The usual scenarios leave the player's own
+   * setting alone.
+   */
+  @Test
+  void largeBoardScenarios_openOnTheLargeBoard_andOthersDoNot() {
+    for (String scenario : List.of("large-4-players", "large-6-players", "large-7-players")) {
+      String body = rest.get().uri(BASE + scenario).retrieve().body(String.class);
+      assertNotNull(body, "Null body for: " + scenario);
+      long links = body.split("sessionid=", -1).length - 1L;
+      long largeLinks = body.split("largeboard=1", -1).length - 1L;
+      assertTrue(links > 0, "Expected player links for: " + scenario);
+      assertEquals(links, largeLinks, "Every player link should open the large board: " + scenario);
+    }
+    String usual = rest.get().uri(BASE + "4-players").retrieve().body(String.class);
+    assertNotNull(usual);
+    assertFalse(usual.contains("largeboard"), "The usual scenarios keep the player's own setting");
   }
 }

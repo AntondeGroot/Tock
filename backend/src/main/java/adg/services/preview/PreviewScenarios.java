@@ -44,7 +44,13 @@ final class PreviewScenarios {
       new Scenario("8-players-teams", "8 players · 4 teams, card trade — the fullest phone layout"),
       new Scenario("medals", "3 players · 1 winner with a medal, others still active"),
       new Scenario("game-end", "2 players · one finished; Player 2's Ace ends the game"),
-      new Scenario("cards", "3 players · active player holds every special card"));
+      new Scenario("cards", "3 players · active player holds every special card"),
+      new Scenario("large-4-players",
+          "4 players · large board (for weaker eyes): the H — open it on a phone or a narrow window"),
+      new Scenario("large-6-players",
+          "6 players · large board: the comb turned on its side, three prongs down each edge"),
+      new Scenario("large-7-players",
+          "7 players · large board: three prongs down each side, yours below"));
 
   private PreviewScenarios() {}
 
@@ -74,6 +80,9 @@ final class PreviewScenarios {
       case "medals" -> setupMedals();
       case "game-end" -> setupGameEnd();
       case "cards" -> setupCards();
+      case "large-4-players" -> onLargeBoard(setup4Players());
+      case "large-6-players" -> onLargeBoard(setup6Players());
+      case "large-7-players" -> onLargeBoard(setup7Players());
       default -> null;
     };
   }
@@ -121,6 +130,32 @@ final class PreviewScenarios {
       movePawn(gs, ids[2], 2, ids[1], 2);
       movePawn(gs, ids[3], 0, ids[4], 7);
       movePawn(gs, ids[4], 0, ids[0], 5);
+    });
+  }
+
+  private static List<PlayerLink> setup6Players() {
+    return setupNPlayers(6, (gs, deck, ids) -> {
+      movePawn(gs, ids[0], 0, ids[1], 6);
+      movePawn(gs, ids[0], 1, ids[4], 10);
+      movePawn(gs, ids[1], 0, ids[2], 3);
+      movePawn(gs, ids[2], 0, ids[3], 12);
+      movePawn(gs, ids[2], 1, ids[0], 9);
+      movePawn(gs, ids[3], 0, ids[5], 4);
+      movePawn(gs, ids[4], 0, ids[0], 2);
+      movePawn(gs, ids[5], 0, ids[1], 13);
+    });
+  }
+
+  private static List<PlayerLink> setup7Players() {
+    return setupNPlayers(7, (gs, deck, ids) -> {
+      movePawn(gs, ids[0], 0, ids[2], 5);
+      movePawn(gs, ids[0], 1, ids[5], 11);
+      movePawn(gs, ids[1], 0, ids[3], 8);
+      movePawn(gs, ids[2], 0, ids[4], 2);
+      movePawn(gs, ids[3], 0, ids[0], 7);
+      movePawn(gs, ids[4], 0, ids[6], 13);
+      movePawn(gs, ids[5], 0, ids[1], 4);
+      movePawn(gs, ids[6], 0, ids[3], 14);
     });
   }
 
@@ -257,6 +292,16 @@ final class PreviewScenarios {
       links.add(new PlayerLink(label, url, isCurrent));
     }
     return links;
+  }
+
+  /**
+   * The same links, each opening the game on the large board for that visit (the app reads
+   * {@code largeboard=1}; it shows on a phone or a window under 700px wide).
+   */
+  private static List<PlayerLink> onLargeBoard(List<PlayerLink> links) {
+    return links.stream()
+        .map(l -> new PlayerLink(l.label(), l.url() + "&largeboard=1", l.isPrimary()))
+        .toList();
   }
 
   private static void movePawn(

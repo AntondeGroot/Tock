@@ -43,6 +43,22 @@ With team play on, an even number of players pairs up with the seat opposite —
 | --- | --- |
 | <img src="readme-images/game-6-players-teams-desktop.png" alt="6 players, in teams, on a computer" width="620"> | <img src="readme-images/game-6-players-teams-mobile.png" alt="6 players, in teams, on a phone" width="200"> |
 
+### The large board, for weaker eyes
+
+With “Large board” switched on in Settings, a phone shows a board made to fill it: the tiles sit twice as far apart, the nests are round, and the other players’ hands are a number beside their nest instead of a fan. Four players play on an H; you sit bottom left, and the gold edge round the screen says it is your turn. It is a setting — with it off, the game looks exactly as above.
+
+| On a phone |
+| --- |
+| <img src="readme-images/large-board-4-players-mobile.png" alt="The large board, for weaker eyes, on a phone" width="200"> |
+
+### The large board with six players
+
+Larger tables get a comb of prongs down both sides of the phone, one for each player, so the tiles stay big however many sit down. The cards are compact — a big rank and suit — and the pile lies beside your hand, framed in the colour of whoever played last.
+
+| On a phone |
+| --- |
+| <img src="readme-images/large-board-6-players-mobile.png" alt="The large board with six players, on a phone" width="200"> |
+
 ### Splitting a seven across two pawns
 
 A seven is the one card you may divide between two of your pawns, in any share that adds up to seven — three steps for one and four for the other here. Pick the card and both pawns, then set the split. Every other pawn is still in its nest, so the only two on the board are the two being moved.
