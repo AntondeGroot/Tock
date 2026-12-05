@@ -9,8 +9,8 @@ import { DEFAULT_LAYOUT, Pos, TableLayout } from 'ng-card-table';
  * and the pile and deck move into the same row, left of the hand, where they cover no tile.
  */
 
-/** A hand card's width, as a share of the board's width (the library's default). */
-const CARD_WIDTH = 100 / 6;
+/** A compact hand card's width, as a share of the board's width (board.scss: --ct-card-width). */
+const CARD_WIDTH = 12.5;
 /** How far below the board's top edge the hand row sits, beyond the board's own height. */
 const HAND_BELOW_BOARD = 16;
 /** The pile's spot in the hand row, from the left edge: room for a card at pile size. */
@@ -27,7 +27,7 @@ const DEFAULT_SPACING = DEFAULT_LAYOUT.hand(1, 2).x - DEFAULT_LAYOUT.hand(0, 2).
  * @param boardAspect the large layout's height over its width, or undefined on the usual board.
  */
 export function tableLayout(boardAspect: () => number | undefined): TableLayout {
-  const row = () => boardAspect()! * 100 + HAND_BELOW_BOARD;
+  const row = () => handRow(boardAspect()!);
   return {
     hand: (index, count) =>
       boardAspect() === undefined
@@ -36,13 +36,27 @@ export function tableLayout(boardAspect: () => number | undefined): TableLayout 
     pile: (index, count) => {
       const pos = DEFAULT_LAYOUT.pile(index, count);
       if (boardAspect() === undefined) return pos;
-      return { ...pos, x: PILE_X + pos.x - DEFAULT_PILE.x, y: row() + pos.y - DEFAULT_PILE.y };
+      const x = PILE_X + pos.x - DEFAULT_PILE.x;
+      return { ...pos, x, y: row() + pos.y - DEFAULT_PILE.y, rot: pileTilt(index) };
     },
     deck: () =>
       boardAspect() === undefined
         ? DEFAULT_LAYOUT.deck(0, 1)
         : { ...DEFAULT_PILE, x: PILE_X, y: row() },
   };
+}
+
+/** The height of a large layout's hand row, in the card layer's %-space. */
+const handRow = (boardAspect: number) => boardAspect * 100 + HAND_BELOW_BOARD;
+
+/** Where a large layout's pile lies — the spot its slot is drawn on — in the card layer's %-space. */
+export function pileSpot(boardAspect: number): { x: number; y: number } {
+  return { x: PILE_X, y: handRow(boardAspect) };
+}
+
+/** A pile card's slight turn, different from the cards just under it: so the earlier plays peek out. */
+function pileTilt(index: number): number {
+  return ((index * 7) % 13) - 6;
 }
 
 /** The `index`-th of `count` hand cards, spread evenly right of the pile, never overlapping. */

@@ -23,6 +23,7 @@ import {
 import { finalize } from 'rxjs';
 import { BoardChoice } from './board-choice';
 import { tableLayout } from './cards/table-layout';
+import { PileSlot } from './cards/pile-slot';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
 import { turnEdge } from './turn/turn-edge';
@@ -63,6 +64,7 @@ import { allPawnsHome, teammateOf } from './selection/team-control';
 import { TransitionSounds } from './feedback/transition-sounds';
 import { RoundCardsAnimator } from './cards/round-cards-animator';
 import { parseCard } from './cards/played-card';
+import { compactFace } from './cards/compact-face';
 
 @Component({
   selector: 'app-board',
@@ -244,6 +246,12 @@ export class Board implements OnInit, OnDestroy {
   private readonly cardFly = new BoardCardFly(() => this.geometry(), this.cardTable);
   // Which card values get the gold "special" highlight (Ace/Four/Seven/Jack/Queen/King).
   protected readonly isSpecial = isSpecialCard;
+  protected readonly compactFace = compactFace;
+  /** The large layout's pile slot, in the colour of whoever played the top card. */
+  protected readonly pileSlot = new PileSlot(
+    () => this.boardChoice.largeLayoutAspect(),
+    (playerId) => seatColor(this.playerInt(playerId)),
+  );
 
   // Turn-change / medal sounds: fed every push from handleGameState, fires on the transition.
   private readonly transitionSounds = new TransitionSounds(this.sound, this.pawnAnimator);
@@ -271,6 +279,7 @@ export class Board implements OnInit, OnDestroy {
     effect(() => this.reactToOpponentCounts());
     effect(() => this.announceTeamHandoff());
     effect(() => this.turnStartBuzz.react(this.isMyTurn()));
+    effect(() => this.pileSlot.react(this.roundCards.counts()));
     effect(() => this.teamTrade.reactToOutcome());
   }
 

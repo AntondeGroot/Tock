@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LAYOUT } from 'ng-card-table';
 import { tableLayout } from './table-layout';
 
-/** A hand card's width, as a share of the board's width. */
-const CARD_WIDTH = 100 / 6;
+/** A compact card's width on a large layout, as a share of the board's width. */
+const CARD_WIDTH = 12.5;
 
 describe('tableLayout', () => {
   // A large layout has track in its middle and is taller than wide (here 1.4 times), so the pile
@@ -28,5 +28,16 @@ describe('tableLayout', () => {
       .forEach((card, i) => expect(card.x - hand[i].x).toBeGreaterThanOrEqual(CARD_WIDTH));
 
     expect(tableLayout(() => undefined).hand(0, 5)).toEqual(DEFAULT_LAYOUT.hand(0, 5));
+  });
+
+  // On the large board the pile's cards lie slightly turned, each a little differently from the
+  // one under it, so the earlier plays peek out from under the top card — never more than a few
+  // degrees, so every card still reads. The cross keeps its pile square.
+  it('turns each pile card a little differently on a large layout', () => {
+    const tilts = [0, 1, 2, 3].map((i) => tableLayout(() => 1.4).pile(i, 4).rot!);
+
+    tilts.slice(1).forEach((tilt, i) => expect(tilt).not.toBe(tilts[i]));
+    for (const tilt of tilts) expect(Math.abs(tilt)).toBeLessThanOrEqual(6);
+    expect(tableLayout(() => undefined).pile(1, 4).rot).toBe(DEFAULT_LAYOUT.pile(1, 4).rot);
   });
 });
