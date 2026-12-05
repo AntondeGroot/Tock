@@ -57,6 +57,18 @@
           </button>
         </div>
         <div class="settings-row">
+          <span class="settings-row-label">{{ i18n.t('settingsLargeBoard') }}</span>
+          <button
+            class="settings-switch settings-switch--large-board"
+            role="switch"
+            [attr.aria-checked]="largeBoard.enabled()"
+            [attr.aria-label]="i18n.t('settingsLargeBoard')"
+            (click)="largeBoard.setEnabled(!largeBoard.enabled())"
+          >
+            <span class="settings-switch__knob"></span>
+          </button>
+        </div>
+        <div class="settings-row">
           <span class="settings-row-label">{{ i18n.t('settingsPawnColors') }}</span>
           <button class="settings-change" (click)="page.set('colors')">
             {{ i18n.t('settingsChange') }}
