@@ -5,6 +5,7 @@ import {
   fanCardBacks,
   opponentsClockwise,
 } from '../geometry/board-geometry';
+import { countBadgeSpot } from '../geometry/count-badge';
 import { parseCard } from './played-card';
 
 /** The card table's zone holding a player's hand, face down. */
@@ -32,10 +33,15 @@ export class OpponentFans {
   /** Whether a push has been seen: the first one is the table as it stands, not a deal. */
   private seen = false;
 
+  /**
+   * @param stacked whether the large board is on: each hand then lies as one small stack under its
+   *     card-count badge, so cards are still dealt to it and played from it.
+   */
   constructor(
     private readonly geometry: () => BoardGeometry | undefined,
     private readonly table: CardTable,
     private readonly viewerId: string | null,
+    private readonly stacked: () => boolean = () => false,
   ) {}
 
   /**
@@ -134,9 +140,18 @@ export class OpponentFans {
 
   /** The `index`-th of `count` backs in a player's fan, in the card layer's %-space. */
   private slot(playerId: string, index: number, count: number): Pos {
+    if (this.stacked()) return this.stackSlot(playerId);
     const segment = this.geometry()?.deckSegment(playerId);
     const back = segment ? fanCardBacks(segment, count)[index] : undefined;
     if (!back) return { x: 0, y: 0 };
     return { x: back.x / 6, y: back.y / 6, rot: back.rotDeg, scale: FAN_SCALE };
+  }
+
+  /** Every back of a stacked hand, on the spot where its card-count badge is drawn over it. */
+  private stackSlot(playerId: string): Pos {
+    const g = this.geometry();
+    const spot = g && countBadgeSpot(g, playerId);
+    if (!spot) return { x: 0, y: 0 };
+    return { x: spot.x / 6, y: spot.y / 6, scale: FAN_SCALE };
   }
 }

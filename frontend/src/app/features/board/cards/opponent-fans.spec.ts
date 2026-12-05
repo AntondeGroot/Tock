@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CardTable, DEFAULT_LAYOUT } from 'ng-card-table';
 import { OpponentFans } from './opponent-fans';
 import { buildBoard, fanCardBacks } from '../geometry/board-geometry';
+import { countBadgeSpot } from '../geometry/count-badge';
 
 // Real geometry, seen by player 0, so the fan slots are the ones the board draws.
 const VIEWER = '0';
@@ -167,5 +168,26 @@ describe('OpponentFans', () => {
     vi.advanceTimersByTime(120);
     expect(onPile()).toEqual(['1_4', '0_7', '3_12']);
     expect(inFan('1')).toEqual([]);
+  });
+
+  // On the large board an opponent's hand is shown as a number, not a fan: its cards lie in one
+  // small stack right under the card-count badge, so a deal still flies to the badge and a play
+  // still leaves from it. Every card shares the badge's spot, at the size of a back, untilted.
+  it('stacks every card of a hand under its card-count badge on the large board', () => {
+    const stacked = new OpponentFans(
+      () => geo,
+      table,
+      VIEWER,
+      () => true,
+    );
+
+    stacked.reactToCounts({ '0': 5, '1': 5, '2': 3 }, []);
+
+    const badge = countBadgeSpot(geo, '1')!;
+    const drawnAt = inFan('1').map(({ x, y, rot, scale }) => ({ x, y, rot: rot ?? 0, scale }));
+    expect(drawnAt).toHaveLength(5);
+    for (const card of drawnAt) {
+      expect(card).toEqual({ x: badge.x / 6, y: badge.y / 6, rot: 0, scale: 0.3 });
+    }
   });
 });

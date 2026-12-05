@@ -3,6 +3,7 @@
     class="play"
     [class.play--no-hints]="!cardHints.visible()"
     [class.play--big-table]="bigTable()"
+    [class.play--large-board]="largeBoard.active()"
     [style.--controls-h.px]="controlsHeight() || null"
   >
     <div class="stage">
@@ -54,6 +55,22 @@
         (cardClick)="selection.selectCard($event)"
         (cardHover)="hoverCard($event)"
       />
+      <!-- Large board: each opponent's card count, over the small stack their hand lies in. -->
+      @if (countBadges().length) {
+        <div class="count-badges">
+          @for (b of countBadges(); track b.playerId) {
+            <div
+              class="count-badge"
+              [attr.data-testid]="'count-badge-' + b.playerId"
+              [style.left.%]="b.x / 6"
+              [style.top.%]="b.y / 6"
+              [style.--seat-color]="b.color"
+            >
+              {{ b.count }}
+            </div>
+          }
+        </div>
+      }
     </div>
 
     <!-- Suggestion for the hovered/selected special card (empty for regular cards).

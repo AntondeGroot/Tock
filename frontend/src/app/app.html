@@ -1,4 +1,7 @@
-<h1 class="title-bar">{{ i18n.t('gameName') }}</h1>
+<!-- The large board (Settings, for weaker eyes) gives the title bar's height to the board. -->
+@if (!largeBoard.active()) {
+  <h1 class="title-bar">{{ i18n.t('gameName') }}</h1>
+}
 
 <app-leave-game />
 

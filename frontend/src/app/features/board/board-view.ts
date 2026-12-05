@@ -1,6 +1,7 @@
 import { Pawn as ApiPawn, Player } from '../../api';
 import { seatColor } from '../../player-colors';
 import { BoardGeometry, Pt, Tile } from './geometry/board-geometry';
+import { countBadgeSpot } from './geometry/count-badge';
 import { pawnKey } from './pawn/pawn-key';
 
 // Pure projections from (board geometry + server state) to the view models the board renders.
@@ -83,4 +84,28 @@ export function projectPawns(
       };
     })
     .filter((p): p is PawnVM => p !== null);
+}
+
+/** An opponent's card count, drawn as a small badge beside their nest on the large board. */
+export interface CountBadgeVM extends Pt {
+  playerId: string;
+  count: number;
+  color: string;
+}
+
+/** A badge for every other seated player, with the number of cards they hold. */
+export function projectCountBadges(
+  g: BoardGeometry,
+  counts: Record<string, number>,
+  players: Player[],
+  viewerId: string | null,
+): CountBadgeVM[] {
+  return players
+    .filter((p) => p.id !== viewerId && counts[p.id] !== undefined)
+    .flatMap((p) => {
+      const spot = countBadgeSpot(g, p.id);
+      return spot
+        ? [{ playerId: p.id, ...spot, count: counts[p.id], color: seatColor(p.playerInt) }]
+        : [];
+    });
 }
