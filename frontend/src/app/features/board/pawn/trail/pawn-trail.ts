@@ -1,6 +1,7 @@
 import { MoveResponse, Pawn } from '../../../../api';
 import { BoardGeometry, Pt, Tile } from '../../geometry/board-geometry';
 import { pathLength, PawnWalk, walkDurationMs } from '../pawn-animator';
+import { Postponement } from '../first-frame-start';
 import { pawnKey } from '../pawn-key';
 
 /** A tile the pawn walks over, and the moment it gets there. */
@@ -18,6 +19,25 @@ export interface PawnTrail {
   litTiles: LitTile[];
   /** Whether the landing is marked: a captured pawn flung home has not arrived anywhere. */
   ripple: boolean;
+}
+
+/** The same trail, starting `byMs` later: its tiles light up that much later too. */
+export function postponeTrail(trail: PawnTrail, byMs: number): PawnTrail {
+  return {
+    ...trail,
+    startMs: trail.startMs + byMs,
+    litTiles: trail.litTiles.map((tile) => ({ ...tile, reachedAtMs: tile.reachedAtMs + byMs })),
+  };
+}
+
+/**
+ * The trails after a late first frame: those starting at or after `fromMs` — the move just held
+ * back — start `byMs` later. An older trail still fading is already on screen and keeps its timing.
+ */
+export function postponeTrailsFrom(trails: PawnTrail[], held: Postponement): PawnTrail[] {
+  return trails.map((trail) =>
+    trail.startMs >= held.fromMs ? postponeTrail(trail, held.byMs) : trail,
+  );
 }
 
 /** Tile centres are rounded to 0.1px, so this finds the tiles a path runs through and no others. */

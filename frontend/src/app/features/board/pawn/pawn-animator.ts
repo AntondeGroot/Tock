@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { Pt } from '../geometry/board-geometry';
+import { FirstFrameStart } from './first-frame-start';
 
 /** One pawn's leg of a move: the waypoints to walk, optionally held back by `delayMs`. */
 export interface PawnWalk {
@@ -74,7 +75,8 @@ function positionAt(walk: TimedWalk, nowMs: number): Pt {
  * calls {@link enqueue} — so this is unit-testable like a plain state machine.
  *
  * Every frame places each moving pawn where the clock says it is, the same way the trails are
- * drawn, so a pawn glides at an even speed and its trail stays exactly behind it.
+ * drawn, so a pawn glides at an even speed and its trail stays exactly behind it. A move that
+ * starts straight away is timed from the first frame that draws it (see {@link FirstFrameStart}).
  *
  * Moves are queued: each group plays out in full before the next one starts, so a move that lands
  * while the board is still animating waits its turn instead of cutting the previous one short.
@@ -92,6 +94,8 @@ export class PawnAnimator {
   private walks: TimedWalk[] = [];
 
   private frameId: number | undefined;
+
+  private readonly firstFrame = new FirstFrameStart();
 
   /** How long until the queue runs dry (ms); 0 when nothing is moving. */
   remainingMs(): number {
@@ -114,10 +118,12 @@ export class PawnAnimator {
     const groupStartMs = Math.max(now, this.busyUntil);
     this.busyUntil = groupStartMs + groupDurationMs(legs);
     for (const leg of legs) {
+      const startMs = groupStartMs + (leg.delayMs ?? 0);
+      this.firstFrame.queued(startMs, now);
       this.walks.push({
         id: leg.id,
         points: leg.points,
-        startMs: groupStartMs + (leg.delayMs ?? 0),
+        startMs,
         durationMs: walkDurationMs(leg.points),
         groupEndMs: this.busyUntil,
       });
@@ -128,9 +134,22 @@ export class PawnAnimator {
   }
 
   private readonly onFrame = (frameMs: number): void => {
+    this.postponeHeldWalks(frameMs);
     this.place(frameMs);
     this.frameId = this.walks.length > 0 ? requestAnimationFrame(this.onFrame) : undefined;
   };
+
+  /** On the first frame after a move that starts straight away: it starts now instead. */
+  private postponeHeldWalks(frameMs: number): void {
+    const held = this.firstFrame.release(frameMs);
+    if (!held) return;
+    for (const walk of this.walks) {
+      if (walk.startMs < held.fromMs) continue;
+      walk.startMs += held.byMs;
+      walk.groupEndMs += held.byMs;
+    }
+    this.busyUntil += held.byMs;
+  }
 
   /** Puts every pawn under animation where it is at this moment; a finished one settles. */
   private place(nowMs: number): void {

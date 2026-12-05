@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { PawnAnimator, walkDurationMs } from './pawn-animator';
 import { Pt } from '../geometry/board-geometry';
 import { pointAt } from './trail/trail-timeline';
 
 const pt = (x: number, y: number): Pt => ({ x, y });
+
+/** The fake clock's frames come every 16ms: a move starting straight away is timed from the first. */
+const FIRST_FRAME_MS = 16;
 
 describe('PawnAnimator', () => {
   let anim: PawnAnimator;
@@ -36,8 +39,63 @@ describe('PawnAnimator', () => {
     expect(xOf('p')).toBeCloseTo(50, -1);
 
     // Once the walk completes it settles onto the server tile (drops out of the map).
-    vi.advanceTimersByTime(520);
+    vi.advanceTimersByTime(520 + FIRST_FRAME_MS);
     expect(anim.positions().has('p')).toBe(false);
+  });
+
+  // A move arrives with a push the browser has a lot to do for, so the first frame after it can come
+  // late. Timed from the push, the pawn would appear a few pixels along its path — a jump. Timed
+  // from that first frame, it is still on its start tile and then walks on smoothly.
+  it('sets off from the first frame it is drawn in, however late that frame comes', () => {
+    // GIVEN the browser draws frames only when this test says so
+    const requested: FrameRequestCallback[] = [];
+    const frames = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      requested.push(callback);
+      return requested.length;
+    });
+    onTestFinished(() => frames.mockRestore());
+    const drawFrame = (frameMs: number) => requested.at(-1)?.(frameMs);
+    anim.enqueue([{ id: 'p', points: [pt(0, 0), pt(100, 0)] }]); // 100px at 0.1px/ms → 1000ms
+
+    // WHEN the first frame only comes 50ms after the move arrived
+    vi.advanceTimersByTime(50);
+    drawFrame(performance.now());
+
+    // THEN the pawn is still on its start tile, and walks its first half in the 500ms after that
+    expect(anim.positions().get('p')).toEqual({ x: 0, y: 0 });
+    vi.advanceTimersByTime(500);
+    drawFrame(performance.now());
+    expect(xOf('p')).toBeCloseTo(50, 5);
+  });
+
+  // Two moves can arrive before the first frame: the second queued behind the first. When the first
+  // is held back for a late frame, the second must wait that much longer too — or it would set off
+  // while the first is still walking, and the two would overlap.
+  it('holds back a move queued behind a held one just as long, so it still waits its turn', () => {
+    // GIVEN the browser draws frames only when this test says so, and two moves of 1000ms each
+    const requested: FrameRequestCallback[] = [];
+    const frames = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      requested.push(callback);
+      return requested.length;
+    });
+    onTestFinished(() => frames.mockRestore());
+    const drawFrame = () => requested.at(-1)?.(performance.now());
+    anim.enqueue([{ id: 'a', points: [pt(0, 0), pt(100, 0)] }]);
+    anim.enqueue([{ id: 'b', points: [pt(0, 0), pt(100, 0)] }]);
+
+    // WHEN the first frame only comes 50ms after they arrived
+    vi.advanceTimersByTime(50);
+    drawFrame();
+
+    // THEN when 'a' would have arrived without the late frame, 'b' is still on its start tile …
+    vi.advanceTimersByTime(1000 - 50);
+    drawFrame();
+    expect(anim.positions().get('b')).toEqual({ x: 0, y: 0 });
+
+    // … and it walks its first half in the 500ms after 'a' arrives, 50ms later than that
+    vi.advanceTimersByTime(50 + 500);
+    drawFrame();
+    expect(xOf('b')).toBeCloseTo(50, 5);
   });
 
   it('delays the start of the walk by delayMs (holding at the start meanwhile)', () => {
@@ -114,8 +172,9 @@ describe('PawnAnimator', () => {
     anim.enqueue([{ id: 'b', points: [pt(0, 0), pt(100, 0)] }]); // queued behind it: 1000ms more
     expect(anim.remainingMs()).toBe(2000);
 
+    // Timed from the first frame, which pushed both moves back by that frame
     vi.advanceTimersByTime(1500);
-    expect(anim.remainingMs()).toBe(500);
+    expect(anim.remainingMs()).toBe(500 + FIRST_FRAME_MS);
 
     vi.advanceTimersByTime(1000); // past the end: never negative
     expect(anim.remainingMs()).toBe(0);
