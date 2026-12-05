@@ -37,7 +37,7 @@ import { TradePanel } from './trade/trade-panel/trade-panel';
 import { highlightForPawn1, highlightForPawn2, stepBoxColor } from './pawn/pawn-highlight';
 import { BoardCardFly } from './cards/board-card-fly';
 import { OpponentFans } from './cards/opponent-fans';
-import { projectCountBadges, projectPawns, projectTiles } from './board-view';
+import { projectPawns, projectTiles } from './board-view';
 import { TeamTradeController } from './trade/team-trade-controller';
 import { GameStateStream } from './game-state-stream';
 import { PawnAnimator } from './pawn/pawn-animator';
@@ -185,12 +185,9 @@ export class Board implements OnInit, OnDestroy {
   protected readonly cell = this.boardChoice.cell;
   protected readonly boardHeight = this.boardChoice.height;
   /** On the large board, each opponent's card count beside their nest, where their fan would be. */
-  protected readonly countBadges = computed(() => {
-    const g = this.geometry();
-    const players = this.state()?.players;
-    if (!this.largeBoard.active() || !g || !players) return [];
-    return projectCountBadges(g, this.roundCards.counts(), players, this.viewerId);
-  });
+  protected readonly countBadges = computed(() =>
+    this.opponentFans.badges(this.roundCards.counts(), this.state()?.players ?? []),
+  );
   /** Six or more players: on a phone the board may then use nearly the full width (board.scss). */
   protected readonly bigTable = this.gameStore.bigTable;
   /** Who is on turn — nobody once the game is over, though the server still names the last mover. */
@@ -243,7 +240,11 @@ export class Board implements OnInit, OnDestroy {
     () => this.largeBoard.active(),
   );
   // Bridges Keezen board geometry to the card table for the viewer's own plays and team trades.
-  private readonly cardFly = new BoardCardFly(() => this.geometry(), this.cardTable);
+  private readonly cardFly = new BoardCardFly(
+    () => this.geometry(),
+    this.cardTable,
+    () => this.largeBoard.active(),
+  );
   // Which card values get the gold "special" highlight (Ace/Four/Seven/Jack/Queen/King).
   protected readonly isSpecial = isSpecialCard;
   protected readonly compactFace = compactFace;

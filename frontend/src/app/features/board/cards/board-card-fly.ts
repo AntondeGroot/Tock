@@ -1,6 +1,7 @@
 import { Card as CardModel } from '../../../api';
 import { CardTable, DECK_ZONE, HAND_ZONE, Pos } from 'ng-card-table';
-import { BoardGeometry, FAN_SCALE } from '../geometry/board-geometry';
+import { BoardGeometry, FAN_SCALE, Pt } from '../geometry/board-geometry';
+import { countBadgeSpot } from '../geometry/count-badge';
 
 /** A hand card with its live table position — what a flight to the pile starts from. */
 type PlayedCardSlot = Parameters<CardTable['flyToPile']>[0];
@@ -18,9 +19,14 @@ export class BoardCardFly {
   /** Where each of the viewer's cards lay before the latest push changed the hand. */
   private handBefore = new Map<number, Pos>();
 
+  /**
+   * @param stacked whether the large board is on: a hand then lies as one stack under its
+   *     card-count badge, which a traded card flies to, instead of as a fan.
+   */
   constructor(
     private readonly geometry: () => BoardGeometry | undefined,
     private readonly cardTable: CardTable,
+    private readonly stacked: () => boolean = () => false,
   ) {}
 
   /**
@@ -67,11 +73,8 @@ export class BoardCardFly {
   tradeSwap(otherId: string, received: CardModel, given: CardModel): void {
     const g = this.geometry();
     if (!g) return;
-    const seg = g.deckSegment(otherId);
-    const fanMidpoint = seg
-      ? { x: (seg[0].x + seg[1].x) / 12, y: (seg[0].y + seg[1].y) / 12 } // in board-% (/6)
-      : this.cardTable.nextPositionIn(DECK_ZONE);
-    const partner = { x: fanMidpoint.x, y: fanMidpoint.y, scale: FAN_SCALE };
+    const hand = this.partnerHand(g, otherId);
+    const partner = { x: hand.x, y: hand.y, scale: FAN_SCALE };
     // The push already put the received card in the hand: it flies to where it lies there.
     const slot = this.cardTable.positionOf(received.uuid);
     if (!slot) return;
@@ -83,5 +86,17 @@ export class BoardCardFly {
       { suit: given.suit, value: given.value, from },
       { uuid: received.uuid, suit: received.suit, value: received.value, to: slot },
     );
+  }
+
+  /**
+   * Where the teammate's hand lies, in the card layer's %-space: the middle of their fan — or, on
+   * the large board, the stack under their card-count badge.
+   */
+  private partnerHand(g: BoardGeometry, otherId: string): Pt {
+    const badge = this.stacked() ? countBadgeSpot(g, otherId) : undefined;
+    if (badge) return { x: badge.x / 6, y: badge.y / 6 };
+    const seg = g.deckSegment(otherId);
+    if (!seg) return this.cardTable.nextPositionIn(DECK_ZONE);
+    return { x: (seg[0].x + seg[1].x) / 12, y: (seg[0].y + seg[1].y) / 12 };
   }
 }

@@ -3,6 +3,7 @@ import { CardTable, DEFAULT_LAYOUT } from 'ng-card-table';
 import { OpponentFans } from './opponent-fans';
 import { buildBoard, fanCardBacks } from '../geometry/board-geometry';
 import { countBadgeSpot } from '../geometry/count-badge';
+import { Player } from '../../../api';
 
 // Real geometry, seen by player 0, so the fan slots are the ones the board draws.
 const VIEWER = '0';
@@ -189,5 +190,44 @@ describe('OpponentFans', () => {
     for (const card of drawnAt) {
       expect(card).toEqual({ x: badge.x / 6, y: badge.y / 6, rot: 0, scale: 0.3 });
     }
+  });
+
+  // On the large board an opponent's hand shows as a number on a badge. A deal sends their cards
+  // to it one at a time, so the number must count each card in as it lands — not jump to the full
+  // hand while the first card is still leaving the deck. Here player 1 is dealt first (after 350ms)
+  // and each of their cards lands one flight after it leaves, a deal-stagger after the one before.
+  it('counts each dealt card in on the badge as it lands, not the whole hand at once', () => {
+    const stacked = new OpponentFans(
+      () => geo,
+      table,
+      VIEWER,
+      () => true,
+    );
+    const players = ['0', '1', '2'].map((id, i) => ({ id, playerInt: i }) as Player);
+    const badgeOf = (counts: Record<string, number>, id: string) =>
+      stacked.badges(counts, players).find((b) => b.playerId === id)!.count;
+    const { dealStaggerMs, flyMs } = table.timing;
+    stacked.reactToCounts({ '0': 0, '1': 0, '2': 0 }, []);
+
+    const dealt = { '0': 3, '1': 3, '2': 3 };
+    stacked.reactToCounts(dealt, []);
+    expect(badgeOf(dealt, '1')).toBe(0);
+
+    vi.advanceTimersByTime(350 + flyMs);
+    expect(badgeOf(dealt, '1')).toBe(1);
+
+    vi.advanceTimersByTime(dealStaggerMs);
+    expect(badgeOf(dealt, '1')).toBe(2);
+
+    vi.advanceTimersByTime(dealStaggerMs);
+    expect(badgeOf(dealt, '1')).toBe(3);
+  });
+
+  // The usual board shows the opponents' hands as fans of card backs, so it draws no badges.
+  it('draws no card-count badges on the usual board', () => {
+    const players = ['0', '1', '2'].map((id, i) => ({ id, playerInt: i }) as Player);
+    fans.reactToCounts({ '0': 5, '1': 5, '2': 3 }, []);
+
+    expect(fans.badges({ '0': 5, '1': 5, '2': 3 }, players)).toEqual([]);
   });
 });
