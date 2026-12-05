@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { LargeBoard } from './large-board.service';
 
@@ -50,5 +50,18 @@ describe('LargeBoard', () => {
 
     expect(afterReload.enabled()).toBe(true);
     expect(afterReload.active()).toBe(true);
+  });
+
+  // The dev previews open a game straight on the large board with `largeboard=1` in the link. That
+  // holds for the visit only: it must not be saved as the player's choice, so the next game without
+  // that link opens the way they set it themselves.
+  it('turns on for a link that asks for it, without saving that as the choice', () => {
+    history.replaceState(null, '', '/?sessionid=s1&playerid=p0&largeboard=1');
+    onTestFinished(() => history.replaceState(null, '', '/'));
+
+    const largeBoard = largeBoardOn(true);
+
+    expect(largeBoard.active()).toBe(true);
+    expect(document.cookie).not.toContain('largeBoard=');
   });
 });

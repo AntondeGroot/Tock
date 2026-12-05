@@ -81,6 +81,11 @@ interface Scenario {
   /** Extra backend seeding once the game exists — e.g. opening a pending card trade. */
   seed?: (api: APIRequestContext, sessionId: string) => Promise<void>;
   /**
+   * Shown on the large board (Settings, for weaker eyes). That board only exists on a phone, so
+   * such a scenario is shot on the phone alone.
+   */
+  largeBoard?: boolean;
+  /**
    * Drive the UI into the state to be shot, with the board already on screen: click a dialog open,
    * or have another player act (through `api`) so the viewer sees the result arrive over SSE.
    */
@@ -99,6 +104,11 @@ const VIEWER = 'player0';
 /** The viewer's teammate in a 4-player game: teams pair seat i with seat i + n/2. */
 const TEAMMATE = 'player2';
 const TEAM_TRADE_GAME = { teamPlay: true, teamCardTrade: true };
+
+/** The devices a scenario is shot on: the large board only exists on a phone. */
+function devicesFor(scenario: Scenario): Device[] {
+  return scenario.largeBoard ? DEVICES.filter((d) => d.isMobile) : DEVICES;
+}
 
 const SCENARIOS: Scenario[] = [
   {
@@ -135,6 +145,28 @@ const SCENARIOS: Scenario[] = [
       'pairs; once all your own pawns are home you play your teammate’s.',
     players: 6,
     gameOptions: { teamPlay: true },
+  },
+  {
+    key: 'large-board-4-players',
+    title: 'The large board, for weaker eyes',
+    description:
+      'With “Large board” switched on in Settings, a phone shows a board made to fill it: the ' +
+      'tiles sit twice as far apart, the nests are round, and the other players’ hands are a ' +
+      'number beside their nest instead of a fan. Four players play on an H; you sit bottom left, ' +
+      'and the gold edge round the screen says it is your turn. It is a setting — with it off, ' +
+      'the game looks exactly as above.',
+    players: 4,
+    largeBoard: true,
+  },
+  {
+    key: 'large-board-6-players',
+    title: 'The large board with six players',
+    description:
+      'Larger tables get a comb of prongs down both sides of the phone, one for each player, so ' +
+      'the tiles stay big however many sit down. The cards are compact — a big rank and suit — ' +
+      'and the pile lies beside your hand, framed in the colour of whoever played last.',
+    players: 6,
+    largeBoard: true,
   },
   {
     key: 'split-seven',
@@ -290,7 +322,7 @@ async function captureScenario(browser: Browser, scenario: Scenario): Promise<vo
   // A fresh game per device: everything is pinned, so both shots still show the identical
   // position — and a scenario whose state is CONSUMED by the shot (a trade that gets rejected)
   // finds it there again for the second one.
-  for (const device of DEVICES) {
+  for (const device of devicesFor(scenario)) {
     const api = await request.newContext({ baseURL: API_URL });
     const sessionId = await seedGame(api, scenario);
     await captureDevice(browser, scenario, device, sessionId, api);
@@ -323,7 +355,7 @@ async function captureDevice(
   sessionId: string,
   api: APIRequestContext,
 ): Promise<void> {
-  const page = await openBoard(browser, sessionId, device);
+  const page = await openBoard(browser, sessionId, device, scenario.largeBoard);
   await scenario.open?.(page, api, sessionId);
   await page.screenshot({
     path: path.join(IMG_DIR, `${scenario.key}-${device.key}.png`),
@@ -364,7 +396,12 @@ async function contentHeight(page: Page, device: Device): Promise<number> {
 }
 
 /** Open the board as the viewer at this device's viewport, waiting until it has settled. */
-async function openBoard(browser: Browser, sessionId: string, device: Device): Promise<Page> {
+async function openBoard(
+  browser: Browser,
+  sessionId: string,
+  device: Device,
+  largeBoard = false,
+): Promise<Page> {
   // 1x: the shot is already 1280px wide against the 620px the README renders it at, and a 2x
   // shot quadrupled the PNG weight (~1 MB each) for no visible gain.
   const ctx = await browser.newContext({
@@ -373,6 +410,8 @@ async function openBoard(browser: Browser, sessionId: string, device: Device): P
     hasTouch: device.isMobile,
   });
   await ctx.addCookies([{ name: 'playerid', value: VIEWER, url: UI }]);
+  // The large board is the viewer's own setting, kept in a cookie like the one Settings writes.
+  if (largeBoard) await ctx.addCookies([{ name: 'largeBoard', value: '1', url: UI }]);
   const page = await ctx.newPage();
   await page.goto(`/?sessionid=${sessionId}&playerid=${VIEWER}`);
   // Everything that loops (card sheen and pulse, landing-tile pulse, turn dot, title shine) is
@@ -406,12 +445,18 @@ async function rewriteReadme(): Promise<void> {
       s.description,
       '',
       // A table puts the two form factors side by side, so the layout difference reads at a glance.
-      `| ${DEVICES.map((d) => d.label).join(' | ')} |`,
-      `| ${DEVICES.map(() => '---').join(' | ')} |`,
-      `| ${DEVICES.map(
-        (d) =>
-          `<img src="${IMG_REL}/${s.key}-${d.key}.png" alt="${s.title}, ${d.label.toLowerCase()}" width="${d.readmeWidth}">`,
-      ).join(' | ')} |`,
+      `| ${devicesFor(s)
+        .map((d) => d.label)
+        .join(' | ')} |`,
+      `| ${devicesFor(s)
+        .map(() => '---')
+        .join(' | ')} |`,
+      `| ${devicesFor(s)
+        .map(
+          (d) =>
+            `<img src="${IMG_REL}/${s.key}-${d.key}.png" alt="${s.title}, ${d.label.toLowerCase()}" width="${d.readmeWidth}">`,
+        )
+        .join(' | ')} |`,
       '',
     ]),
     END_MARKER,

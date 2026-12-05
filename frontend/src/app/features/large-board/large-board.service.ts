@@ -4,6 +4,13 @@ import { readCookie, writeCookie } from '../../cookies';
 /** '1' when the player turned the large board on; absent or '0' keeps today's board. */
 const LARGE_BOARD_COOKIE = 'largeBoard';
 
+/**
+ * A link can open a game on the large board for that visit — the dev previews do, to show it — by
+ * carrying `largeboard=1`, beside the `sessionid` and `playerid` it already has. It is not saved:
+ * the player's own choice in Settings stays as it was.
+ */
+const LARGE_BOARD_PARAM = 'largeboard';
+
 /** The phone layout, matching the 699px breakpoint the board's SCSS uses. */
 const PHONE_QUERY = '(max-width: 699px)';
 
@@ -14,8 +21,11 @@ const PHONE_QUERY = '(max-width: 699px)';
  */
 @Injectable({ providedIn: 'root' })
 export class LargeBoard {
-  /** The player's choice, as Settings shows it. */
-  readonly enabled = signal(readCookie(LARGE_BOARD_COOKIE) === '1');
+  /** The player's choice, as Settings shows it — or the link's, for this visit. */
+  readonly enabled = signal(
+    new URLSearchParams(location.search).get(LARGE_BOARD_PARAM) === '1' ||
+      readCookie(LARGE_BOARD_COOKIE) === '1',
+  );
 
   private readonly phone = signal(false);
 

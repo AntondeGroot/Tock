@@ -22,8 +22,6 @@ export interface PawnVM {
   zIndex: number;
   color: string;
   teamId: number | null;
-  /** In its nest, standing still: drawn smaller on a large layout, to fit the nest's holes. */
-  home: boolean;
 }
 
 /** Colour each player's home/finish tiles by seat; the shared track stays neutral. */
@@ -76,7 +74,6 @@ export function projectPawns(
         x = pt.x;
         y = pt.y;
       }
-      const home = !a && pawn.currentTileId.tileNr < 0;
       return {
         id,
         x,
@@ -84,7 +81,6 @@ export function projectPawns(
         zIndex: Math.round(y),
         color: colorOf(pawn.playerId),
         teamId: teamOf(pawn.playerId),
-        home,
       };
     })
     .filter((p): p is PawnVM => p !== null);
