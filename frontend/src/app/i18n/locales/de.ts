@@ -47,6 +47,7 @@ export const de: Dictionary = {
   settingsClose: 'Schließen',
   settingsCardHints: 'Kartentipps',
   settingsLargeBoard: 'Großes Spielbrett',
+  settingsVibrate: 'Vibrieren, wenn ich dran bin',
   hintsQuestion: 'Brauchst du die Kartentipps noch?',
   hintsQuestionDetail:
     'Ohne Tipps wird das Spielbrett größer. Du kannst sie in den Einstellungen wieder einschalten.',

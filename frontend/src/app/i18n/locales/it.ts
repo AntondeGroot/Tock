@@ -48,6 +48,7 @@ export const it: Dictionary = {
   settingsClose: 'Chiudi',
   settingsCardHints: 'Suggerimenti carte',
   settingsLargeBoard: 'Tabellone grande',
+  settingsVibrate: 'Vibra al mio turno',
   hintsQuestion: 'Ti servono ancora i suggerimenti delle carte?',
   hintsQuestionDetail: 'Senza, il tabellone è più grande. Puoi riattivarli nelle Impostazioni.',
   hintsKeep: 'Sì, tienili',

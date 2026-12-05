@@ -7,6 +7,10 @@
     [style.--board-aspect]="boardHeight() / 600"
     [style.--controls-h.px]="controlsHeight() || null"
   >
+    <!-- Large board, your turn: the whole screen edge pulses gold, so it can't be missed. -->
+    @if (largeBoard.active() && isMyTurn()) {
+      <div class="your-turn-edge" data-testid="your-turn-edge" aria-hidden="true"></div>
+    }
     <div class="stage">
       <div class="board" [style.--cell]="cell() / 6" [style.aspect-ratio]="600 / boardHeight()">
         <app-turn-streak [edge]="turnEdge()" [boardHeight]="boardHeight()" />

@@ -57,6 +57,18 @@
           </button>
         </div>
         <div class="settings-row">
+          <span class="settings-row-label">{{ i18n.t('settingsVibrate') }}</span>
+          <button
+            class="settings-switch settings-switch--vibrate"
+            role="switch"
+            [attr.aria-checked]="vibration.enabled()"
+            [attr.aria-label]="i18n.t('settingsVibrate')"
+            (click)="vibration.setEnabled(!vibration.enabled())"
+          >
+            <span class="settings-switch__knob"></span>
+          </button>
+        </div>
+        <div class="settings-row">
           <span class="settings-row-label">{{ i18n.t('settingsLargeBoard') }}</span>
           <button
             class="settings-switch settings-switch--large-board"
