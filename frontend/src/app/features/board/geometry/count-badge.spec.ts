@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOARD_SIZE, BoardGeometry, Pt, buildBoard } from './board-geometry';
 import { countBadgeSpot } from './count-badge';
 import { fitToTiles } from './fit-to-tiles';
+import { buildLargeBoard } from './large/large-board';
 
 const seats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, playerInt: i }));
 
@@ -39,4 +40,20 @@ describe('countBadgeSpot', () => {
       }
     },
   );
+
+  // A large layout is taller than wide — for 8 players, over 1,000 board units against a width of
+  // 600 — so the players seated low on it get their badge low on the board too: below 600, still
+  // within the board's own height, right beside their nest.
+  it('puts badges anywhere down a tall board, within its height', () => {
+    const g = buildLargeBoard(seats(8), 'p0')!;
+
+    const badges = seats(8).map(({ id }) => ({ id, badge: countBadgeSpot(g, id) }));
+
+    for (const { id, badge } of badges) {
+      expect(badge, `a badge for ${id}`).toBeDefined();
+      expect(badge!.y).toBeLessThan(g.height);
+      expect(distance(badge!, nestMiddle(g, id)) / g.cellDistance).toBeLessThanOrEqual(2);
+    }
+    expect(Math.max(...badges.map(({ badge }) => badge!.y))).toBeGreaterThan(BOARD_SIZE);
+  });
 });

@@ -22,6 +22,8 @@ export interface PawnVM {
   zIndex: number;
   color: string;
   teamId: number | null;
+  /** In its nest, standing still: drawn smaller on a large layout, to fit the nest's holes. */
+  home: boolean;
 }
 
 /** Colour each player's home/finish tiles by seat; the shared track stays neutral. */
@@ -74,6 +76,7 @@ export function projectPawns(
         x = pt.x;
         y = pt.y;
       }
+      const home = !a && pawn.currentTileId.tileNr < 0;
       return {
         id,
         x,
@@ -81,6 +84,7 @@ export function projectPawns(
         zIndex: Math.round(y),
         color: colorOf(pawn.playerId),
         teamId: teamOf(pawn.playerId),
+        home,
       };
     })
     .filter((p): p is PawnVM => p !== null);
@@ -107,5 +111,24 @@ export function projectCountBadges(
       return spot
         ? [{ playerId: p.id, ...spot, count: counts[p.id], color: seatColor(p.playerInt) }]
         : [];
+    });
+}
+
+/** A player's nest on a large layout: a round disc in their colour, the holes drawn over it. */
+export interface NestDiscVM extends Pt {
+  playerId: string;
+  color: string;
+}
+
+/** A disc under each seated player's nest, centred on its four holes. */
+export function projectNestDiscs(g: BoardGeometry, players: Player[]): NestDiscVM[] {
+  return players
+    .filter((p) => p.placeholder !== true)
+    .flatMap((p) => {
+      const holes = g.tiles.filter((t) => t.playerId === p.id && t.tileNr < 0);
+      if (holes.length === 0) return [];
+      const x = holes.reduce((sum, t) => sum + t.x, 0) / holes.length;
+      const y = holes.reduce((sum, t) => sum + t.y, 0) / holes.length;
+      return [{ playerId: p.id, x, y, color: seatColor(p.playerInt) }];
     });
 }

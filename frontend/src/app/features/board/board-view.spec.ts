@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Pawn as ApiPawn, Player } from '../../api';
 import { seatColor } from '../../player-colors';
-import { buildBoard } from './geometry/board-geometry';
-import { projectCountBadges, projectPawns, projectTiles } from './board-view';
+import { Pt, buildBoard } from './geometry/board-geometry';
+import { projectCountBadges, projectNestDiscs, projectPawns, projectTiles } from './board-view';
 import { countBadgeSpot } from './geometry/count-badge';
+import { buildLargeBoard } from './geometry/large/large-board';
 import { pawnKey } from './pawn/pawn-key';
 
 // A real geometry for a 3-player game (viewer = player 0), so the projections are exercised
@@ -78,6 +79,29 @@ describe('projectPawns', () => {
     expect(vm.y).toBe(34);
   });
 
+  // On a large layout a pawn at home stands in one of its nest's small holes, so it is drawn
+  // smaller. That holds while it stands still there: a pawn walking out of the nest — or anywhere
+  // else, here on the track — is drawn at its usual size.
+  it.each([
+    ['standing in its nest', nestPawn('0', 0), new Map<string, Pt>(), true],
+    [
+      'on the track',
+      { ...nestPawn('0', 1), currentTileId: { playerId: '1', tileNr: 3 } },
+      new Map<string, Pt>(),
+      false,
+    ],
+    [
+      'walking out of its nest',
+      nestPawn('0', 2),
+      new Map([[pawnKey({ playerId: '0', pawnNr: 2 }), { x: 1, y: 2 }]]),
+      false,
+    ],
+  ])('tells whether a pawn %s is at home', (_where, pawn, anim, home) => {
+    const [vm] = projectPawns(geo(), [pawn], PLAYERS, anim);
+
+    expect(vm.home).toBe(home);
+  });
+
   it('drops a pawn whose tile has no geometry', () => {
     const ghost: ApiPawn = {
       playerId: '0',
@@ -100,5 +124,35 @@ describe('projectCountBadges', () => {
       { playerId: '1', ...countBadgeSpot(geo(), '1'), count: 4, color: seatColor(1) },
       { playerId: '2', ...countBadgeSpot(geo(), '2'), count: 3, color: seatColor(2) },
     ]);
+  });
+});
+
+describe('projectNestDiscs', () => {
+  // On a large layout each nest is a round disc in the player's colour, with the four nest tiles
+  // drawn on it as holes: so the disc sits in the middle of those four. An empty seat (a widened
+  // table's placeholder) keeps no pawns, so it gets no nest to draw.
+  it("puts a disc in seat colour under each seated player's nest, none for an empty seat", () => {
+    const table: Player[] = [...PLAYERS, { id: '3', name: '', playerInt: 3, placeholder: true }];
+    const g = buildLargeBoard(
+      table.map((p) => ({ id: p.id, playerInt: p.playerInt! })),
+      '0',
+    )!;
+
+    const discs = projectNestDiscs(g, table);
+
+    const middleOfNest = (playerId: string) => {
+      const holes = [-1, -2, -3, -4].map((nr) => g.position(playerId, nr)!);
+      return {
+        x: holes.reduce((sum, h) => sum + h.x, 0) / 4,
+        y: holes.reduce((sum, h) => sum + h.y, 0) / 4,
+      };
+    };
+    expect(discs).toEqual(
+      ['0', '1', '2'].map((id) => ({
+        playerId: id,
+        ...middleOfNest(id),
+        color: seatColor(Number(id)),
+      })),
+    );
   });
 });

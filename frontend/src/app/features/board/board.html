@@ -4,11 +4,21 @@
     [class.play--no-hints]="!cardHints.visible()"
     [class.play--big-table]="bigTable()"
     [class.play--large-board]="largeBoard.active()"
+    [style.--board-aspect]="boardHeight() / 600"
     [style.--controls-h.px]="controlsHeight() || null"
   >
     <div class="stage">
       <div class="board" [style.--cell]="cell() / 6" [style.aspect-ratio]="600 / boardHeight()">
         <app-turn-streak [edge]="turnEdge()" [boardHeight]="boardHeight()" />
+        <!-- A large layout's nests: a round disc in the player's colour, its four holes on top. -->
+        @for (d of nestDiscs(); track d.playerId) {
+          <div
+            class="nest-disc"
+            [style.left.%]="d.x / 6"
+            [style.top]="d.y / 6 + 'cqw'"
+            [style.--seat-color]="d.color"
+          ></div>
+        }
         @for (t of tiles(); track t.playerId + ':' + t.tileNr) {
           <div
             class="tile"
@@ -16,6 +26,7 @@
               isPreview(t.playerId, t.tileNr) && !isLandingWarning(t.playerId, t.tileNr)
             "
             [class.tile-capture-warning]="isLandingWarning(t.playerId, t.tileNr)"
+            [class.tile--nest-hole]="nestDiscs().length > 0 && t.tileNr < 0"
             [style.left.%]="t.x / 6"
             [style.top]="t.y / 6 + 'cqw'"
             [style.--tile-color]="t.color"
@@ -40,6 +51,7 @@
             [style.left.%]="p.x / 6"
             [style.top]="p.y / 6 + 'cqw'"
             [style.z-index]="p.zIndex"
+            [class.pawn--at-home]="nestDiscs().length > 0 && p.home"
           />
         }
       </div>

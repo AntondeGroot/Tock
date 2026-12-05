@@ -1,0 +1,55 @@
+import { DEFAULT_LAYOUT, Pos, TableLayout } from 'ng-card-table';
+
+/**
+ * Where the hand, pile and deck lie, in the card layer's %-space (100% = the board's width, along
+ * both axes). The usual board keeps the library's default: the pile in the middle of the cross,
+ * the hand below it.
+ *
+ * A large layout has track in its middle and is taller than wide. Its hand goes below the board,
+ * and the pile and deck move into the same row, left of the hand, where they cover no tile.
+ */
+
+/** A hand card's width, as a share of the board's width (the library's default). */
+const CARD_WIDTH = 100 / 6;
+/** How far below the board's top edge the hand row sits, beyond the board's own height. */
+const HAND_BELOW_BOARD = 16;
+/** The pile's spot in the hand row, from the left edge: room for a card at pile size. */
+const PILE_X = 8;
+/** The share of the width the hand may spread over: right of the pile, to the edge. */
+const HAND_FROM = 15;
+const HAND_TO = 99;
+/** The library's pile centre (its deck's spot): a pile card's place is given relative to it. */
+const DEFAULT_PILE = DEFAULT_LAYOUT.deck(0, 1);
+/** The library's spacing between hand cards. */
+const DEFAULT_SPACING = DEFAULT_LAYOUT.hand(1, 2).x - DEFAULT_LAYOUT.hand(0, 2).x;
+
+/**
+ * @param boardAspect the large layout's height over its width, or undefined on the usual board.
+ */
+export function tableLayout(boardAspect: () => number | undefined): TableLayout {
+  const row = () => boardAspect()! * 100 + HAND_BELOW_BOARD;
+  return {
+    hand: (index, count) =>
+      boardAspect() === undefined
+        ? DEFAULT_LAYOUT.hand(index, count)
+        : handSlot(index, count, row()),
+    pile: (index, count) => {
+      const pos = DEFAULT_LAYOUT.pile(index, count);
+      if (boardAspect() === undefined) return pos;
+      return { ...pos, x: PILE_X + pos.x - DEFAULT_PILE.x, y: row() + pos.y - DEFAULT_PILE.y };
+    },
+    deck: () =>
+      boardAspect() === undefined
+        ? DEFAULT_LAYOUT.deck(0, 1)
+        : { ...DEFAULT_PILE, x: PILE_X, y: row() },
+  };
+}
+
+/** The `index`-th of `count` hand cards, spread evenly right of the pile, never overlapping. */
+function handSlot(index: number, count: number, y: number): Pos {
+  const first = HAND_FROM + CARD_WIDTH / 2;
+  const last = HAND_TO - CARD_WIDTH / 2;
+  const spacing = count > 1 ? Math.min(DEFAULT_SPACING, (last - first) / (count - 1)) : 0;
+  const middle = (first + last) / 2;
+  return { x: middle + (index - (count - 1) / 2) * spacing, y, rot: 0, scale: 1 };
+}
