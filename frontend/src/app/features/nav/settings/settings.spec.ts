@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Settings } from './settings';
 import { CardHints } from '../../card-hints/card-hints.service';
+import { LargeBoard } from '../../large-board/large-board.service';
 
 describe('Settings', () => {
   let fixture: ComponentFixture<Settings>;
@@ -84,6 +85,32 @@ describe('Settings', () => {
     tap();
     expect(hints.visible()).toBe(true);
     expect(hintSwitch.getAttribute('aria-checked')).toBe('true');
+  });
+
+  // The large board is off until a player with weaker eyes turns it on. Like the hints switch, it
+  // shows its state to a screen reader, and a tap flips the real setting both ways.
+  it('shows whether the large board is on, and a tap turns it on and off again', () => {
+    onTestFinished(() => {
+      document.cookie = 'largeBoard=; path=/; max-age=0';
+    });
+    const largeBoard = TestBed.inject(LargeBoard);
+    openSettings();
+    const boardSwitch = element().querySelector<HTMLButtonElement>(
+      '.settings-switch--large-board',
+    )!;
+    const tap = () => {
+      boardSwitch.click();
+      fixture.detectChanges();
+    };
+    expect(boardSwitch.getAttribute('aria-checked')).toBe('false');
+
+    tap();
+    expect(largeBoard.enabled()).toBe(true);
+    expect(boardSwitch.getAttribute('aria-checked')).toBe('true');
+
+    tap();
+    expect(largeBoard.enabled()).toBe(false);
+    expect(boardSwitch.getAttribute('aria-checked')).toBe('false');
   });
 
   // The colour screen lives inside the settings dialog. "Done" is the one way out a player needs:

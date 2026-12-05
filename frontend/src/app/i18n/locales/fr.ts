@@ -47,6 +47,7 @@ export const fr: Dictionary = {
   settingsLanguage: 'Langue',
   settingsClose: 'Fermer',
   settingsCardHints: 'Astuces des cartes',
+  settingsLargeBoard: 'Grand plateau',
   hintsQuestion: 'As-tu encore besoin des astuces des cartes ?',
   hintsQuestionDetail:
     'Sans elles, le plateau est plus grand. Tu peux les réactiver dans les Paramètres.',

@@ -46,6 +46,7 @@ export const nb: Dictionary = {
   settingsLanguage: 'Språk',
   settingsClose: 'Lukk',
   settingsCardHints: 'Korttips',
+  settingsLargeBoard: 'Stort brett',
   hintsQuestion: 'Trenger du fortsatt korttipsene?',
   hintsQuestionDetail: 'Uten dem blir brettet større. Du kan slå dem på igjen under Innstillinger.',
   hintsKeep: 'Ja, behold dem',

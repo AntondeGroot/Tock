@@ -47,6 +47,7 @@ export const en: Dictionary = {
   settingsLanguage: 'Language',
   settingsClose: 'Close',
   settingsCardHints: 'Card hints',
+  settingsLargeBoard: 'Large board',
   hintsQuestion: 'Do you still need the card hints?',
   hintsQuestionDetail: 'Without them the board gets bigger. You can turn them back on in Settings.',
   hintsKeep: 'Yes, keep them',

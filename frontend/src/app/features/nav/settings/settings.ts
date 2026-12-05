@@ -4,12 +4,13 @@ import { VolumeSlider } from '../volume-slider/volume-slider';
 import { LanguageSelector } from '../language-selector/language-selector';
 import { CardHints } from '../../card-hints/card-hints.service';
 import { PawnColors } from '../pawn-colors/pawn-colors';
+import { LargeBoard } from '../../large-board/large-board.service';
 
 /**
  * Settings button + dialog: a cog in the top-right (with a "Settings" label on desktop, the icon
- * alone on mobile) that opens the volume, language and card-hint controls, and the way into the
- * pawn-colour screen. Like the rules modal, clicking the dark backdrop or pressing Escape closes it;
- * changes apply immediately, so there is nothing to save.
+ * alone on mobile) that opens the volume, language, card-hint and large-board controls, and the way
+ * into the pawn-colour screen. Like the rules modal, clicking the dark backdrop or pressing Escape
+ * closes it; changes apply immediately, so there is nothing to save.
  */
 @Component({
   selector: 'app-settings',
@@ -20,6 +21,7 @@ import { PawnColors } from '../pawn-colors/pawn-colors';
 export class Settings {
   protected readonly i18n = inject(Translations);
   protected readonly hints = inject(CardHints);
+  protected readonly largeBoard = inject(LargeBoard);
   protected readonly open = signal(false);
   /** Which screen the dialog shows: the settings themselves, or the pawn colours. */
   protected readonly page = signal<'main' | 'colors'>('main');
