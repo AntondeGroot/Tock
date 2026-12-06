@@ -78,6 +78,8 @@ test.describe.serial('player status — turn walk (PlayerStatusMock_IT)', () => 
   test('player2 is playing once player0 and player1 have forfeited', async ({ browser }) => {
     const p1 = await viewAs(browser, sessionId, 'player1');
     await forfeit(p1);
+    // Gone through before the browser closes: a closed browser can take the request with it.
+    await expect(p1.getByTestId('chip-player2')).toHaveClass(/chip--turn/);
     await p1.context().close();
     await expect.poll(() => chipState(observer, 'player2')).toEqual(ON_TURN);
   });

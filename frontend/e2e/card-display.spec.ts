@@ -27,6 +27,8 @@ test.describe('card display (CardDisplay_IT)', () => {
   test('after a forfeit the next player still sees their own hand', async ({ browser }) => {
     const { page, sessionId } = await openBoard(browser);
     await forfeit(page);
+    // Gone through before the browser closes: a closed browser can take the request with it.
+    await expect(page.getByTestId('chip-player1')).toHaveClass(/chip--turn/);
     await page.context().close();
 
     const p1 = await viewAs(browser, sessionId, 'player1');

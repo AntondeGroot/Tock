@@ -80,12 +80,17 @@ test.describe('pawn selection (Pawn_IT)', () => {
     await setOnlyCard(api, sessionId, 'player2', 1); // an Ace → can move onto the board
     await api.dispose();
 
+    // Each browser stays open until its forfeit has gone through — the turn has passed on. The app
+    // sends a forfeit without waiting for the answer, so a browser closed straight after the click
+    // can take the request with it on a busy machine, and the turn would never reach player 2.
     const p0 = await viewAs(browser, sessionId, 'player0');
     await forfeit(p0);
+    await expect(p0.getByTestId('chip-player1')).toHaveClass(/chip--turn/);
     await p0.context().close();
 
     const p1 = await viewAs(browser, sessionId, 'player1');
     await forfeit(p1);
+    await expect(p1.getByTestId('chip-player2')).toHaveClass(/chip--turn/);
     await p1.context().close();
 
     const p2 = await viewAs(browser, sessionId, 'player2');
