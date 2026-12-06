@@ -407,6 +407,9 @@
     flex-direction: row;
     padding: 6px 8px;
     gap: 8px;
+    // The buttons' text scales with this row (cqi), so a narrow screen shrinks it rather than
+    // letting the row run past the screen edge.
+    container-type: inline-size;
   }
   .controls {
     gap: 8px;
@@ -414,9 +417,11 @@
   .send-button,
   .forfeit-button,
   .ask-trade-button {
+    // Equal shares, but never narrower than the longest word: "Kaarten weggooien" next to the
+    // trade button would otherwise push "weggooien" over the button's edge.
     flex: 1 1 0;
-    min-width: 0;
-    font-size: 11pt;
+    // 11pt from a ~360px-wide screen up; smaller below, so the longest words still fit the row.
+    font-size: min(11pt, 4.9cqi);
     padding: 5px 10px;
     letter-spacing: 0.3px;
     white-space: normal;
