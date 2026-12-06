@@ -55,8 +55,7 @@ import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
 import { LargeBoard } from '../large-board/large-board.service';
-import { TurnVibration } from '../turn-alert/turn-vibration.service';
-import { TurnStartBuzz } from '../turn-alert/turn-start-buzz';
+import { TurnAlert } from '../turn-alert/turn-alert';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 import { TeamHandoff } from '../team-handoff/team-handoff.service';
 import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
@@ -155,8 +154,6 @@ export class Board implements OnInit, OnDestroy {
   private readonly gameStore = inject(GameStore);
   /** The "Large board" setting: on a phone, a bigger board with card counts instead of fans. */
   protected readonly largeBoard = inject(LargeBoard);
-  /** A short buzz as the viewer's turn starts (Settings can turn it off). */
-  private readonly turnStartBuzz = new TurnStartBuzz(inject(TurnVibration));
   private readonly session = resolveGameSession();
   protected readonly sessionId = this.session.sessionId;
   protected readonly viewerId = this.session.playerId;
@@ -279,7 +276,7 @@ export class Board implements OnInit, OnDestroy {
     effect(() => this.syncSelection());
     effect(() => this.reactToOpponentCounts());
     effect(() => this.announceTeamHandoff());
-    effect(() => this.turnStartBuzz.react(this.isMyTurn()));
+    effect(() => this.turnAlert.buzzWhenReady());
     effect(() => this.pileSlot.react(this.roundCards.counts()));
     effect(() => this.teamTrade.reactToOutcome());
   }
@@ -417,6 +414,8 @@ export class Board implements OnInit, OnDestroy {
   protected readonly isMyTurn = computed(
     () => this.viewerId != null && this.playerOnTurn() === this.viewerId,
   );
+  /** Your turn, once the board has settled: a buzz, and the large board's gold screen edge. */
+  protected readonly turnAlert = new TurnAlert(this.isMyTurn, this.pawnAnimator, this.roundCards);
 
   // Set while a play waits for the server's answer. A second click in that window used to send the
   // same move again, and the two ran side by side on the server and broke the player's hand.
