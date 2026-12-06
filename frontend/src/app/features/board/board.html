@@ -7,8 +7,9 @@
     [style.--board-aspect]="boardHeight() / 600"
     [style.--controls-h.px]="controlsHeight() || null"
   >
-    <!-- Large board, your turn: the whole screen edge pulses gold, so it can't be missed. -->
-    @if (largeBoard.active() && isMyTurn()) {
+    <!-- Large board, your turn: once the board has settled, the whole screen edge pulses gold, so
+         it can't be missed. -->
+    @if (largeBoard.active() && turnAlert.ready()) {
       <div class="your-turn-edge" data-testid="your-turn-edge" aria-hidden="true"></div>
     }
     <div class="stage">
