@@ -68,17 +68,23 @@
             <span class="settings-switch__knob"></span>
           </button>
         </div>
-        <div class="settings-row">
-          <span class="settings-row-label">{{ i18n.t('settingsLargeBoard') }}</span>
-          <button
-            class="settings-switch settings-switch--large-board"
-            role="switch"
-            [attr.aria-checked]="largeBoard.enabled()"
-            [attr.aria-label]="i18n.t('settingsLargeBoard')"
-            (click)="largeBoard.setEnabled(!largeBoard.enabled())"
-          >
-            <span class="settings-switch__knob"></span>
-          </button>
+        <div class="settings-row settings-row--stacked">
+          <span class="settings-row-label" id="settings-large-board">{{
+            i18n.t('settingsLargeBoard')
+          }}</span>
+          <div class="settings-choice" role="radiogroup" aria-labelledby="settings-large-board">
+            @for (option of largeBoardOptions; track option.choice) {
+              <button
+                class="settings-choice__option"
+                role="radio"
+                [attr.data-choice]="option.choice"
+                [attr.aria-checked]="largeBoard.choice() === option.choice"
+                (click)="largeBoard.choose(option.choice)"
+              >
+                {{ i18n.t(option.label) }}
+              </button>
+            }
+          </div>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">{{ i18n.t('settingsPawnColors') }}</span>

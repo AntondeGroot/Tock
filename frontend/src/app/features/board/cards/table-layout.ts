@@ -11,8 +11,12 @@ import { DEFAULT_LAYOUT, Pos, TableLayout } from 'ng-card-table';
 
 /** A compact hand card's width, as a share of the board's width (board.scss: --ct-card-width). */
 const CARD_WIDTH = 12.5;
-/** How far below the board's top edge the hand row sits, beyond the board's own height. */
-const HAND_BELOW_BOARD = 16;
+/**
+ * How far below the board's top edge the middle of the hand row sits, beyond the board's own
+ * height: half a card down, and room above it for a selected card to rise. Keep in step with
+ * --hand-strip in board.scss, which ends where the cards do.
+ */
+const HAND_BELOW_BOARD = 13;
 /** The pile's spot in the hand row, from the left edge: room for a card at pile size. */
 const PILE_X = 8;
 /** The share of the width the hand may spread over: right of the pile, to the edge. */

@@ -1,21 +1,13 @@
-import { BOARD_SIZE, BoardGeometry, GeomPlayer, Pt, Tile, TileRef } from '../board-geometry';
+import { BOARD_SIZE, BoardGeometry, GeomPlayer, Pt, Tile } from '../board-geometry';
 import { LargeLayout, largeLayoutFor } from './large-layouts';
+import { prongMouth } from './prong-mouth';
+import { trackBetween } from './track-between';
+import { NEST_HOLES } from './nest-holes';
 
 const TILES_PER_SECTION = 16;
 const FINISH_TILES = 4;
-/** A nest's four holes round its middle, in grid steps: a round nest of 1.9 tiles across. */
-const NEST_HOLES: Pt[] = [
-  { x: -0.4, y: -0.4 },
-  { x: 0.4, y: -0.4 },
-  { x: -0.4, y: 0.4 },
-  { x: 0.4, y: 0.4 },
-];
 /** Room kept round the outermost tiles, in grid steps: half a pawn standing on them. */
 const MARGIN = 0.75;
-/** How close to a tile a point of the prong's mouth may lie, in tiles. */
-const MOUTH_CLEARANCE = 0.6;
-/** The furthest the mouth reaches either side of the lane, in tiles. */
-const MOUTH_REACH = 3;
 
 /** A tile on the layout's grid, before it is scaled to the board. */
 type GridTile = Tile;
@@ -132,49 +124,4 @@ function toBoard(grid: GridTile[], trackLength: number, boardSize: number): Boar
     deckSegment: (playerId) => prongMouth(tiles, cell, playerId),
     trackBetween: (from, to) => trackBetween(tiles.slice(0, trackLength), from, to),
   };
-}
-
-/**
- * The tiles between two track tiles, the short way round the loop: a move never goes further than
- * one section between two waypoints, and the loop is at least four sections long.
- */
-function trackBetween(track: Tile[], from: TileRef, to: TileRef): Pt[] {
-  const indexOf = (ref: TileRef) =>
-    track.findIndex((t) => t.playerId === ref.playerId && t.tileNr === ref.tileNr);
-  const [i, j] = [indexOf(from), indexOf(to)];
-  if (i < 0 || j < 0) return [];
-  const n = track.length;
-  const ahead = (j - i + n) % n;
-  const [step, count] = ahead <= n - ahead ? [1, ahead] : [-1, n - ahead];
-  return Array.from({ length: Math.max(0, count - 1) }, (_, k) => {
-    const t = track[(i + step * (k + 1) + n) % n];
-    return { x: t.x, y: t.y };
-  });
-}
-
-/**
- * Where the player's hand "sits" on this board: a line across the open end of their prong, one
- * tile past the end of their finish lane and square to it — where the turn streak is drawn.
- */
-function prongMouth(tiles: Tile[], cell: number, playerId: string): [Pt, Pt] | undefined {
-  const lane = tiles.filter((t) => t.playerId === playerId && t.tileNr >= TILES_PER_SECTION);
-  const [third, last] = [lane.find((t) => t.tileNr === 18), lane.find((t) => t.tileNr === 19)];
-  if (!third || !last) return undefined;
-  const along = { x: (last.x - third.x) / cell, y: (last.y - third.y) / cell };
-  const across = { x: -along.y, y: along.x };
-  const middle = { x: last.x + along.x * cell, y: last.y + along.y * cell };
-  const pointAt = (k: number) => ({
-    x: middle.x + across.x * k * cell,
-    y: middle.y + across.y * k * cell,
-  });
-  const free = (k: number) =>
-    tiles.every(
-      (t) => Math.hypot(t.x - pointAt(k).x, t.y - pointAt(k).y) >= MOUTH_CLEARANCE * cell,
-    );
-  const reach = (direction: 1 | -1) => {
-    let k = 0;
-    while (k < MOUTH_REACH && free(direction * (k + 1))) k++;
-    return direction * k;
-  };
-  return [pointAt(reach(-1)), pointAt(reach(1))];
 }

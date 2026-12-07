@@ -367,7 +367,7 @@
     --card-strips: 1.42;
     --board-w: min(
       600px,
-      calc(96vw / var(--side-room)),
+      calc(var(--board-vw, 96vw) / var(--side-room)),
       calc(
         (100dvh - var(--phone-chrome-h) - var(--controls-h, 100px) - var(--hint-row-h)) /
           var(--card-strips)
@@ -383,23 +383,39 @@
   }
 
   // The large board (Settings, for weaker eyes): no title bar and no fans around the board, so it
-  // takes the full width and only the hand strip below it. It starts under the corner buttons
-  // (leave, rules, settings), which the title bar used to hold.
+  // takes the full width and only the hand strip below it. It slides up between the corner buttons
+  // (leave, rules, settings), which the title bar used to hold, as far as its tiles allow: the board
+  // measures that (--board-top, large-board/board-top.ts). Below the controls: 32px of margin.
   .play--large-board {
-    --phone-chrome-h: 88px;
+    --phone-chrome-h: calc(var(--board-top, 56px) + 32px);
     --side-room: 1;
-    // The board (as tall as its layout needs: --board-aspect times its width) and the hand strip,
-    // which the compact cards keep lower.
-    --card-strips: calc(var(--board-aspect, 1) + 0.25);
+    // Nothing lies beside a large board, and the room for half a pawn round its outer tiles is
+    // inside it: it may take the whole width, its outer pawns just touching the screen's edge.
+    --board-vw: 100vw;
+    // The hand strip: the compact cards (17.4% of the width tall) and above them room for a
+    // selected card to rise (20px) without covering the bottom row of tiles. Keep in step with
+    // HAND_BELOW_BOARD in cards/table-layout.ts.
+    --hand-strip: 0.22;
+    // The board (as tall as its layout needs: --board-aspect times its width) and the hand strip.
+    --card-strips: calc(var(--board-aspect, 1) + var(--hand-strip));
     // Compact cards: 46 × 64 on a 368 px board, instead of 60 × 88.
     --ct-card-width: 12.5%;
     --ct-card-aspect: 46 / 64;
     --ct-hand-top: 0px;
-    margin-top: 56px;
+    margin-top: var(--board-top, 56px);
+  }
+
+  // A smaller hint, so its two lines take less of the height the board could use.
+  .play--large-board:not(.play--no-hints) {
+    --hint-row-h: calc(0.25rem + 2.6 * 0.85em);
+  }
+  .play--large-board .card-hint {
+    margin-top: 0.25rem;
+    font-size: 0.85em;
   }
 
   .play--large-board .stage {
-    padding-bottom: calc(0.25 * var(--board-w));
+    padding-bottom: calc(var(--hand-strip) * var(--board-w));
   }
 
   // All buttons on one row, sharing it evenly.

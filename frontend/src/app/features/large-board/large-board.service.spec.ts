@@ -25,9 +25,9 @@ describe('LargeBoard', () => {
   ])('when switched on, %s', (_outcome, phone, active) => {
     const largeBoard = largeBoardOn(phone);
 
-    largeBoard.setEnabled(true);
+    largeBoard.choose('blocks');
 
-    expect(largeBoard.enabled()).toBe(true);
+    expect(largeBoard.choice()).toBe('blocks');
     expect(largeBoard.active()).toBe(active);
   });
 
@@ -36,19 +36,19 @@ describe('LargeBoard', () => {
   it('is off for a player who never switched it on', () => {
     const largeBoard = largeBoardOn(true);
 
-    expect(largeBoard.enabled()).toBe(false);
+    expect(largeBoard.choice()).toBe('off');
     expect(largeBoard.active()).toBe(false);
   });
 
   // A player who needs the large board should not have to find the setting again every game: a
   // reload — or the next game — starts a fresh app, which must read the choice back.
   it('remembers being switched on after a reload', () => {
-    largeBoardOn(true).setEnabled(true);
+    largeBoardOn(true).choose('blocks');
 
     TestBed.resetTestingModule();
     const afterReload = largeBoardOn(true);
 
-    expect(afterReload.enabled()).toBe(true);
+    expect(afterReload.choice()).toBe('blocks');
     expect(afterReload.active()).toBe(true);
   });
 

@@ -50,6 +50,11 @@ export interface BoardGeometry {
    * Absent on the cross itself, where the straight lines between those waypoints follow the track.
    */
   trackBetween?(from: TileRef, to: TileRef): Pt[];
+  /**
+   * Where the player's card-count badge goes, on a board that keeps a place free for it. Absent
+   * elsewhere: the badge then finds the roomiest side of the player's nest.
+   */
+  countBadgeSpot?(playerId: string): Pt | undefined;
 }
 
 /** A tile by its section and number, as the server names it. */

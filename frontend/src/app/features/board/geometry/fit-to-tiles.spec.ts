@@ -4,8 +4,6 @@ import { fitToTiles } from './fit-to-tiles';
 
 /** Room kept around the outer tiles for half a pawn standing on them, in cells. */
 const HALF_PAWN = 0.75;
-/** Tolerance for floating-point rounding, in board units. */
-const ROUNDING = 1e-9;
 
 const seats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, playerInt: i }));
 
@@ -28,15 +26,16 @@ function footprint(g: BoardGeometry) {
 
 describe('fitToTiles', () => {
   // The large board drops the margin the usual board keeps for its card fans: the outer tiles, plus
-  // room for half a pawn standing on them, reach the edge of the square on its longer side — and
-  // nothing sticks out past the edge.
-  it.each([4, 5, 6, 8])('grows a %i-player board until its outer tiles reach the edge', (n) => {
+  // room for half a pawn standing on them, reach the left and right edges, and the board is just as
+  // tall as its tiles then need — so a 5-player table, wider than tall, ends up less tall than wide.
+  it.each([4, 5, 6, 8])('grows a %i-player board until its outer tiles reach the edges', (n) => {
     const fitted = fitToTiles(buildBoard(seats(n), 'p0'));
 
     const { left, top, width, height } = footprint(fitted);
-    expect(Math.max(width, height)).toBeCloseTo(BOARD_SIZE);
-    expect(left).toBeGreaterThanOrEqual(-ROUNDING);
-    expect(top).toBeGreaterThanOrEqual(-ROUNDING);
+    expect(left).toBeCloseTo(0);
+    expect(width).toBeCloseTo(BOARD_SIZE);
+    expect(top).toBeCloseTo(0);
+    expect(height).toBeCloseTo(fitted.height);
   });
 
   // Growing must not bend the track: the board is only scaled up, so the distance between any two

@@ -17,8 +17,9 @@ describe('tableLayout', () => {
     const pile = layout.pile(0, 1);
     const deck = layout.deck(0, 1);
 
-    // As on the cross (row 116 under a square board), 16% of the width below the board's bottom.
-    const row = 140 + 16;
+    // 13% of the width below the board's bottom: half a compact card (8.7%), and above it room
+    // for a selected card to rise without covering the bottom row of tiles.
+    const row = 140 + 13;
     for (const card of [...hand, deck]) expect(card.y).toBeCloseTo(row);
     expect(Math.hypot(pile.x - deck.x, pile.y - deck.y)).toBeLessThan(2);
     expect(hand[0].x - CARD_WIDTH / 2).toBeGreaterThan(pile.x + (CARD_WIDTH * pile.scale!) / 2);
