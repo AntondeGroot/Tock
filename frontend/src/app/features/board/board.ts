@@ -56,6 +56,7 @@ import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
 import { LargeBoard } from '../large-board/large-board.service';
 import { TurnAlert } from '../turn-alert/turn-alert';
+import { largeBoardTop } from '../large-board/board-top';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 import { TeamHandoff } from '../team-handoff/team-handoff.service';
 import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
@@ -160,11 +161,7 @@ export class Board implements OnInit, OnDestroy {
   private readonly streamUrl = `${basePath()}/gamestates/${this.sessionId}/${this.viewerId}/stream`;
   protected readonly state = signal<GameStatePush | undefined>(undefined);
   /** Which board to draw — the cross, or a large layout — and what follows from it. */
-  private readonly boardChoice = new BoardChoice(
-    () => this.state(),
-    this.viewerId,
-    () => this.largeBoard.active(),
-  );
+  private readonly boardChoice = new BoardChoice(this.state, this.viewerId, this.largeBoard.layout);
   protected readonly geometry = this.boardChoice.geometry;
   protected readonly nestDiscs = this.boardChoice.nestDiscs;
   protected readonly tiles = computed(() => {
@@ -205,6 +202,8 @@ export class Board implements OnInit, OnDestroy {
    */
   private readonly controls = viewChild<ElementRef<HTMLElement>>('controls');
   protected readonly controlsHeight = measuredHeight(this.controls);
+  /** Where the large board starts: slid up between the corner buttons as far as its tiles allow. */
+  protected readonly boardTop = largeBoardTop(this.geometry, this.tiles);
 
   // Pawn move animation: a small engine that walks pawns along pixel waypoints and exposes their
   // live positions; the `pawns` computed reads those to place a pawn mid-move (see below).

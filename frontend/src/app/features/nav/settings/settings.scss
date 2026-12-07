@@ -180,6 +180,50 @@
   }
 }
 
+// A setting with more than two answers: its label on one line, the answers across the next.
+.settings-row--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+// The answers side by side in one groove, the chosen one filled gold like a switch that is on.
+.settings-choice {
+  display: flex;
+  border: 1px solid #c9a227;
+  border-radius: 6px;
+  background: #140b00;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.settings-choice__option {
+  flex: 1 1 0;
+  padding: 8px 6px;
+  font:
+    600 11pt 'Cinzel',
+    Georgia,
+    serif;
+  color: #f4d03f;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid #6b5010;
+  }
+
+  &[aria-checked='true'] {
+    color: #2a1600;
+    background: linear-gradient(90deg, #f0cf55, #c9a227);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #f4d03f;
+    outline-offset: -3px;
+  }
+}
+
 // "Change" opens the pawn colours: a plain, clearly tappable button in the gold-on-wood style.
 .settings-change {
   min-width: 110px;

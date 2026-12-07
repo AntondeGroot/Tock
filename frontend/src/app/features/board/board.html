@@ -6,6 +6,7 @@
     [class.play--large-board]="largeBoard.active()"
     [style.--board-aspect]="boardHeight() / 600"
     [style.--controls-h.px]="controlsHeight() || null"
+    [style.--board-top.px]="largeBoard.active() ? boardTop() : null"
   >
     <!-- Large board, your turn: once the board has settled, the whole screen edge pulses gold, so
          it can't be missed. -->

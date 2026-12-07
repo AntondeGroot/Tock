@@ -2,11 +2,12 @@ import { computed } from '@angular/core';
 import { GameStatePush } from '../../api';
 import { projectNestDiscs } from './board-view';
 import { BOARD_SIZE } from './geometry/board-geometry';
-import { boardFor } from './geometry/board-for';
+import { LargeLayoutChoice, boardFor } from './geometry/board-for';
 
 /**
- * Which board the viewer sees, and what follows from it: the cross, or — with the large board on —
- * a large layout or the grown cross. Derived from the game state and the setting as they change.
+ * Which board the viewer sees, and what follows from it: the round table, or — with a large board
+ * chosen — the large round table or a block layout. Derived from the game state and the setting as
+ * they change.
  */
 export class BoardChoice {
   private readonly chosen = computed(() => {
@@ -39,6 +40,6 @@ export class BoardChoice {
   constructor(
     private readonly state: () => GameStatePush | undefined,
     private readonly viewerId: string | null,
-    private readonly large: () => boolean,
+    private readonly large: () => LargeLayoutChoice | undefined,
   ) {}
 }

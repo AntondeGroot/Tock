@@ -7,9 +7,12 @@ const DIRECTIONS = 8;
 
 /**
  * Where a player's card-count badge goes: beside their nest, on whichever side leaves it most room
- * — furthest from any tile — and inside the board. Undefined for a player without a nest.
+ * — furthest from any tile — and inside the board, unless the board keeps a place for it. Undefined
+ * for a player without a nest.
  */
 export function countBadgeSpot(g: BoardGeometry, playerId: string): Pt | undefined {
+  const kept = g.countBadgeSpot?.(playerId);
+  if (kept) return kept;
   const nest = g.tiles.filter((t) => t.playerId === playerId && t.tileNr < 0);
   if (nest.length === 0) return undefined;
   const middle: Pt = {

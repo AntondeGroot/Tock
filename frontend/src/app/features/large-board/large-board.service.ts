@@ -1,13 +1,25 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { readCookie, writeCookie } from '../../cookies';
 
-/** '1' when the player turned the large board on; absent or '0' keeps today's board. */
-const LARGE_BOARD_COOKIE = 'largeBoard';
+/**
+ * The board a player can choose in Settings: today's board, or one of the two large boards — the
+ * round table with its nests moved inside, or the block layouts that stretch it to the phone's
+ * height.
+ */
+export type LargeBoardChoice = 'off' | 'round' | 'blocks';
 
 /**
- * A link can open a game on the large board for that visit — the dev previews do, to show it — by
- * carrying `largeboard=1`, beside the `sessionid` and `playerid` it already has. It is not saved:
- * the player's own choice in Settings stays as it was.
+ * The choice as it is saved. '1' is the blocks: the large board was a single switch before the round
+ * table came, and a player who switched it on then keeps the layouts they chose.
+ */
+const LARGE_BOARD_COOKIE = 'largeBoard';
+const SAVED: Record<string, LargeBoardChoice> = { '1': 'blocks', round: 'round' };
+const TO_SAVE: Record<LargeBoardChoice, string> = { off: '0', round: 'round', blocks: '1' };
+
+/**
+ * A link can open a game on a large board for that visit — the dev previews do, to show it — by
+ * carrying `largeboard=1` (the blocks) or `largeboard=round`, beside the `sessionid` and `playerid`
+ * it already has. It is not saved: the player's own choice in Settings stays as it was.
  */
 const LARGE_BOARD_PARAM = 'largeboard';
 
@@ -22,15 +34,22 @@ const PHONE_QUERY = '(max-width: 699px)';
 @Injectable({ providedIn: 'root' })
 export class LargeBoard {
   /** The player's choice, as Settings shows it — or the link's, for this visit. */
-  readonly enabled = signal(
-    new URLSearchParams(location.search).get(LARGE_BOARD_PARAM) === '1' ||
-      readCookie(LARGE_BOARD_COOKIE) === '1',
+  readonly choice = signal<LargeBoardChoice>(
+    SAVED[new URLSearchParams(location.search).get(LARGE_BOARD_PARAM) ?? ''] ??
+      SAVED[readCookie(LARGE_BOARD_COOKIE) ?? ''] ??
+      'off',
   );
 
   private readonly phone = signal(false);
 
+  /** The large board drawn right now — chosen, and on a phone — or undefined for today's board. */
+  readonly layout = computed(() => {
+    const choice = this.choice();
+    return choice !== 'off' && this.phone() ? choice : undefined;
+  });
+
   /** Whether the board is drawn large right now: chosen, and on a phone. */
-  readonly active = computed(() => this.enabled() && this.phone());
+  readonly active = computed(() => this.layout() !== undefined);
 
   constructor() {
     const phoneQuery = window.matchMedia(PHONE_QUERY);
@@ -39,8 +58,8 @@ export class LargeBoard {
   }
 
   /** The player's own choice, remembered for the next game. */
-  setEnabled(enabled: boolean): void {
-    this.enabled.set(enabled);
-    writeCookie(LARGE_BOARD_COOKIE, enabled ? '1' : '0');
+  choose(choice: LargeBoardChoice): void {
+    this.choice.set(choice);
+    writeCookie(LARGE_BOARD_COOKIE, TO_SAVE[choice]);
   }
 }

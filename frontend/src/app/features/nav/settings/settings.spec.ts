@@ -88,30 +88,26 @@ describe('Settings', () => {
     expect(hintSwitch.getAttribute('aria-checked')).toBe('true');
   });
 
-  // The large board is off until a player with weaker eyes turns it on. Like the hints switch, it
-  // shows its state to a screen reader, and a tap flips the real setting both ways.
-  it('shows whether the large board is on, and a tap turns it on and off again', () => {
+  // The large board is off until a player with weaker eyes picks one of the two. Like the switches,
+  // the choice shows its state to a screen reader, and a tap sets the real setting.
+  it('shows which board is chosen, and a tap chooses another', () => {
     onTestFinished(() => {
       document.cookie = 'largeBoard=; path=/; max-age=0';
     });
     const largeBoard = TestBed.inject(LargeBoard);
     openSettings();
-    const boardSwitch = element().querySelector<HTMLButtonElement>(
-      '.settings-switch--large-board',
-    )!;
-    const tap = () => {
-      boardSwitch.click();
-      fixture.detectChanges();
-    };
-    expect(boardSwitch.getAttribute('aria-checked')).toBe('false');
+    const option = (choice: string) =>
+      element().querySelector<HTMLButtonElement>(
+        `.settings-choice__option[data-choice="${choice}"]`,
+      )!;
+    expect(option('off').getAttribute('aria-checked')).toBe('true');
 
-    tap();
-    expect(largeBoard.enabled()).toBe(true);
-    expect(boardSwitch.getAttribute('aria-checked')).toBe('true');
+    option('round').click();
+    fixture.detectChanges();
 
-    tap();
-    expect(largeBoard.enabled()).toBe(false);
-    expect(boardSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(largeBoard.choice()).toBe('round');
+    expect(option('round').getAttribute('aria-checked')).toBe('true');
+    expect(option('off').getAttribute('aria-checked')).toBe('false');
   });
 
   // The buzz on your turn is on until a player turns it off. Like the other switches, it shows its

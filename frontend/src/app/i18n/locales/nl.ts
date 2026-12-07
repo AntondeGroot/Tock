@@ -47,6 +47,9 @@ export const nl: Dictionary = {
   settingsClose: 'Sluiten',
   settingsCardHints: 'Kaarttips',
   settingsLargeBoard: 'Groot bord',
+  settingsLargeBoardOff: 'Uit',
+  settingsLargeBoardRound: 'Rond',
+  settingsLargeBoardBlocks: 'Blokken',
   settingsVibrate: 'Trillen als ik aan de beurt ben',
   hintsQuestion: 'Heb je de kaarttips nog nodig?',
   hintsQuestionDetail:
