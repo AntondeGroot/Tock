@@ -87,12 +87,54 @@
         (cardHover)="hoverCard($event)"
         [face]="largeBoard.active() ? compactCard : null"
       />
-      <!-- Large board: the compact card face — only the rank and one suit symbol, both large. -->
+      <!-- Large board: the compact card face — what the card does, large: its number of steps,
+           −4 for the Four, two pawns under the Seven's 7, two arrows for the Jack's swap, a gold star
+           for the King, and both a star and a 1 for the Ace. See cards/compact-face.ts. -->
       <ng-template #compactCard let-card>
         @let face = compactFace(card);
-        <span class="compact-card" [class.compact-card--red]="face.red">
-          <span class="compact-card__rank">{{ face.rank }}</span>
-          <span class="compact-card__suit">{{ face.suit }}</span>
+        <span
+          class="compact-card"
+          [attr.data-face]="face.kind === 'number' ? face.text : face.kind"
+        >
+          @switch (face.kind) {
+            @case ('number') {
+              <span class="compact-card__number">{{ face.text }}</span>
+            }
+            @case ('split') {
+              <span class="compact-card__number compact-card__number--over-pawns">7</span>
+              <svg class="compact-card__pawns" viewBox="0 0 100 50" aria-hidden="true">
+                @for (x of [0, 52]; track x) {
+                  <g [attr.transform]="'translate(' + x + ')'">
+                    <circle cx="24" cy="11" r="9" />
+                    <path d="M17 20h14l5 20H12z" />
+                    <rect x="6" y="38" width="36" height="9" rx="3" />
+                  </g>
+                }
+              </svg>
+            }
+            @case ('swap') {
+              <svg class="compact-card__icon" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M88 50C88 31 64 24 38 26M49 15 37 26 49 37" />
+                <path d="M12 50C12 69 36 76 62 74M51 63 63 74 51 85" />
+              </svg>
+            }
+            @default {
+              <!-- The King's star; the Ace's is smaller, with a 1 under it. -->
+              <svg
+                class="compact-card__icon compact-card__icon--star"
+                [class.compact-card__icon--over-one]="face.kind === 'starOrOne'"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+              >
+                <polygon
+                  points="50.0,7.0 61.2,38.6 94.7,39.5 68.1,59.9 77.6,92.0 50.0,73.0 22.4,92.0 31.9,59.9 5.3,39.5 38.8,38.6"
+                />
+              </svg>
+              @if (face.kind === 'starOrOne') {
+                <span class="compact-card__number compact-card__number--under-star">1</span>
+              }
+            }
+          }
         </span>
       </ng-template>
       <!-- Large board: each opponent's card count, over the small stack their hand lies in. -->

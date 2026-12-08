@@ -71,6 +71,7 @@ export const de: Dictionary = {
   moveRejectedPawnOnNest:
     'Diese Figur ist noch im Nest — bring sie zuerst mit einem Ass oder König aufs Feld.',
   moveRejectedPawnNotOnNest: 'Diese Figur ist schon auf dem Spielfeld.',
+  kingNoPawnInNest: 'Du hast keine Figur mehr im Nest, die der König aufs Spielfeld setzen kann.',
   moveRejectedPawnNotOnBoard: 'Du kannst nur Figuren tauschen, die auf dem Spielfeld stehen.',
   moveRejectedNotYourPawn: 'Diese Figur gehört dir nicht.',
   moveRejectedDestinationOccupiedByOwnPawn:

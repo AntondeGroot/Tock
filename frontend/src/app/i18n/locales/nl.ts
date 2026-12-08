@@ -71,6 +71,7 @@ export const nl: Dictionary = {
   moveRejectedPawnOnNest:
     'Die pion staat nog op het nest — zet hem eerst op het bord met een Aas of Koning.',
   moveRejectedPawnNotOnNest: 'Die pion staat al op het bord.',
+  kingNoPawnInNest: 'Je hebt geen pion meer in je nest die de Koning op het bord kan zetten.',
   moveRejectedPawnNotOnBoard: 'Je kunt alleen ruilen met pionnen die op het bord staan.',
   moveRejectedNotYourPawn: 'Die pion is niet van jou.',
   moveRejectedDestinationOccupiedByOwnPawn: 'Een van je eigen pionnen staat al op dat veld.',

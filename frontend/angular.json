@@ -39,6 +39,7 @@
               "@fontsource/cinzel/600.css",
               "@fontsource/cinzel/700.css",
               "@fontsource/lato/400.css",
+              "@fontsource/lato/900.css",
               "src/styles.scss"
             ]
           },

@@ -1,25 +1,32 @@
 /**
- * The large board's compact card face: only the rank and one suit symbol, both large, on a smaller
- * card — easier to read for weaker eyes than a corner index and a full picture.
+ * The large board's compact card face, for weaker eyes and for players who don't know the court
+ * cards: what the card does, as large as the card allows, and no suit. A card that moves a pawn
+ * shows its number of steps (the Queen 12), the Four as −4, as it moves back; the Seven, which may
+ * be split over two pawns, two pawns under its 7; the Jack, which swaps two pawns, two arrows
+ * chasing each other; the King, which brings a pawn onto the board, a gold star. The Ace does
+ * either: the King's star above a 1.
  */
-export interface CompactFace {
-  rank: string;
-  suit: string;
-  /** Hearts and diamonds print red. */
-  red: boolean;
-}
+export type CompactFace =
+  | { kind: 'number'; text: string }
+  | { kind: 'swap' }
+  | { kind: 'star' }
+  | { kind: 'starOrOne' }
+  | { kind: 'split' };
 
-/** The card sprite's rows, which the game's suit numbers follow: clubs, diamonds, hearts, spades. */
-const SUITS = ['♣', '♦', '♥', '♠'];
 /** Card values run from 1 (Ace) to 13 (King). */
-const RANKS: Record<number, string> = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
-/** Shown as text, not as a colour emoji: a text-style variation selector after the symbol. */
-const AS_TEXT = '\uFE0E';
+const ACE = 1;
+const FOUR = 4;
+const SEVEN = 7;
+/** The minus sign, wider than a hyphen: it reads as part of the number. */
+const MINUS = '\u2212';
+const JACK = 11;
+const KING = 13;
 
-export function compactFace(card: { suit: number; value: number }): CompactFace {
-  return {
-    rank: RANKS[card.value] ?? String(card.value),
-    suit: (SUITS[card.suit] ?? '') + AS_TEXT,
-    red: card.suit === 1 || card.suit === 2,
-  };
+export function compactFace(card: { value: number }): CompactFace {
+  if (card.value === ACE) return { kind: 'starOrOne' };
+  if (card.value === FOUR) return { kind: 'number', text: MINUS + '4' };
+  if (card.value === SEVEN) return { kind: 'split' };
+  if (card.value === JACK) return { kind: 'swap' };
+  if (card.value === KING) return { kind: 'star' };
+  return { kind: 'number', text: String(card.value) };
 }

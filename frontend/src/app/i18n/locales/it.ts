@@ -71,6 +71,7 @@ export const it: Dictionary = {
   moveRejectedPawnOnNest:
     'Questa pedina è ancora nel nido — prima portala sul tabellone con un Asso o un Re.',
   moveRejectedPawnNotOnNest: 'Questa pedina è già sul tabellone.',
+  kingNoPawnInNest: 'Non hai più pedine nel nido che il Re possa mettere sul tabellone.',
   moveRejectedPawnNotOnBoard: 'Puoi scambiare solo pedine che sono sul tabellone.',
   moveRejectedNotYourPawn: 'Questa pedina non è tua.',
   moveRejectedDestinationOccupiedByOwnPawn: 'Su quella casella c’è già una delle tue pedine.',

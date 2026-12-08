@@ -1,35 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { compactFace } from './compact-face';
 
-/** The symbol as it is shown: as text, not as a colour emoji. */
-const asText = (symbol: string) => symbol + '\uFE0E';
-
 describe('compactFace', () => {
-  // The compact card shows what the full card shows, only bigger: the rank as printed in its
-  // corner (A, 2–10, J, Q, K) and the suit's symbol, red for hearts and diamonds. The suits come in
-  // the order of the card sprite's rows: clubs, diamonds, hearts, spades.
+  // The compact card shows what the card does, not its corner index: a card that moves a pawn its
+  // number of steps — the Queen 12, which players who don't know the court cards can't tell from a
+  // Q, and the Four −4, as it moves back — the Seven, which may be split over two pawns, as a 7
+  // with two pawns, the Jack's swap as two arrows, the King as a star, and the Ace, which does
+  // either what the King does or one step, as the star above a 1.
   it.each([
-    [
-      { suit: 0, value: 1 },
-      { rank: 'A', suit: asText('♣'), red: false },
-    ],
-    [
-      { suit: 1, value: 10 },
-      { rank: '10', suit: asText('♦'), red: true },
-    ],
-    [
-      { suit: 2, value: 11 },
-      { rank: 'J', suit: asText('♥'), red: true },
-    ],
-    [
-      { suit: 3, value: 12 },
-      { rank: 'Q', suit: asText('♠'), red: false },
-    ],
-    [
-      { suit: 2, value: 13 },
-      { rank: 'K', suit: asText('♥'), red: true },
-    ],
-  ])('shows %o as its rank and suit', (card, face) => {
-    expect(compactFace(card)).toEqual(face);
+    [1, { kind: 'starOrOne' }],
+    [4, { kind: 'number', text: '\u22124' }],
+    [5, { kind: 'number', text: '5' }],
+    [7, { kind: 'split' }],
+    [10, { kind: 'number', text: '10' }],
+    [11, { kind: 'swap' }],
+    [12, { kind: 'number', text: '12' }],
+    [13, { kind: 'star' }],
+  ])('shows a card of value %i as %o', (value, face) => {
+    expect(compactFace({ value })).toEqual(face);
   });
 });

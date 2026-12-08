@@ -72,6 +72,8 @@ export const fr: Dictionary = {
   moveRejectedPawnOnNest:
     "Ce pion est encore au nid — faites-le d'abord entrer avec un As ou un Roi.",
   moveRejectedPawnNotOnNest: 'Ce pion est déjà sur le plateau.',
+  kingNoPawnInNest:
+    "Vous n'avez plus de pion dans votre nid que le Roi puisse placer sur le plateau.",
   moveRejectedPawnNotOnBoard: 'Vous ne pouvez échanger que des pions présents sur le plateau.',
   moveRejectedNotYourPawn: "Ce pion n'est pas le vôtre.",
   moveRejectedDestinationOccupiedByOwnPawn: 'Un de vos propres pions occupe déjà cette case.',

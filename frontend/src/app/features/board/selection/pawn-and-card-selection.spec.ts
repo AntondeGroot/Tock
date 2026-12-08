@@ -618,11 +618,15 @@ describe('PawnAndCardSelection - King', () => {
     expect(sel.getPawnId2()).toBeNull();
   });
 
-  it('selectOwnPawnOnFinish_SetKing_Possible', () => {
+  // Picking the King picks a pawn too: a King can only bring a pawn out of the nest, so a pawn
+  // already selected in the finish lane gives way to one of the viewer's own pawns in the nest —
+  // never an opponent's, even when that one comes first.
+  it('selectOwnPawnOnFinish_SetKing_SelectsOwnPawnInNest', () => {
     sel.setPlayerId('1');
+    sel.updatePawns([ownPawnOnFinish, otherPawnOnNest, ownPawnOnNest]);
     sel.addPawn(ownPawnOnFinish);
     sel.setCard(kingCard);
-    expect(sel.getPawnId1()).toBe(ownPawnOnFinish.id);
+    expect(sel.getPawnId1()).toBe(ownPawnOnNest.id);
     expect(sel.getCard()).toBe(kingCard);
   });
 
