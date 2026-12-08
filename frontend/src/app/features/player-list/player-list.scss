@@ -167,14 +167,28 @@
   }
 }
 
-// Left / finished / inactive: dimmed, grey ring, struck-through name.
+// Left / finished / inactive: dimmed, struck-through name, and the ring in a muted version of the
+// player's colour — faded toward grey, but still telling the players apart. The chip fades part by
+// part, at half strength, rather than as a whole: the ring stays at full strength, or the darker
+// colours (red, purple) would hardly show. Only the photo inside goes grey.
 .chip--inactive {
-  opacity: 0.5;
+  background: rgba(6, 18, 11, 0.41);
+  border-color: rgba(201, 162, 39, 0.13);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 
   .chip__avatar {
+    background: color-mix(in srgb, #1c2b20 50%, transparent);
     box-shadow:
-      0 0 0 2.5px #b9b3a2,
+      0 0 0 2.5px color-mix(in oklab, var(--player-color) 80%, #8a8678),
       0 0 0 3.5px #0a1610;
+  }
+  .chip__initial,
+  .chip__pic,
+  .chip__name,
+  .chip__medal {
+    opacity: 0.5;
+  }
+  .chip__pic {
     filter: grayscale(0.5);
   }
   .chip__name {
