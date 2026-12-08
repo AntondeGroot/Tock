@@ -265,8 +265,11 @@ export class Board implements OnInit, OnDestroy {
 
   // The move being composed: card, pawn(s), the 7-split and the server-side landing preview.
   // See selection/move-selection.ts — the template drives it directly.
-  protected readonly selection = new MoveSelection(this.movesService, this.session, (id) =>
-    this.findPawn(id),
+  protected readonly selection = new MoveSelection(
+    this.movesService,
+    this.session,
+    (id) => this.findPawn(id),
+    (message) => this.rejection.show(this.i18n.t(message)),
   );
 
   constructor() {

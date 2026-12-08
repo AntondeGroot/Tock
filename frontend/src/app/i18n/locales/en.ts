@@ -71,6 +71,7 @@ export const en: Dictionary = {
   moveRejectedPawnOnNest:
     'That pawn is still in the nest — first bring it onto the board with an Ace or King.',
   moveRejectedPawnNotOnNest: 'That pawn is already on the board.',
+  kingNoPawnInNest: 'You have no pawn left in your nest for the King to bring onto the board.',
   moveRejectedPawnNotOnBoard: 'You can only switch pawns that are on the board.',
   moveRejectedNotYourPawn: "That pawn isn't yours.",
   moveRejectedDestinationOccupiedByOwnPawn: 'One of your own pawns is already on that tile.',

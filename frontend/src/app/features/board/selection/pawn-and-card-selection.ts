@@ -218,6 +218,11 @@ export class PawnAndCardSelection {
       case 11:
         this.handlePlayerCanSelectTheirOwnAndOpponentsPawn(pawn);
         break;
+      case 13:
+        // Picking the King picked a nest pawn already. A player who then taps that same pawn, as
+        // with any other card, means to play it: keep it selected rather than deselect it.
+        if (!samePawn(pawn, this.pawn1)) this.handlePlayerCanSelect1Pawn(pawn);
+        break;
       default:
         this.handlePlayerCanSelect1Pawn(pawn);
         break;
@@ -293,8 +298,20 @@ export class PawnAndCardSelection {
     }
 
     this.card = card;
+    if (card.value === 13) this.selectAPawnInTheNest();
     this.validateSelectionBasedOnLocation();
     this.validateMoveType();
+  }
+
+  /**
+   * A King only brings a pawn out of the nest, so picking it picks that pawn too: the selected
+   * pawn if it is in the nest, else the first of the viewer's pawns still there. With all of them
+   * out, no pawn: the King has nothing to bring onto the board.
+   */
+  private selectAPawnInTheNest(): void {
+    if (isNest(this.pawn1) && this.isControllable(this.pawn1)) return;
+    this.pawn1 = this.pawns.find((p) => isNest(p) && this.isControllable(p)) ?? null;
+    this.pawn2 = null;
   }
 
   private validateMoveType(): void {

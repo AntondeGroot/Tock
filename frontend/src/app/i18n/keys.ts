@@ -77,6 +77,7 @@ export type TranslationKey =
   | 'moveRejectedWrongCardForMove'
   | 'moveRejectedPawnOnNest'
   | 'moveRejectedPawnNotOnNest'
+  | 'kingNoPawnInNest'
   | 'moveRejectedPawnNotOnBoard'
   | 'moveRejectedNotYourPawn'
   | 'moveRejectedDestinationOccupiedByOwnPawn'

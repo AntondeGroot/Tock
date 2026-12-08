@@ -534,8 +534,9 @@
   }
 }
 
-// Large board: the compact card face, drawn over the card's own front. Only the rank and one suit
-// symbol, both large, sized to the card (cqw: the card is its own container).
+// Large board: the compact card face, drawn over the card's own front. Only what the card does,
+// large, in its middle: a number, or an icon for the Jack and the King (cards/compact-face.ts).
+// Sized to the card (cqw: the card is its own container).
 .compact-card {
   position: absolute;
   inset: 0;
@@ -550,21 +551,57 @@
   color: #1d1d1d;
 }
 
-.compact-card--red {
-  color: #c0392b;
-}
-
-.compact-card__rank {
+.compact-card__number {
+  margin: auto;
+  // Lato Black: angular.json loads that weight for these numbers.
   font:
-    900 48cqw/1 'Lato',
+    900 64cqw/1 'Lato',
     sans-serif;
+  letter-spacing: -0.04em;
 }
 
-.compact-card__suit {
-  align-self: center;
-  margin-top: 4%;
-  font-size: 60cqw;
-  line-height: 1;
+// The Jack's swap arrows and the King's star: as wide as the card's inside, in its middle.
+.compact-card__icon {
+  margin: auto;
+  width: 100%;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// The Seven: its 7 with two pawns under it, the two sharing the card's height.
+.compact-card__number--over-pawns {
+  margin: auto auto 0;
+  font-size: 56cqw;
+}
+
+.compact-card__pawns {
+  width: 100%;
+  margin: 6% auto auto;
+  fill: currentColor;
+}
+
+// The Ace: a smaller star with the 1 under it, the two sharing the card's height.
+.compact-card__icon--over-one {
+  width: 72%;
+  margin: auto auto 0;
+}
+
+.compact-card__number--under-star {
+  margin: 0 auto auto;
+  font-size: 58cqw;
+}
+
+.compact-card__icon--star polygon {
+  fill: #f2c230;
+  stroke: #9a6f00;
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 
 // Large layout: the pile's slot, a frame round the pile's spot. A dashed gold frame marks where

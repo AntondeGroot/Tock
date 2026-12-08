@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Observable, of } from 'rxjs';
 import { Card as CardModel, MoveRequest, MovesService, TestMoveResponse } from '../../../api';
+import { TranslationKey } from '../../../i18n/translations';
 import { MoveSelection, SelectableState } from './move-selection';
 
 const SESSION = { sessionId: 's1', playerId: '1' };
@@ -25,12 +26,18 @@ class FakeMovesService {
 describe('MoveSelection', () => {
   let moves: FakeMovesService;
   let selection: MoveSelection;
+  /** The messages the selection showed the viewer. */
+  let notices: TranslationKey[];
 
   beforeEach(() => {
     moves = new FakeMovesService();
-    selection = new MoveSelection(moves as unknown as MovesService, SESSION, (id) => ({
-      pawnId: { playerId: VIEWER, pawnNr: Number(id.split(':')[1]) },
-    }));
+    notices = [];
+    selection = new MoveSelection(
+      moves as unknown as MovesService,
+      SESSION,
+      (id) => ({ pawnId: { playerId: VIEWER, pawnNr: Number(id.split(':')[1]) } }),
+      (message) => notices.push(message),
+    );
   });
 
   /** One push: the viewer holding a five, with their only pawn standing on `tileNr`. */

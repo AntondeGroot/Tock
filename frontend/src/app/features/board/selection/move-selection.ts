@@ -4,6 +4,10 @@ import { GameSessionRef } from '../../../session';
 import { MovePreview } from './move-preview';
 import { PawnAndCardSelection, SelCard, SelPawn } from './pawn-and-card-selection';
 import { buildMoveRequest, PawnLookup } from './move-request';
+import { TranslationKey } from '../../../i18n/translations';
+
+/** The King: picking it picks a pawn in the nest too (see PawnAndCardSelection.setCard). */
+const KING = 13;
 
 /** What one server push says about the choices open to the viewer. */
 export interface SelectableState {
@@ -37,10 +41,14 @@ export class MoveSelection {
   /** The game version the current preview was computed against. */
   private previewedVersion: number | undefined;
 
+  /**
+   * @param notify tells the viewer why a pick did nothing: a King with no pawn left in the nest.
+   */
   constructor(
     moves: MovesService,
     session: GameSessionRef,
     private readonly findPawn: PawnLookup,
+    private readonly notify: (message: TranslationKey) => void,
   ) {
     this.preview = new MovePreview(
       moves,
@@ -118,6 +126,7 @@ export class MoveSelection {
     this.selection.setCard({ id: handCard.uuid, value: handCard.value });
     this.changed();
     this.preview.refresh();
+    if (this.card()?.value === KING && !this.pawn1()) this.notify('kingNoPawnInNest');
   }
 
   selectPawn(id: string): void {

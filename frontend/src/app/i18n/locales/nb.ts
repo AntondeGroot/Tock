@@ -70,6 +70,7 @@ export const nb: Dictionary = {
   moveRejectedPawnOnNest:
     'Den brikken er fortsatt i redet — få den ut på brettet med et ess eller en konge først.',
   moveRejectedPawnNotOnNest: 'Den brikken er allerede på brettet.',
+  kingNoPawnInNest: 'Du har ingen brikker igjen i redet som kongen kan sette på brettet.',
   moveRejectedPawnNotOnBoard: 'Du kan bare bytte brikker som er på brettet.',
   moveRejectedNotYourPawn: 'Den brikken er ikke din.',
   moveRejectedDestinationOccupiedByOwnPawn: 'En av dine egne brikker står allerede på den ruten.',
