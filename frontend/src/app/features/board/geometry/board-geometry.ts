@@ -55,6 +55,13 @@ export interface BoardGeometry {
    * elsewhere: the badge then finds the roomiest side of the player's nest.
    */
   countBadgeSpot?(playerId: string): Pt | undefined;
+  /**
+   * The middle of a board with no track there, where the played pile can lie; undefined on a
+   * board whose middle the track crosses, which lays its pile elsewhere.
+   */
+  middle?: Pt;
+  /** How wide a card-shaped box round the `middle` may be, clear of every tile, in board units. */
+  middleRoom?: number;
 }
 
 /** A tile by its section and number, as the server names it. */

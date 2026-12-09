@@ -218,7 +218,7 @@ export class Board implements OnInit, OnDestroy {
   // the table back as a constructor argument — without the annotation that cycle infers as `any`.
   protected readonly cardTable: CardTable = new CardTable({
     hand: () => this.hand(),
-    layout: tableLayout(() => this.boardChoice.largeLayoutAspect()),
+    layout: tableLayout(() => this.boardChoice.largeTable()),
   });
   // Owns the hand and counts the board renders: it diffs each push into deal-in animations and
   // holds a new round back until the play or forfeit that ended the previous one has settled.
@@ -246,7 +246,7 @@ export class Board implements OnInit, OnDestroy {
   protected readonly compactFace = compactFace;
   /** The large layout's pile slot, in the colour of whoever played the top card. */
   protected readonly pileSlot = new PileSlot(
-    () => this.boardChoice.largeLayoutAspect(),
+    () => this.boardChoice.largeTable(),
     (playerId) => seatColor(this.playerInt(playerId)),
   );
 

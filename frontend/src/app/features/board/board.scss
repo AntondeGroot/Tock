@@ -622,9 +622,11 @@
   position: absolute;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
-  // A pile card is a compact card at 60% (table-layout.ts), so 7.5% wide; the pile scatters its
-  // cards a little round that, and the frame goes round the lot.
-  width: 12%;
+  // A pile card is a compact card (12.5% wide) at the pile's scale (table-layout.ts): 60% beside
+  // the hand, so 7.5% wide, full size in a free middle. The pile scatters its cards a little round
+  // that, and the frame goes round the lot: 12% wide at 60% (FRAME_WIDTH_PER_SCALE in
+  // table-layout.ts, which shrinks the pile to fit a small middle).
+  width: calc(20% * var(--pile-scale, 0.6));
   aspect-ratio: 46 / 64;
   border: 2px dashed rgba(201, 162, 39, 0.6);
   border-radius: 6px;

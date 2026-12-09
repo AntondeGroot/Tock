@@ -41,5 +41,7 @@ export function fitToTiles(g: BoardGeometry, boardSize = BOARD_SIZE): BoardGeome
       const spot = g.countBadgeSpot?.(playerId);
       return spot && fit(spot);
     },
+    middle: g.middle && fit(g.middle),
+    middleRoom: g.middleRoom && g.middleRoom * scale,
   };
 }

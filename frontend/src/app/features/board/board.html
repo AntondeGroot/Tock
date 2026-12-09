@@ -65,8 +65,9 @@
            box so the pile lines up with the board centre. The hand sits below in
            the reserved space (.stage padding). Opponents' hands are here too, as
            face-down fans laid out from the board's own geometry (see opponent-fans.ts). -->
-      <!-- Large layout: the pile's slot left of the hand — a dashed frame while empty, and round
-           the top card a border in the colour of whoever played it. -->
+      <!-- Large layout: the pile's slot — in the middle of the large round table, left of the hand
+           on a block layout. A dashed frame while empty, and round the top card a border in the
+           colour of whoever played it. -->
       @if (pileSlot.slot(); as slot) {
         <div class="pile-slot-layer" [style.aspect-ratio]="600 / boardHeight()">
           <div
@@ -76,6 +77,7 @@
             [style.left.%]="slot.x"
             [style.top]="slot.y + 'cqw'"
             [style.--seat-color]="slot.color"
+            [style.--pile-scale]="slot.scale"
           ></div>
         </div>
       }

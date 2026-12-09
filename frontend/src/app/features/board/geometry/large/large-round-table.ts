@@ -12,13 +12,18 @@ const NEST_INWARD = 1.6;
 const BADGE_INWARD = 3.7;
 /** The two free columns beside the lane, where the nest and the badge lie: their middle, in tiles. */
 const FREE_COLUMNS = 0.5;
+/** How far round its middle a tile reaches, in tiles: the tile itself and a little room. */
+const TILE_REACH = 0.55;
+/** A card's width over its height (the compact card: 46 × 64). */
+const CARD_ASPECT = 46 / 64;
 
 /**
  * The large round table (Settings, for weaker eyes): today's round table, with everything moved off
  * its edge so it can grow to fill the phone's width. On each player's prong the start tile moves one
  * tile on, onto the prong's corner, and the finish lane moves along with the tile before it; that
  * leaves two free columns beside the lane, where the nest now lies as a round disc. With the nests
- * inside and the cards shown as counts, the outer tiles may reach the edge of the board.
+ * inside and the cards shown as counts, the outer tiles may reach the edge of the board. Its middle
+ * stays free, as on today's round table, and the played pile lies there.
  */
 export function buildLargeRoundTable(players: GeomPlayer[], viewerId: string): BoardGeometry {
   const cross = buildBoard(players, viewerId);
@@ -37,6 +42,7 @@ export function buildLargeRoundTable(players: GeomPlayer[], viewerId: string): B
   const track = seats.flatMap((player) =>
     Array.from({ length: TILES_PER_SECTION }, (_, t) => find(tiles, player.id, t)!),
   );
+  const middle = ringMiddle(track);
   return fitToTiles({
     tiles,
     height: cross.height,
@@ -48,7 +54,32 @@ export function buildLargeRoundTable(players: GeomPlayer[], viewerId: string): B
     deckSegment: (playerId) => prongMouth(tiles, cross.cellDistance, playerId),
     trackBetween: (from, to) => trackBetween(track, from, to),
     countBadgeSpot: (playerId) => badges.get(playerId),
+    middle,
+    middleRoom: middleRoom(middle, tiles, cross.cellDistance),
   });
+}
+
+/** The ring's middle: the track runs round it evenly, so its tiles' average, which is free. */
+function ringMiddle(track: Pt[]): Pt {
+  return {
+    x: track.reduce((sum, t) => sum + t.x, 0) / track.length,
+    y: track.reduce((sum, t) => sum + t.y, 0) / track.length,
+  };
+}
+
+/**
+ * How wide an upright, card-shaped box round `middle` may be before it reaches a tile: a tile is
+ * clear of it when it lies beyond the box's side or beyond its top or bottom.
+ */
+function middleRoom(middle: Pt, tiles: Tile[], cell: number): number {
+  const reach = TILE_REACH * cell;
+  return Math.min(
+    ...tiles.map((t) => {
+      const across = 2 * (Math.abs(t.x - middle.x) - reach);
+      const along = 2 * (Math.abs(t.y - middle.y) - reach) * CARD_ASPECT;
+      return Math.max(across, along);
+    }),
+  );
 }
 
 /** One player's prong: whose it is, whose track comes in by it, and its directions. */
