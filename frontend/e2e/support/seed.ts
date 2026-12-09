@@ -11,7 +11,11 @@ export interface SeededGame {
   playerIds: string[];
 }
 
-/** POST /games → add N players → /test/start-game. Additive: creates a new session. */
+/**
+ * POST /games → add the people → /test/start-game. Additive: creates a new session. With the
+ * botCount game option, that many of the `maxPlayers` seats go to bots, which the start seats
+ * after the people (bot-1, bot-2, …); the rest are people, player0, player1, ….
+ */
 export async function createGame(
   api: APIRequestContext,
   maxPlayers: number,
@@ -26,7 +30,8 @@ export async function createGame(
   });
   const { sessionId } = (await created.json()) as { sessionId: string };
 
-  for (let i = 0; i < maxPlayers; i++) {
+  const bots = Number(gameOptions?.['botCount'] ?? 0);
+  for (let i = 0; i < maxPlayers - bots; i++) {
     // The Player schema requires both id and name (GWT sent Player(id, name)).
     await api.post(`/games/${sessionId}/players`, {
       data: { id: `player${i}`, name: `player${i}` },

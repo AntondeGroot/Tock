@@ -27,6 +27,9 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
   @Autowired
   private SseEmitterService sseEmitterService;
 
+  @Autowired
+  private BotTurnDriver botTurnDriver;
+
   @Override
   public ResponseEntity<TestMoveResponse> checkMove(
       String sessionId, String playerId, MoveRequest moveRequest) {
@@ -97,6 +100,7 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
       log.info("Move made: sessionId={} playerId={} card={} type={}",
           sessionId, playerId, moveRequest.getCardId(), moveRequest.getMoveType());
       sseEmitterService.push(sessionId, gameSession);
+      botTurnDriver.ensureDriving(sessionId); // a bot may be next
     }
 
     return new ResponseEntity<>(response, HttpStatus.OK);

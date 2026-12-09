@@ -17,8 +17,10 @@ import org.springframework.stereotype.Service;
 public class TradeApiDelegateImpl implements TradeApiDelegate {
 
   private final SseEmitterService sseEmitterService;
+  private final BotTurnDriver botTurnDriver;
 
-  public TradeApiDelegateImpl(SseEmitterService sseEmitterService) {
+  public TradeApiDelegateImpl(SseEmitterService sseEmitterService, BotTurnDriver botTurnDriver) {
+    this.botTurnDriver = botTurnDriver;
     this.sseEmitterService = sseEmitterService;
   }
 
@@ -43,6 +45,7 @@ public class TradeApiDelegateImpl implements TradeApiDelegate {
       return ResponseEntity.badRequest().build();
     }
     sseEmitterService.push(sessionId, session);
+    botTurnDriver.ensureDriving(sessionId); // a bot may be next
     return ResponseEntity.ok().build();
   }
 }

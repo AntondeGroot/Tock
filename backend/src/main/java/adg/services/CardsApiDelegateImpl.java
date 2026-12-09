@@ -18,6 +18,9 @@ public class CardsApiDelegateImpl implements CardsApiDelegate {
   @org.springframework.beans.factory.annotation.Autowired
   private SseEmitterService sseEmitterService;
 
+  @org.springframework.beans.factory.annotation.Autowired
+  private BotTurnDriver botTurnDriver;
+
   @Override
   public ResponseEntity<List<Card>> getPlayerCards(String gameId, String playerId) {
     // Input validation
@@ -47,6 +50,7 @@ public class CardsApiDelegateImpl implements CardsApiDelegate {
       case MUST_PLAY -> ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
       case FORFEITED -> {
         sseEmitterService.push(sessionId, session);
+        botTurnDriver.ensureDriving(sessionId); // a bot may be next
         yield ResponseEntity.status(HttpStatus.OK).body(null);
       }
     };

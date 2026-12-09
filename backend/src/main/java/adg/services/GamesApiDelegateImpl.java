@@ -32,6 +32,9 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
   @Autowired
   private SseEmitterService sseEmitterService;
 
+  @Autowired
+  private BotTurnDriver botTurnDriver;
+
   @Override
   public ResponseEntity<List<GameInfo>> getAllGames() {
     return new ResponseEntity<>(GameRegistry.getAllGames(), HttpStatus.OK);
@@ -107,6 +110,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
             : startGameRequest.getBotProfilePics();
     gameState.seatBots(robotFaces, gameSession.getMaxPlayers());
     gameState.start();
+    botTurnDriver.ensureDriving(sessionId); // a bot may go first
     log.info("Game started: sessionId={} players={}", sessionId, gameState.getNrPlayers());
     return new ResponseEntity<>(HttpStatus.OK);
   }
@@ -122,6 +126,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
       log.info("Game removed (all players left): sessionId={}", sessionId);
     } else {
       sseEmitterService.push(sessionId, gameSession);
+      botTurnDriver.ensureDriving(sessionId); // a bot may be next
       log.info("Player left: sessionId={} playerId={}", sessionId, playerId);
     }
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

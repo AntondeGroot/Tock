@@ -209,8 +209,9 @@ public final class GameState {
     turnOrder.resetActivePlayers();
   }
 
+  /** Whether every person at the table has left: bots never leave, and do not count. */
   public boolean allPlayersHaveLeft() {
-    return roster.allHaveLeft(leavers);
+    return roster.allHaveLeft(leavers, bots::isBot);
   }
 
   // ── Turn management ───────────────────────────────────────────────────────

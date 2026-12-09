@@ -38,7 +38,8 @@ public class SpringAppTestHelper {
     // `test` enables the /test/** seeding hooks (TestResetController); the card-deck
     // profile picks the deck. Both are absent in production, so the hooks don't exist there.
     app.setAdditionalProfiles(cardDeckIsReal ? "realCardDeck" : "mockedCardDeck", "test");
-    app.setDefaultProperties(Map.of("server.port", "4200"));
+    // Bots play at once in tests: no pause for people to follow.
+    app.setDefaultProperties(Map.of("server.port", "4200", "keezen.bots.pause-ms", "0"));
     context = app.run();
     isReal = cardDeckIsReal;
   }

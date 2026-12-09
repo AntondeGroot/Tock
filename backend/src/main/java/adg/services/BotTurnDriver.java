@@ -62,31 +62,43 @@ public class BotTurnDriver {
   public void ensureDriving(String sessionId) {
     if (!driving.add(sessionId)) return;
     threads.submit(() -> {
+      boolean stoppedAtAPerson = false;
       try {
-        drive(sessionId);
+        stoppedAtAPerson = drive(sessionId);
       } catch (RuntimeException e) {
         log.error("Bot turns stopped: sessionId={}", sessionId, e);
       } finally {
         driving.remove(sessionId);
       }
+      // A person may have moved just as this driver saw them on turn and was about to stop: their
+      // request found it still running, and so started none. Look once more, now it has stopped —
+      // but not after a refused move, which would only be refused again.
+      if (stoppedAtAPerson && botOnTurn(GameRegistry.getGame(sessionId))) {
+        ensureDriving(sessionId);
+      }
     });
   }
 
-  private void drive(String sessionId) {
+  /**
+   * Play the bots' turns until a person is on turn, or the game is over or gone: then true. False
+   * when the game refused a bot's turn, or the driver was told to stop.
+   */
+  private boolean drive(String sessionId) {
     while (botOnTurn(GameRegistry.getGame(sessionId))) {
-      if (!pause()) return;
+      if (!pause()) return false;
       GameSession session = GameRegistry.getGame(sessionId);
-      if (session == null) return;
+      if (session == null) return true;
       synchronized (session) {
-        if (!botOnTurn(session)) return;
+        if (!botOnTurn(session)) return true;
         if (!playOneTurn(sessionId, session)) {
           // The bot is still on turn: going on would only try the same again, without end.
           log.error("Bot turn refused, bots stopped: sessionId={} botId={}",
               sessionId, session.getGameState().getPlayerIdTurn());
-          return;
+          return false;
         }
       }
     }
+    return true;
   }
 
   /** Make the bot on turn's move, or forfeit; false if the game refused both. */
