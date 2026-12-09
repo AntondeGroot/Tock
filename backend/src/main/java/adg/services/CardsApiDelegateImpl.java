@@ -2,8 +2,7 @@ package adg.services;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
-import adg.keezen.GameState;
-import adg.processing.MoveAvailabilityChecker;
+import adg.processing.ForfeitDispatch;
 import com.adg.openapi.api.CardsApiDelegate;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.CardResponse;
@@ -42,28 +41,15 @@ public class CardsApiDelegateImpl implements CardsApiDelegate {
 
   @Override
   public ResponseEntity<Void> playerForfeits(String sessionId, String playerId) {
-
     GameSession session = Games.require(sessionId);
-    GameState gameState = session.getGameState();
-
-    if (!gameState.hasStarted() || !gameState.getPlayerIdTurn().equals(playerId)) {
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-    }
-
-    if (gameState.isMustPlayIfPossible()) {
-      List<Card> hand = session.getCardsDeck().getCardsForPlayer(playerId);
-      List<Card> safeHand = hand != null ? hand : List.of();
-      if (MoveAvailabilityChecker.hasAvailableMove(gameState, playerId, safeHand)
-          && !gameState.mustPlayTimeoutElapsed()) {
-        gameState.recordMustPlayBlocked();
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+    return switch (ForfeitDispatch.forfeit(session, playerId)) {
+      case NOT_ON_TURN -> ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+      case MUST_PLAY -> ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+      case FORFEITED -> {
+        sseEmitterService.push(sessionId, session);
+        yield ResponseEntity.status(HttpStatus.OK).body(null);
       }
-    }
-
-    gameState.processOnForfeit(playerId);
-    session.setLastMoveResponse(null);
-    sseEmitterService.push(sessionId, session);
-    return ResponseEntity.status(HttpStatus.OK).body(null);
+    };
   }
 
   @Override
