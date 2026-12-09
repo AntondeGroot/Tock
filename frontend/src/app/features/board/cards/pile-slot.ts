@@ -1,11 +1,13 @@
 import { computed } from '@angular/core';
 import { PileOwner } from './pile-owner';
-import { pileSpot } from './table-layout';
+import { LargeTable, pileSpot } from './table-layout';
 
 /** The large layout's pile slot: where it lies, and the colour of whoever played the top card. */
 export interface PileSlotVM {
   x: number;
   y: number;
+  /** How large the pile's cards are drawn, so the frame fits round them. */
+  scale: number;
   /** The seat colour of the player whose card is on top; undefined while that isn't known. */
   color: string | undefined;
 }
@@ -18,14 +20,14 @@ export class PileSlot {
   private readonly owner = new PileOwner();
 
   readonly slot = computed((): PileSlotVM | undefined => {
-    const aspect = this.largeLayoutAspect();
-    if (aspect === undefined) return undefined;
+    const table = this.largeTable();
+    if (table === undefined) return undefined;
     const playerId = this.owner.playerId();
-    return { ...pileSpot(aspect), color: playerId && this.colorOf(playerId) };
+    return { ...pileSpot(table), color: playerId && this.colorOf(playerId) };
   });
 
   constructor(
-    private readonly largeLayoutAspect: () => number | undefined,
+    private readonly largeTable: () => LargeTable | undefined,
     private readonly colorOf: (playerId: string) => string,
   ) {}
 

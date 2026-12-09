@@ -57,8 +57,9 @@ curl -sf http://localhost:4200/game-options >/dev/null 2>&1 || {
 
 # README images gate, against the same backend. The generator retakes the README screenshots, the
 # README's generated block and the social preview. A rerun is not byte-for-byte identical (the
-# turn streak's blurred glow varies by a few pixels), so a changed image is first compared with
-# the committed one: within that noise it is restored, beyond it it counts as out of date — or
+# turn streak's blurred glow varies by a few pixels, and the trade dialog's card edges by one), so
+# a changed image is first compared with the committed one (check-readme-images.mjs): within that
+# noise it is restored, beyond it it counts as out of date — or
 # regenerated but not committed. README.md and new or deleted images still have to match exactly.
 # It runs before the full E2E suite, which is much longer and rarely fails once the screenshots
 # pass, so a stale image stops the deploy early instead of after every E2E test.

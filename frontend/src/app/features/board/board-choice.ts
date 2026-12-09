@@ -3,6 +3,7 @@ import { GameStatePush } from '../../api';
 import { projectNestDiscs } from './board-view';
 import { BOARD_SIZE } from './geometry/board-geometry';
 import { LargeLayoutChoice, boardFor } from './geometry/board-for';
+import { LargeTable } from './cards/table-layout';
 
 /**
  * Which board the viewer sees, and what follows from it: the round table, or — with a large board
@@ -30,11 +31,24 @@ export class BoardChoice {
     return chosen?.largeLayout && players ? projectNestDiscs(chosen.geometry, players) : [];
   });
 
-  /** A large layout's height over its width: its hand, pile and deck lie below and beside it. */
-  readonly largeLayoutAspect = computed(() => {
+  /**
+   * A large layout, as the cards need it: its height over its width, for the hand row below it,
+   * and its free middle, if it has one, for the pile — in the card layer's %-space (100 = width).
+   */
+  readonly largeTable = computed((): LargeTable | undefined => {
     if (!this.large()) return undefined;
     const chosen = this.chosen();
-    return chosen?.largeLayout ? chosen.geometry.height / BOARD_SIZE : undefined;
+    if (!chosen?.largeLayout) return undefined;
+    const { height, middle, middleRoom } = chosen.geometry;
+    const toPercent = 100 / BOARD_SIZE;
+    return {
+      aspect: height / BOARD_SIZE,
+      middle: middle && {
+        x: middle.x * toPercent,
+        y: middle.y * toPercent,
+        room: (middleRoom ?? 0) * toPercent,
+      },
+    };
   });
 
   constructor(

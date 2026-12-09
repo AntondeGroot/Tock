@@ -32,6 +32,46 @@ test('the large board shows compact cards and frames the pile in the colour of w
   await page.context().close();
 });
 
+// An opponent's card count lies over the small face-down stack their hand is drawn as, so the
+// number shows. A pawn on a tile next to it can come to stand partly over it; the pawn is what you
+// tap and play, so it is drawn over the count, not under it. Which pawn does not matter: the test
+// moves the count right under a pawn (its layer and stacking stay as they are) and asks what lies
+// on top there. Counts and face-down cards ignore taps, so for the question they are made
+// tappable; that changes what is hit, not what is drawn on top.
+test('the large board draws a card count over its stack, and a pawn over the count', async ({
+  browser,
+}) => {
+  const { page } = await openBoard(browser, { players: 4, viewport: { width: 390, height: 844 } });
+  await page.context().addCookies([{ name: 'largeBoard', value: 'round', url: page.url() }]);
+  await page.reload();
+  const badge = page.getByTestId('count-badge-player1');
+  await badge.waitFor();
+  await page.waitForTimeout(1000); // the cards fly to their stacks
+  const centre = async (testId: string) => {
+    const box = (await page.getByTestId(testId).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const onTopAt = (spot: { x: number; y: number }) =>
+    page.evaluate(({ x, y }) => {
+      for (const el of document.querySelectorAll<HTMLElement>('.count-badge, ct-card.face-down')) {
+        el.style.pointerEvents = 'auto';
+      }
+      return document.elementFromPoint(x, y)?.closest('[data-testid]')?.getAttribute('data-testid');
+    }, spot);
+
+  expect(await onTopAt(await centre('count-badge-player1'))).toBe('count-badge-player1');
+
+  const pawn = await centre('pawn-player0:0');
+  await badge.evaluate((el, { x, y }) => {
+    const layer = el.parentElement!.getBoundingClientRect();
+    el.style.left = `${x - layer.left}px`;
+    el.style.top = `${y - layer.top}px`;
+  }, pawn);
+  expect(await onTopAt(pawn)).toMatch(/^pawn-/);
+
+  await page.context().close();
+});
+
 /** A #rrggbb colour as the browser reports it in computed styles. */
 function hexToRgb(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
