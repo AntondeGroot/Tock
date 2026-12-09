@@ -64,7 +64,7 @@ public class GameStateUtil {
 
   public static Card givePlayerKing(CardsDeckInterface cardsDeck, int playerInt) {
     String playerId = String.valueOf(playerInt);
-    Card king = new Card().suit(0).value(12).uuid(999);
+    Card king = new Card().suit(0).value(13).uuid(999);
     cardsDeck.giveCardToPlayerForTesting(playerId, king);
     return king;
   }
