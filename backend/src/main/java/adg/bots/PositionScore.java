@@ -23,6 +23,9 @@ public final class PositionScore {
   private static final Set<Integer> HIT_FROM_BEHIND = Set.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12);
   /** How far behind an opponent's pawn the Four, walking back, sends yours home. */
   private static final int HIT_FROM_AHEAD = 4;
+  /** The steps one card can take a pawn forward: not 4 (the Four walks back), 11 or 13. */
+  private static final Set<Integer> ONE_CARD_FORWARD = Set.of(1, 2, 3, 5, 6, 7, 8, 9, 10, 12);
+  private static final int LAST_FINISH_TILE = 19;
   /** The furthest one card takes a pawn forward: the Queen's 12. */
   private static final int ONE_CARD = 12;
   /** How far back a pawn on its start tile holds others up: the most one card could take them. */
@@ -32,14 +35,19 @@ public final class PositionScore {
   private final Track track;
   private final BotWeights weights;
   private final UnaryOperator<String> teammateOf;
+  private final boolean exactMoves;
 
-  /** @param teammateOf a player's teammate, or null without one */
-  public PositionScore(
-      StepsToGo stepsToGo, Track track, BotWeights weights, UnaryOperator<String> teammateOf) {
+  /**
+   * @param teammateOf a player's teammate, or null without one
+   * @param exactMoves whether the game requires exact moves: no going past a free finish tile
+   */
+  public PositionScore(StepsToGo stepsToGo, Track track, BotWeights weights,
+                       UnaryOperator<String> teammateOf, boolean exactMoves) {
     this.stepsToGo = stepsToGo;
     this.track = track;
     this.weights = weights;
     this.teammateOf = teammateOf;
+    this.exactMoves = exactMoves;
   }
 
   /** The score of {@code positions} for the player {@code botId}. */
@@ -58,6 +66,9 @@ public final class PositionScore {
       int toGo = stepsToGo.of(owner, pawn.getValue());
       if (owner.equals(botId)) {
         score += ownPawn(owner, pawn.getValue(), opponentsOnTrack);
+        if (exactMoves && awkwardToFinish(owner, pawn.getValue(), positions)) {
+          score -= weights.awkwardFinish();
+        }
         score += blocking(owner, pawn.getValue(), othersOnTrack, teammate);
       } else if (owner.equals(teammate)) {
         score -= weights.teammateProgress() * toGo;
@@ -79,6 +90,24 @@ public final class PositionScore {
       value -= weights.danger() * weights.progress() * madeSoFar;
     }
     return value;
+  }
+
+  /**
+   * Whether a pawn near its finish lane stands where no single card brings it onto a free finish
+   * tile. With exact moves it may not go past one, nor past its own pawns in the lane, so it can
+   * only land on the free tiles before the first of those; and no card moves forward 4, 11 or 13.
+   */
+  private boolean awkwardToFinish(String owner, PositionKey tile, Positions positions) {
+    if (!onTrack(tile)) return false;
+    int toLane = stepsToGo.of(owner, tile);
+    boolean anyFree = false;
+    for (int finishTile = FIRST_FINISH_TILE; finishTile <= LAST_FINISH_TILE; finishTile++) {
+      if (positions.tiles().containsValue(new PositionKey(owner, finishTile))) break;
+      anyFree = true;
+      int steps = toLane + finishTile - FIRST_FINISH_TILE;
+      if (steps > ONE_CARD || ONE_CARD_FORWARD.contains(steps)) return false;
+    }
+    return anyFree;
   }
 
   /**

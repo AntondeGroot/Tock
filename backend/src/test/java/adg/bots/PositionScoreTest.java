@@ -152,9 +152,33 @@ class PositionScoreTest {
     assertTrue(nearlyHomeSetBack > farAwaySetBack);
   }
 
+  // With exact moves a pawn may not go past a free finish tile, nor past its own pawns in the
+  // lane. Player 0's last pawn out, with the other three on finish tiles 17 to 19, can only get
+  // onto tile 16. From 4 short of it no card brings it in — the Four walks back — but from 8
+  // short an 8 does. So 8 short is the better place, 4 steps further away though it is. Without
+  // exact moves a pawn bounces back off a full lane instead, and the plain steps count again.
+  @Test
+  void withExactMoves_fourShortOfTheLastFreeFinishTile_isWorseThanEightShort() {
+    Positions lastPawnOut = Positions.of(gameState)
+        .with(new PawnId("0", 0), new PositionKey("0", 17))
+        .with(new PawnId("0", 1), new PositionKey("0", 18))
+        .with(new PawnId("0", 2), new PositionKey("0", 19));
+    PawnId last = new PawnId("0", 3);
+    Positions fourShort = lastPawnOut.with(last, new PositionKey("3", 12));
+    Positions eightShort = lastPawnOut.with(last, new PositionKey("3", 8));
+
+    gameState.setExactMoveRequired(true);
+    PositionScore exact = scoreFor(gameState);
+    assertTrue(exact.of(eightShort, "0") > exact.of(fourShort, "0"));
+
+    gameState.setExactMoveRequired(false);
+    PositionScore bouncing = scoreFor(gameState);
+    assertTrue(bouncing.of(fourShort, "0") > bouncing.of(eightShort, "0"));
+  }
+
   private static PositionScore scoreFor(GameState game) {
-    return new PositionScore(
-        new StepsToGo(game), new Track(game), BotWeights.DEFAULT, game::teammateOf);
+    return new PositionScore(new StepsToGo(game), new Track(game), BotWeights.DEFAULT,
+        game::teammateOf, game.isExactMoveRequired());
   }
 
   /**

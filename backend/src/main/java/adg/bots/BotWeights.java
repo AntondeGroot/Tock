@@ -18,6 +18,9 @@ package adg.bots;
  *     the bot's loss, so setting one back — or sending it home — is worth something
  * @param opponentNearlyHome what it costs on top while an opponent's pawn on the track is within
  *     one card of its finish lane: their next turn may well bring it in, out of reach for good
+ * @param awkwardFinish what it costs, with exact moves, while a pawn of the bot's near its lane
+ *     stands where no single card brings it onto a free finish tile — 4 short of it, say, as the
+ *     Four only walks back — so that it may need two cards, or a step back first
  */
 public record BotWeights(
     double progress,
@@ -27,9 +30,10 @@ public record BotWeights(
     double blockingTeammate,
     double teammateProgress,
     double opponentProgress,
-    double opponentNearlyHome) {
+    double opponentNearlyHome,
+    double awkwardFinish) {
 
   /** Hand-set starting weights, until training finds better ones. */
   public static final BotWeights DEFAULT =
-      new BotWeights(1.0, 10.0, 0.3, 2.0, 1.0, 1.0, 0.5, 8.0);
+      new BotWeights(1.0, 10.0, 0.3, 2.0, 1.0, 1.0, 0.5, 8.0, 8.0);
 }

@@ -38,10 +38,12 @@ public final class LegalMoves {
 
   /**
    * One legal move: the card, what kind of move it is, the pawn(s) it moves — {@code pawn2} only
-   * for a switch or a split — and the steps each takes (0 for a pawn leaving the nest).
+   * for a switch or a split — and the steps each takes (0 for a pawn leaving the nest). {@code
+   * checked} is the answer to checking it, which says where it would leave every pawn it moves,
+   * so a computer player weighing it need not check it again.
    */
-  public record LegalMove(
-      Card card, MoveType type, Pawn pawn1, Pawn pawn2, int stepsPawn1, int stepsPawn2) {
+  public record LegalMove(Card card, MoveType type, Pawn pawn1, Pawn pawn2, int stepsPawn1,
+                          int stepsPawn2, MoveResponse checked) {
 
     /** The move as the client sends it: the server works out its kind again from these pieces. */
     public MoveRequest toRequest(String playerId, TempMessageType tempMessageType) {
@@ -123,16 +125,16 @@ public final class LegalMoves {
       req.setMoveType(ON_BOARD);
       MoveResponse resp = new MoveResponse();
       ProcessOnBoard.process(gs, req, resp);
-      if (legal(resp)) moves.add(move(card, ON_BOARD, pawn, null, 0, 0));
+      if (legal(resp)) moves.add(move(card, ON_BOARD, pawn, null, 0, 0, resp));
     }
   }
 
   private static void addSteps(GameState gs, String playerId, Card card, List<Pawn> pawns,
                                int steps, List<LegalMove> moves) {
     for (Pawn pawn : pawns) {
-      if (legal(MoveChecks.checkMove(gs, playerId, card.getUuid(), pawn.getPawnId(), steps, MOVE))) {
-        moves.add(move(card, MOVE, pawn, null, steps, 0));
-      }
+      MoveResponse resp =
+          MoveChecks.checkMove(gs, playerId, card.getUuid(), pawn.getPawnId(), steps, MOVE);
+      if (legal(resp)) moves.add(move(card, MOVE, pawn, null, steps, 0, resp));
     }
   }
 
@@ -145,7 +147,7 @@ public final class LegalMoves {
         req.setMoveType(SWITCH);
         MoveResponse resp = new MoveResponse();
         ProcessOnSwitch.process(gs, req, resp);
-        if (legal(resp)) moves.add(move(card, SWITCH, own, other, 0, 0));
+        if (legal(resp)) moves.add(move(card, SWITCH, own, other, 0, 0, resp));
       }
     }
   }
@@ -161,7 +163,7 @@ public final class LegalMoves {
           req.setMoveType(SPLIT);
           MoveResponse resp = new MoveResponse();
           ProcessOnSplit.process(gs, req, resp);
-          if (legal(resp)) moves.add(move(card, SPLIT, first, second, n, 7 - n));
+          if (legal(resp)) moves.add(move(card, SPLIT, first, second, n, 7 - n, resp));
         }
       }
     }
@@ -169,12 +171,12 @@ public final class LegalMoves {
 
   private static MoveRequest request(
       String playerId, Card card, Pawn pawn1, Pawn pawn2, int steps1, int steps2) {
-    return move(card, null, pawn1, pawn2, steps1, steps2).toRequest(playerId, CHECK_MOVE);
+    return move(card, null, pawn1, pawn2, steps1, steps2, null).toRequest(playerId, CHECK_MOVE);
   }
 
-  private static LegalMove move(
-      Card card, MoveType type, Pawn pawn1, Pawn pawn2, int steps1, int steps2) {
-    return new LegalMove(card, type, pawn1, pawn2, steps1, steps2);
+  private static LegalMove move(Card card, MoveType type, Pawn pawn1, Pawn pawn2, int steps1,
+                                int steps2, MoveResponse checked) {
+    return new LegalMove(card, type, pawn1, pawn2, steps1, steps2, checked);
   }
 
   private static boolean legal(MoveResponse resp) {
