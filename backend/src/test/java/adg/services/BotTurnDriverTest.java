@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
@@ -203,6 +204,177 @@ class BotTurnDriverTest {
     assertEquals(List.of(new Card().suit(0).value(13).uuid(1)),
         session.getCardsDeck().getCardsForPlayer(bot), "its King still in hand");
     verify(pushes, never()).push(eq(sessionId), same(session));
+  }
+
+  // A bot answers its teammate's ask at once: not when its turn comes, and not once the asker has
+  // picked the card they give in return. Anna, on turn, asks her bot teammate for a King or Ace
+  // and has not picked yet; the bot, holding a King, an Ace and a 5, hands one over straight away
+  // — its half held until Anna picks hers — while the turn stays Anna's.
+  @Test
+  void aBotAnswersItsTeammatesAsk_atOnce_withoutWaitingForItsTurnOrTheAskersPick()
+      throws InterruptedException {
+    String table = GameRegistry.createNewGame("bots-" + UUID.randomUUID(), "bots", 4);
+    GameSession game = GameRegistry.getGame(table);
+    try {
+      GameState teams = game.getGameState();
+      KeezenGameOptions.apply(
+          teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
+      teams.addPlayer(new Player("anna", "Anna"));
+      teams.addPlayer(new Player("bram", "Bram"));
+      teams.seatBots(List.of(), 4);
+      teams.start(false);
+      String annasBot = teams.teammateOf("anna");
+      game.getCardsDeck().setHandForTesting(annasBot,
+          List.of(new Card().suit(0).value(13).uuid(1), new Card().suit(0).value(1).uuid(2),
+              new Card().suit(0).value(5).uuid(3)));
+      assertEquals("anna", teams.getPlayerIdTurn());
+      assertTrue(teams.requestTrade("anna"));
+
+      driver.ensureDriving(table);
+
+      waitUntil(() -> teams.getPendingTradeFor("anna").getAnsweredCard() != null);
+      Card handedOver = teams.getPendingTradeFor("anna").getAnsweredCard();
+      assertTrue(Set.of(1, 13).contains(handedOver.getValue()), "a King or Ace: " + handedOver);
+      assertEquals(null, teams.getPendingTradeFor("anna").getOfferedCard(), "Anna has not picked");
+      assertEquals("anna", teams.getPlayerIdTurn());
+    } finally {
+      GameRegistry.removeGame(table);
+    }
+  }
+
+  // A bot that can do nothing without a King or Ace asks its teammate for one, at the start of
+  // its turn — before playing a card, which would close the round's chance to ask. Bram's bot
+  // teammate is on turn with every pawn in its nest and a 4 and two 8s. With a King it would bring
+  // a pawn out and walk it back 4, near its finish: so it keeps the 4, and offers an 8. Then it
+  // waits for Bram's answer rather than play on.
+  @Test
+  void aBotThatCannotMove_asksItsTeammate_offeringTheCardItWouldMissLeast()
+      throws InterruptedException {
+    String table = GameRegistry.createNewGame("bots-" + UUID.randomUUID(), "bots", 4);
+    GameSession game = GameRegistry.getGame(table);
+    try {
+      GameState teams = game.getGameState();
+      KeezenGameOptions.apply(
+          teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
+      teams.addPlayer(new Player("anna", "Anna"));
+      teams.addPlayer(new Player("bram", "Bram"));
+      teams.seatBots(List.of(), 4);
+      teams.start(false);
+      String bramsBot = teams.teammateOf("bram");
+      List<Card> fourAndEights = List.of(new Card().suit(0).value(4).uuid(1),
+          new Card().suit(0).value(8).uuid(2), new Card().suit(1).value(8).uuid(3));
+      game.getCardsDeck().setHandForTesting(bramsBot, fourAndEights);
+      teams.setPlayerIdTurn(bramsBot);
+
+      driver.ensureDriving(table);
+
+      waitUntil(() -> teams.getPendingTradeFor("bram") != null
+          && teams.getPendingTradeFor("bram").getOfferedCard() != null);
+      assertEquals(bramsBot, teams.getPendingTradeFor("bram").getRequesterId());
+      assertEquals(8, teams.getPendingTradeFor("bram").getOfferedCard().getValue());
+      Thread.sleep(300);
+      assertEquals(bramsBot, teams.getPlayerIdTurn(), "waiting for Bram's answer");
+      assertEquals(3, game.getCardsDeck().getCardsForPlayer(bramsBot).size());
+    } finally {
+      GameRegistry.removeGame(table);
+    }
+  }
+
+  // A bot that asked waits for the answer, but not forever. When Bram hands over a King, his bot
+  // teammate brings a pawn out with it. When nobody answers — here within 300 ms, in a real game
+  // 30 seconds — it gives up asking and plays on: unable to move, it forfeits, and the turn
+  // passes. Either way the table goes on.
+  @Test
+  void aBotThatAsked_playsWithTheAnswer_orGivesUpAfterTheWaitAndPlaysOn()
+      throws InterruptedException {
+    String table = GameRegistry.createNewGame("bots-" + UUID.randomUUID(), "bots", 4);
+    GameSession game = GameRegistry.getGame(table);
+    try {
+      GameState teams = teamTable(game);
+      String bramsBot = teams.teammateOf("bram");
+      Card king = new Card().suit(0).value(13).uuid(9);
+      game.getCardsDeck().setHandForTesting("bram", List.of(king));
+      game.getCardsDeck()
+          .setHandForTesting(bramsBot, List.of(new Card().suit(0).value(8).uuid(1)));
+      teams.setPlayerIdTurn(bramsBot);
+      BotTurnDriver patient = new BotTurnDriver(pushes, 0, 300);
+
+      patient.ensureDriving(table);
+      waitUntil(() -> teams.getPendingTradeFor("bram") != null
+          && teams.getPendingTradeFor("bram").getOfferedCard() != null);
+      assertTrue(teams.acceptTrade("bram", king));
+      patient.ensureDriving(table); // as the trade endpoint does after Bram's answer
+
+      waitUntil(() -> !bramsBot.equals(teams.getPlayerIdTurn()));
+      assertTrue(teams.getPawns().stream().anyMatch(p ->
+          p.getPlayerId().equals(bramsBot) && p.getCurrentTileId().getTileNr() >= 0));
+
+      // Next round's ask, this time unanswered.
+      String annasBot = teams.teammateOf("anna");
+      game.getCardsDeck()
+          .setHandForTesting(annasBot, List.of(new Card().suit(0).value(8).uuid(2)));
+      teams.setPlayerIdTurn(annasBot);
+      patient.ensureDriving(table);
+      waitUntil(() -> teams.getPendingTradeFor("anna") != null);
+
+      waitUntil(() -> !annasBot.equals(teams.getPlayerIdTurn()));
+      assertEquals(null, teams.getPendingTradeFor("anna"), "the ask is gone");
+      assertTrue(game.getCardsDeck().getCardsForPlayer(annasBot).isEmpty(), "it forfeited");
+    } finally {
+      GameRegistry.removeGame(table);
+    }
+  }
+
+  // Two bots that are teammates trade between themselves, with no one to wait for. Anna sits
+  // with three bots; the two bots opposite each other make a team. One of them, on turn with every
+  // pawn in its nest and only an 8, asks; its teammate, holding a King and an Ace, hands one over
+  // at once; and with it the first brings a pawn out — all in one go, without a person's answer.
+  @Test
+  void twoBotsThatAreTeammates_tradeBetweenThemselves_withoutAnyoneWaiting()
+      throws InterruptedException {
+    String table = GameRegistry.createNewGame("bots-" + UUID.randomUUID(), "bots", 4);
+    GameSession game = GameRegistry.getGame(table);
+    try {
+      GameState teams = game.getGameState();
+      KeezenGameOptions.apply(
+          teams, Map.of("botCount", 3, "teamPlay", true, "teamCardTrade", true));
+      teams.addPlayer(new Player("anna", "Anna"));
+      teams.seatBots(List.of(), 4);
+      teams.start(false);
+      String asker = teams.getPlayers().stream()
+          .map(Player::getId)
+          .filter(id -> teams.isBot(id) && teams.isBot(teams.teammateOf(id)))
+          .findFirst()
+          .orElseThrow();
+      String giver = teams.teammateOf(asker);
+      Card eight = new Card().suit(0).value(8).uuid(1);
+      game.getCardsDeck().setHandForTesting(asker, List.of(eight));
+      game.getCardsDeck().setHandForTesting(giver,
+          List.of(new Card().suit(0).value(13).uuid(2), new Card().suit(0).value(1).uuid(3)));
+      teams.setPlayerIdTurn(asker);
+
+      driver.ensureDriving(table);
+
+      waitUntil(() -> !asker.equals(teams.getPlayerIdTurn()));
+      assertTrue(teams.getPawns().stream().anyMatch(p ->
+          p.getPlayerId().equals(asker) && p.getCurrentTileId().getTileNr() >= 0), "a pawn out");
+      List<Card> giversHand = game.getCardsDeck().getCardsForPlayer(giver);
+      assertTrue(giversHand.contains(eight), "the 8 changed hands");
+    } finally {
+      GameRegistry.removeGame(table);
+    }
+  }
+
+  /** A team game of four: Anna and Bram, each with a bot for a teammate, trading allowed. */
+  private static GameState teamTable(GameSession game) {
+    GameState teams = game.getGameState();
+    KeezenGameOptions.apply(
+        teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
+    teams.addPlayer(new Player("anna", "Anna"));
+    teams.addPlayer(new Player("bram", "Bram"));
+    teams.seatBots(List.of(), 4);
+    teams.start(false);
+    return teams;
   }
 
   /** Wait — up to two seconds — until {@code condition} holds; fail if it never does. */

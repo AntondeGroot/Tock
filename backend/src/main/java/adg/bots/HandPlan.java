@@ -51,6 +51,15 @@ public final class HandPlan {
     return bestFrom(GameCopy.of(game, botId, hand).getGameState(), botId, hand).moves;
   }
 
+  /**
+   * How good {@code hand} is to {@code botId} in {@code game}: the score its best order ends on.
+   * The hand need not be the bot's own — what-if hands, such as one with a card swapped for a King
+   * a teammate might give, are weighed on a copy all the same.
+   */
+  public double valueOf(GameState game, String botId, List<Card> hand) {
+    return bestFrom(GameCopy.of(game, botId, hand).getGameState(), botId, hand).score;
+  }
+
   /** The best order of moves from here, and the score it ends on. */
   private record Step(List<LegalMove> moves, double score) {}
 
