@@ -39,6 +39,7 @@ public final class GameState {
   private final TurnOrder turnOrder;
   private final TeamPlayRules teamPlayRules;
   private final PlayerDeparture departure;
+  private final BotPlayers bots = new BotPlayers();
   private volatile long mustPlayBlockedSinceMs = 0;
   private static final long MUST_PLAY_TIMEOUT_MS = 3 * 60 * 1000L;
   private Boolean hasStarted = false;
@@ -153,6 +154,35 @@ public final class GameState {
   }
 
   // ── Player management ─────────────────────────────────────────────────────
+
+  /** How many bots (computer players) the room asked for: seated by {@link #seatBots}. */
+  public void setBotCount(int count) {
+    bots.setCount(count);
+  }
+
+  /**
+   * Seat the bots the room asked for, before the game starts: each with the next of {@code
+   * pictures} — the robot faces the room hands out — as its profile picture. Only into free
+   * seats: neither the table nor the room, of {@code roomSize} players, grows past its size.
+   */
+  public void seatBots(List<Integer> pictures, int roomSize) {
+    bots.create(pictures, freeSeats(roomSize), id -> roster.findById(id) != null)
+        .forEach(this::addPlayer);
+  }
+
+  /** How many players the table would have once the bots are seated: people and bots together. */
+  public int playersWithBots(int roomSize) {
+    return getNrPlayers() + bots.toSeat(freeSeats(roomSize));
+  }
+
+  private int freeSeats(int roomSize) {
+    return Math.min(roster.freeSeats(), roomSize - getNrPlayers());
+  }
+
+  /** Whether this player is a bot, whose turns are taken for it. */
+  public boolean isBot(String playerId) {
+    return bots.isBot(playerId);
+  }
 
   /** Seat a player; false if their id is already seated or the table is full. */
   public boolean addPlayer(Player player) {

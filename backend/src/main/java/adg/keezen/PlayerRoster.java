@@ -28,6 +28,11 @@ class PlayerRoster {
     this.playerColors = playerColors;
   }
 
+  /** How many more players the table has room for. */
+  int freeSeats() {
+    return MAX_PLAYERS - players.size();
+  }
+
   /**
    * Seat a new player, unless their id is already seated or the table is full. Only the id counts:
    * seating sets fields on the stored player, so a repeated join no longer equals it in full.

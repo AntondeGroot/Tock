@@ -157,7 +157,24 @@ public final class GameOptionTranslations {
               + "Én gang per lag per runde, før du spiller ditt første kort.",
           "it", "Solo nel gioco a squadre: offri una carta al compagno e chiedi un Re o un Asso "
               + "per portare una pedina in gioco. Lui te ne dà uno (uno scambio) o rifiuta. "
-              + "Una volta per squadra in ogni mano, prima di giocare la tua prima carta.")));
+              + "Una volta per squadra in ogni mano, prima di giocare la tua prima carta.")),
+      Map.entry("gameOption.botCount.label", Map.of(
+          "nl", "Computerspelers",
+          "de", "Computerspieler",
+          "fr", "Joueurs ordinateur",
+          "nb", "Dataspillere",
+          "it", "Giocatori computer")),
+      Map.entry("gameOption.botCount.description", Map.of(
+          "nl", "Hoeveel computerspelers er aan tafel komen, na iedereen in de kamer. Ze spelen "
+              + "volgens dezelfde regels, en de tafel wordt nooit groter dan acht.",
+          "de", "Wie viele Computerspieler an den Tisch kommen, nach allen im Raum. Sie spielen "
+              + "nach denselben Regeln, und der Tisch wird nie größer als acht.",
+          "fr", "Combien de joueurs ordinateur rejoignent la table, après tous ceux du salon. Ils "
+              + "jouent selon les mêmes règles, et la table ne dépasse jamais huit.",
+          "nb", "Hvor mange dataspillere som blir med ved bordet, etter alle i rommet. De spiller "
+              + "etter de samme reglene, og bordet blir aldri større enn åtte.",
+          "it", "Quanti giocatori computer si siedono al tavolo, dopo tutti quelli della stanza. "
+              + "Giocano con le stesse regole, e il tavolo non supera mai gli otto.")));
 
   /**
    * The localized string for a {@code labelKey}/{@code descriptionKey}, or {@code

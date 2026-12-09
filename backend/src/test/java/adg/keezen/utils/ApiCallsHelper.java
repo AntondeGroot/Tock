@@ -44,6 +44,20 @@ public class ApiCallsHelper {
     return postJson(baseUrl + "/games", request).get("sessionId").toString();
   }
 
+  /**
+   * Start a game the way the room does — POST /games/{id}, seats shuffled — with {@code body} as
+   * the start request, or none when null. Returns the response's status code.
+   */
+  public int startGame(String sessionId, Object body) {
+    var request = restClient.post().uri(baseUrl + "/games/" + sessionId);
+    if (body != null) request = request.contentType(MediaType.APPLICATION_JSON).body(body);
+    return request.retrieve()
+        .onStatus(status -> true, (req, res) -> { }) // any status is an answer here, not an error
+        .toBodilessEntity()
+        .getStatusCode()
+        .value();
+  }
+
   public void startGameForTesting(String sessionId) {
     post(baseUrl + "/test/start-game/" + sessionId);
   }
