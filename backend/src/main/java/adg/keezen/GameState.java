@@ -277,7 +277,8 @@ public final class GameState {
     return tradeManager.cancel(requesterId);
   }
 
-  private String teammateOf(String playerId) {
+  /** The player's teammate in team play, or null: without teams, or with no teammate seated. */
+  public String teammateOf(String playerId) {
     return roster.teammateOf(playerId);
   }
 

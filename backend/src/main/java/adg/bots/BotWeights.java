@@ -1,0 +1,35 @@
+package adg.bots;
+
+/**
+ * What a computer player values in a position, and how much: the weights of {@link PositionScore}.
+ * Kept together in one record so they can be tuned, or trained by playing games, as a whole.
+ *
+ * @param progress what one step nearer its finish lane is worth, for each of the bot's own pawns
+ * @param inFinishLane what a pawn of the bot's inside its finish lane is worth on top: there it is
+ *     safe for good, which no tile on the track is
+ * @param danger the share of a pawn's progress that counts as lost while an opponent's pawn could
+ *     send it home with one card: roughly the chance that one does
+ * @param blocking what a pawn on its own start tile is worth for each opponent's pawn it holds up:
+ *     no pawn may pass it, so they are stuck behind it
+ * @param blockingTeammate what it costs for each of the teammate's pawns it holds up instead
+ * @param teammateProgress what one step nearer home is worth for a teammate's pawn: the team wins
+ *     together
+ * @param opponentProgress what one step nearer home costs for an opponent's pawn: their gain is
+ *     the bot's loss, so setting one back — or sending it home — is worth something
+ * @param opponentNearlyHome what it costs on top while an opponent's pawn on the track is within
+ *     one card of its finish lane: their next turn may well bring it in, out of reach for good
+ */
+public record BotWeights(
+    double progress,
+    double inFinishLane,
+    double danger,
+    double blocking,
+    double blockingTeammate,
+    double teammateProgress,
+    double opponentProgress,
+    double opponentNearlyHome) {
+
+  /** Hand-set starting weights, until training finds better ones. */
+  public static final BotWeights DEFAULT =
+      new BotWeights(1.0, 10.0, 0.3, 2.0, 1.0, 1.0, 0.5, 8.0);
+}
