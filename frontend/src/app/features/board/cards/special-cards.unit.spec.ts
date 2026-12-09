@@ -6,8 +6,22 @@ import { hintKeyFor, isSpecialCard } from './special-cards';
 
 describe('isSpecialCard', () => {
   it('is true only for the special values', () => {
-    expect([1, 4, 7, 11, 12, 13].every(isSpecialCard)).toBe(true);
-    expect([2, 3, 5, 6, 8, 9, 10].some(isSpecialCard)).toBe(false);
+    expect([1, 4, 7, 11, 12, 13].every((value) => isSpecialCard(value))).toBe(true);
+    expect([2, 3, 5, 6, 8, 9, 10].some((value) => isSpecialCard(value))).toBe(false);
+  });
+});
+
+// On the large board a card shows what it does, and the Queen there is a plain 12: a number of
+// steps like the 2 or the 10, with nothing to point out. So it gets no gold highlight and no hint
+// there; every other special card keeps both, and on the usual board the Queen does too.
+describe('the large board', () => {
+  it('leaves the Queen plain, and every other special card special', () => {
+    expect(isSpecialCard(12, true)).toBe(false);
+    expect(hintKeyFor(12, true)).toBeUndefined();
+
+    expect([1, 4, 7, 11, 13].every((value) => isSpecialCard(value, true))).toBe(true);
+    expect(hintKeyFor(13, true)).toBe('hintKing');
+    expect(isSpecialCard(12)).toBe(true);
   });
 });
 

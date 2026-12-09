@@ -446,7 +446,10 @@
 }
 
 // Large board: an opponent's card count, over the small stack their hand lies in. Laid over the
-// board's square (the stage's top strip is 0 on the large board), centred on its spot.
+// board's square (the stage's top strip is 0 on the large board), centred on its spot. Above that
+// stack (the card library draws it at z-index 50) but under the pawns (PAWN_LAYER, board-view.ts,
+// and up): a pawn standing by a count hides the count, not the other way round — it is what you
+// play.
 .count-badges {
   position: absolute;
   top: var(--ct-hand-top);
@@ -455,7 +458,7 @@
   aspect-ratio: 1;
   container-type: inline-size;
   pointer-events: none;
-  z-index: 1000;
+  z-index: 51;
 }
 
 .count-badge {

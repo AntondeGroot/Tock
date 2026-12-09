@@ -8,6 +8,12 @@ import { pawnKey } from './pawn/pawn-key';
 // Kept out of the component so they can be unit-tested with plain inputs — no signals, no DI.
 
 const NEUTRAL_TILE = '#f2f2f2'; // the shared track; home/finish tiles take the seat colour
+/**
+ * Pawns stack by their height on the board, a lower one in front, and all of them above what the
+ * large board lays on it: an opponent's face-down card stack (z-index 50, the card library's) and
+ * the count over it (51, board.scss). A pawn by a count hides the count, as it is what you play.
+ */
+export const PAWN_LAYER = 60;
 
 /** A board tile plus the colour it renders in. */
 export interface TileVM extends Tile {
@@ -78,7 +84,7 @@ export function projectPawns(
         id,
         x,
         y,
-        zIndex: Math.round(y),
+        zIndex: PAWN_LAYER + Math.round(y),
         color: colorOf(pawn.playerId),
         teamId: teamOf(pawn.playerId),
       };

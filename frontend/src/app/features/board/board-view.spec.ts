@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { Pawn as ApiPawn, Player } from '../../api';
 import { seatColor } from '../../player-colors';
 import { buildBoard } from './geometry/board-geometry';
-import { projectCountBadges, projectNestDiscs, projectPawns, projectTiles } from './board-view';
+import {
+  PAWN_LAYER,
+  projectCountBadges,
+  projectNestDiscs,
+  projectPawns,
+  projectTiles,
+} from './board-view';
 import { countBadgeSpot } from './geometry/count-badge';
 import { buildLargeBoard } from './geometry/large/large-board';
 import { pawnKey } from './pawn/pawn-key';
@@ -68,7 +74,7 @@ describe('projectPawns', () => {
     expect(vm.id).toBe(pawnKey(pawn.pawnId));
     expect(vm.color).toBe(seatColor(1));
     expect(vm.teamId).toBe(2);
-    expect(vm.zIndex).toBe(Math.round(vm.y));
+    expect(vm.zIndex).toBe(PAWN_LAYER + Math.round(vm.y));
   });
 
   it('uses the animation override position while a pawn is moving', () => {

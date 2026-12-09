@@ -50,7 +50,7 @@ import { postTradeAction } from './trade/trade-actions';
 import { MoveSelection } from './selection/move-selection';
 import { teammateCaptureTiles } from './selection/teammate-capture';
 import { pawnKey } from './pawn/pawn-key';
-import { hintKeyFor, isSpecialCard } from './cards/special-cards';
+import { SpecialCards } from './cards/special-cards';
 import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
@@ -241,8 +241,9 @@ export class Board implements OnInit, OnDestroy {
     this.cardTable,
     () => this.largeBoard.active(),
   );
-  // Which card values get the gold "special" highlight (Ace/Four/Seven/Jack/Queen/King).
-  protected readonly isSpecial = isSpecialCard;
+  // Which cards get the gold "special" highlight and a hint (Ace/Four/Seven/Jack/Queen/King; not
+  // the Queen on the large board, where it shows as a plain 12).
+  protected readonly specialCards = new SpecialCards(this.largeBoard.active);
   protected readonly compactFace = compactFace;
   /** The large layout's pile slot, in the colour of whoever played the top card. */
   protected readonly pileSlot = new PileSlot(
@@ -458,10 +459,10 @@ export class Board implements OnInit, OnDestroy {
    * Hint/suggestion for the special card the player is eyeing: the hovered card,
    * falling back to the selected card when nothing is hovered. Empty for a regular
    * card — only Ace/Four/Seven/Jack/Queen/King have a hint (mirrors the GWT
-   * updateCardHint).
+   * updateCardHint), and on the large board not the Queen.
    */
   protected readonly hint = computed(() => {
-    const key = hintKeyFor(this.hoveredCardValue() ?? this.selection.cardValue());
+    const key = this.specialCards.hintKey(this.hoveredCardValue() ?? this.selection.cardValue());
     return key ? this.i18n.t(key) : '';
   });
 

@@ -84,7 +84,7 @@
       <ct-card-layer
         [table]="cardTable"
         [selectedUuid]="selection.cardUuid() ?? null"
-        [isSpecial]="isSpecial"
+        [isSpecial]="specialCards.isSpecial"
         (cardClick)="selection.selectCard($event)"
         (cardHover)="hoverCard($event)"
         [face]="largeBoard.active() ? compactCard : null"
