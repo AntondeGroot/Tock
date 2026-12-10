@@ -10,13 +10,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-TARGET=my-pi
-SSH="ssh -i $HOME/.ssh/pi_deploy_key -o ConnectTimeout=10 -o BatchMode=yes $TARGET"
-SCP="scp -q -i $HOME/.ssh/pi_deploy_key"
+source ./pi-target.sh
+SCP="$SCP -q"
 DIR=/opt/keezen-trainer
 LOCAL=runs/latest
 
-$SSH true || { echo "❌ Cannot reach $TARGET over SSH."; exit 1; }
 
 STATE=$($SSH "systemctl is-active keezen-trainer" || true)
 case "$STATE" in
