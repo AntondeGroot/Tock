@@ -108,6 +108,8 @@ keezen:
     # Published by the bot trainer (bot-training/) while it runs: the bots play with the best
     # weights measured so far, read again before every move. Without the file, the built-in ones.
     weights-file: /opt/keezen-trainer/play-weights.json
+    # Where the trainer writes how its run is going, shown at /keezen/preview/training.
+    training-dir: /opt/keezen-trainer
 EOF"
 
 echo "📦 Uploading..."
