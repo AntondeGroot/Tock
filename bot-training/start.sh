@@ -5,8 +5,10 @@
 #   bot-training/start.sh 3d --from-default   start from the hand-made weights, not the last run's
 #   bot-training/start.sh 3d --replace        stop a run that is still going, and start anew
 #
-# A new run starts from the weights the previous run ended with, so the runs add up. The
-# previous run's files are kept on the Pi in /opt/keezen-trainer/runs/<date>/.
+# A new run starts from the previous run's best measured weights (play-weights.json, what games
+# play with), or else from the weights it ended with, so the runs add up. The previous run's files
+# are kept on the Pi in /opt/keezen-trainer/runs/<date>/. play-weights.json also stays where it is,
+# so games keep playing with it until the new run measures better.
 # Follow it with bot-training/check.sh, or live: ssh my-pi journalctl -u keezen-trainer -f
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,6 +33,9 @@ DEALS=50
 THREADS=2
 YARDSTICK_EVERY=25
 YARDSTICK_DEALS=200
+# A challenger that wins its 2×DEALS games must win 2×CONFIRM_DEALS more before it takes over:
+# about half the quick matches between nearly equal bots are won by luck alone.
+CONFIRM_DEALS=200
 
 DIR=/opt/keezen-trainer
 
@@ -64,15 +69,20 @@ $SSH "set -e
   if [ -f state.json ]; then
     OLD=runs/\$(date +%Y-%m-%d-%H%M)
     mkdir -p \$OLD
-    mv state.json progress.csv yardstick.csv report.txt trained-weights.json play-weights.json \$OLD/ 2>/dev/null || true
-    if ! $FROM_DEFAULT && [ -f \$OLD/trained-weights.json ]; then
-      cp \$OLD/trained-weights.json start-weights.json
-      START_FROM='--start-from start-weights.json'
-    fi
+    mv state.json progress.csv yardstick.csv report.txt trained-weights.json \$OLD/ 2>/dev/null || true
+    [ -f play-weights.json ] && cp play-weights.json \$OLD/
+    for BEST in \$OLD/play-weights.json \$OLD/trained-weights.json; do
+      if ! $FROM_DEFAULT && [ -f \$BEST ]; then
+        cp \$BEST start-weights.json
+        START_FROM='--start-from start-weights.json'
+        echo \"Starting from \$BEST\"
+        break
+      fi
+    done
   fi
   rm -rf app && mkdir app && tar xzf /home/ubuntu/trainer.tgz -C app && rm /home/ubuntu/trainer.tgz
-  printf 'DURATION=%s\nDEALS=%s\nTHREADS=%s\nYARDSTICK_EVERY=%s\nYARDSTICK_DEALS=%s\nSTART_FROM=%s\n' \
-    $DURATION $DEALS $THREADS $YARDSTICK_EVERY $YARDSTICK_DEALS \"\$START_FROM\" > run.env
+  printf 'DURATION=%s\nDEALS=%s\nTHREADS=%s\nYARDSTICK_EVERY=%s\nYARDSTICK_DEALS=%s\nCONFIRM_DEALS=%s\nSTART_FROM=%s\n' \
+    $DURATION $DEALS $THREADS $YARDSTICK_EVERY $YARDSTICK_DEALS $CONFIRM_DEALS \"\$START_FROM\" > run.env
   sed \"s|@JAVA@|\$(command -v java)|\" /home/ubuntu/keezen-trainer.service \
     | sudo tee /etc/systemd/system/keezen-trainer.service > /dev/null
   rm /home/ubuntu/keezen-trainer.service
