@@ -99,7 +99,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
     }
 
     // A game needs two players at least; a person alone may play once bots are seated with them.
-    if (gameState.playersWithBots(gameSession.getMaxPlayers()) < MIN_PLAYERS) {
+    if (gameState.playersWithBots() < MIN_PLAYERS) {
       return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
@@ -108,7 +108,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
         startGameRequest == null || startGameRequest.getBotProfilePics() == null
             ? List.of()
             : startGameRequest.getBotProfilePics();
-    gameState.seatBots(robotFaces, gameSession.getMaxPlayers());
+    gameState.seatBots(robotFaces);
     gameState.start();
     botTurnDriver.ensureDriving(sessionId); // a bot may go first
     log.info("Game started: sessionId={} players={}", sessionId, gameState.getNrPlayers());

@@ -41,17 +41,19 @@ class StartGameWithBotsApiTest extends BaseUnitTest {
   }
 
   // A game needs two players. A person alone in the room cannot start one — but with a single bot
-  // asked for, they can: people and bots together make two.
+  // asked for, they can: people and bots together make two. The room creates the game as it does
+  // for any game: with the number of people in it as maxPlayers — one here. That limits the people
+  // who may join; the bots come on top.
   @Test
   void aPersonAlone_cannotStartAGame_butCanWithABot() {
     String alone = api.createNewGameWithOptions(
-        "alone-" + UUID.randomUUID().toString().substring(0, 8), 4, Map.of());
+        "alone-" + UUID.randomUUID().toString().substring(0, 8), 1, Map.of());
     api.addPlayerToGame(alone, new Player("anna", "Anna"));
     assertEquals(422, api.startGame(alone, null));
     assertEquals(1, api.getAllPlayersInGame(alone).size());
 
     String withABot = api.createNewGameWithOptions(
-        "with-a-bot-" + UUID.randomUUID().toString().substring(0, 8), 4, Map.of("botCount", 1));
+        "with-a-bot-" + UUID.randomUUID().toString().substring(0, 8), 1, Map.of("botCount", 1));
     api.addPlayerToGame(withABot, new Player("anna", "Anna"));
     assertEquals(200, api.startGame(withABot, null));
     assertEquals(2, api.getAllPlayersInGame(withABot).size());
@@ -59,7 +61,7 @@ class StartGameWithBotsApiTest extends BaseUnitTest {
 
   private String gameForOnePersonAndTwoBots() {
     String sessionId = api.createNewGameWithOptions(
-        "bots-" + UUID.randomUUID().toString().substring(0, 8), 4, Map.of("botCount", 2));
+        "bots-" + UUID.randomUUID().toString().substring(0, 8), 1, Map.of("botCount", 2));
     api.addPlayerToGame(sessionId, new Player("anna", "Anna"));
     return sessionId;
   }

@@ -166,21 +166,18 @@ public final class GameState {
 
   /**
    * Seat the bots the room asked for, before the game starts: each with the next of {@code
-   * pictures} — the robot faces the room hands out — as its profile picture. Only into free
-   * seats: neither the table nor the room, of {@code roomSize} players, grows past its size.
+   * pictures} — the robot faces the room hands out — as its profile picture. Only into the
+   * table's free seats. The game's maxPlayers does not limit them: the room sends the number of
+   * people there, and bots come on top, as in Qwixx.
    */
-  public void seatBots(List<Integer> pictures, int roomSize) {
-    bots.create(pictures, freeSeats(roomSize), id -> roster.findById(id) != null)
+  public void seatBots(List<Integer> pictures) {
+    bots.create(pictures, roster.freeSeats(), id -> roster.findById(id) != null)
         .forEach(this::addPlayer);
   }
 
   /** How many players the table would have once the bots are seated: people and bots together. */
-  public int playersWithBots(int roomSize) {
-    return getNrPlayers() + bots.toSeat(freeSeats(roomSize));
-  }
-
-  private int freeSeats(int roomSize) {
-    return Math.min(roster.freeSeats(), roomSize - getNrPlayers());
+  public int playersWithBots() {
+    return getNrPlayers() + bots.toSeat(roster.freeSeats());
   }
 
   /** Whether this player is a bot, whose turns are taken for it. */

@@ -191,7 +191,7 @@ class KeezenGameOptionsTest {
     gameState.addPlayer(new Player("anna", "Anna"));
     gameState.addPlayer(new Player("bram", "Bram"));
 
-    gameState.seatBots(List.of(40, 41), 8);
+    gameState.seatBots(List.of(40, 41));
     gameState.start();
 
     assertEquals(4, gameState.getNrPlayers());
@@ -209,7 +209,7 @@ class KeezenGameOptionsTest {
     KeezenGameOptions.apply(gameState, Map.of("botCount", 2));
     gameState.addPlayer(new Player("anna", "Anna"));
 
-    gameState.seatBots(List.of(), 8);
+    gameState.seatBots(List.of());
     gameState.start();
 
     List<Player> bots = gameState.getPlayers().stream()
@@ -220,15 +220,13 @@ class KeezenGameOptionsTest {
   }
 
   // The largest table seats eight. Six people asking for seven bots get two: the table is full
-  // with "Computer 1" and "Computer 2", and the bots that did not fit are not players at all. A
-  // room set to fewer seats keeps its own size too: two people in a room for four, asking for
-  // three bots, get two.
+  // with "Computer 1" and "Computer 2", and the bots that did not fit are not players at all.
   @Test
-  void botsOnlyFillTheFreeSeats_ofTheTableAndOfTheRoom() {
+  void botsOnlyFillTheFreeSeatsOfTheTable() {
     KeezenGameOptions.apply(gameState, Map.of("botCount", 7));
     for (int i = 0; i < 6; i++) gameState.addPlayer(new Player("person" + i, "Person " + i));
 
-    gameState.seatBots(List.of(40, 41, 42, 43, 44, 45, 46), 8);
+    gameState.seatBots(List.of(40, 41, 42, 43, 44, 45, 46));
     gameState.start();
 
     assertEquals(8, gameState.getNrPlayers());
@@ -239,13 +237,6 @@ class KeezenGameOptionsTest {
         .toList();
     assertEquals(List.of("Computer 1", "Computer 2"), bots);
     assertFalse(gameState.isBot("bot-3"));
-
-    GameState roomForFour = new GameSession().getGameState();
-    KeezenGameOptions.apply(roomForFour, Map.of("botCount", 3));
-    roomForFour.addPlayer(new Player("anna", "Anna"));
-    roomForFour.addPlayer(new Player("bram", "Bram"));
-    roomForFour.seatBots(List.of(40, 41, 42), 4);
-    assertEquals(4, roomForFour.getNrPlayers());
   }
 
   // Which players are bots is told by who was seated as one, not by the look of an id: a person
@@ -256,7 +247,7 @@ class KeezenGameOptionsTest {
     KeezenGameOptions.apply(gameState, Map.of("botCount", 1));
     gameState.addPlayer(new Player("bot-1", "Bo"));
 
-    gameState.seatBots(List.of(40), 8);
+    gameState.seatBots(List.of(40));
     gameState.start();
 
     assertEquals(2, gameState.getNrPlayers());
@@ -278,7 +269,7 @@ class KeezenGameOptionsTest {
     gameState.addPlayer(new Player("anna", "Anna"));
     gameState.addPlayer(new Player("bram", "Bram"));
 
-    gameState.seatBots(List.of(40, 41), 8);
+    gameState.seatBots(List.of(40, 41));
     gameState.start(false);
 
     assertTrue(gameState.isBot(gameState.teammateOf("anna")));

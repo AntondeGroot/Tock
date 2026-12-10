@@ -105,7 +105,7 @@ public class TestResetController {
   @PostMapping("/start-game/{sessionId}")
   public void startGameWithoutShuffle(@PathVariable("sessionId") String sessionId) {
     GameSession gameSession = GameRegistry.getGameOrThrow(sessionId);
-    gameSession.getGameState().seatBots(List.of(), gameSession.getMaxPlayers());
+    gameSession.getGameState().seatBots(List.of());
     gameSession.getGameState().start(false);
     botTurnDriver.ensureDriving(sessionId);
   }
