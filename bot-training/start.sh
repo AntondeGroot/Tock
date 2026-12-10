@@ -31,6 +31,9 @@ DEALS=50
 THREADS=2
 YARDSTICK_EVERY=25
 YARDSTICK_DEALS=200
+# A challenger that wins its 2×DEALS games must win 2×CONFIRM_DEALS more before it takes over:
+# about half the quick matches between nearly equal bots are won by luck alone.
+CONFIRM_DEALS=200
 
 DIR=/opt/keezen-trainer
 
@@ -71,8 +74,8 @@ $SSH "set -e
     fi
   fi
   rm -rf app && mkdir app && tar xzf /home/ubuntu/trainer.tgz -C app && rm /home/ubuntu/trainer.tgz
-  printf 'DURATION=%s\nDEALS=%s\nTHREADS=%s\nYARDSTICK_EVERY=%s\nYARDSTICK_DEALS=%s\nSTART_FROM=%s\n' \
-    $DURATION $DEALS $THREADS $YARDSTICK_EVERY $YARDSTICK_DEALS \"\$START_FROM\" > run.env
+  printf 'DURATION=%s\nDEALS=%s\nTHREADS=%s\nYARDSTICK_EVERY=%s\nYARDSTICK_DEALS=%s\nCONFIRM_DEALS=%s\nSTART_FROM=%s\n' \
+    $DURATION $DEALS $THREADS $YARDSTICK_EVERY $YARDSTICK_DEALS $CONFIRM_DEALS \"\$START_FROM\" > run.env
   sed \"s|@JAVA@|\$(command -v java)|\" /home/ubuntu/keezen-trainer.service \
     | sudo tee /etc/systemd/system/keezen-trainer.service > /dev/null
   rm /home/ubuntu/keezen-trainer.service

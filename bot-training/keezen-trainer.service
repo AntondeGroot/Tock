@@ -12,7 +12,7 @@ After=network.target
 User=ubuntu
 WorkingDirectory=/opt/keezen-trainer
 EnvironmentFile=/opt/keezen-trainer/run.env
-ExecStart=@JAVA@ -Xmx512m -Dlogback.configurationFile=app/WEB-INF/classes/trainer-logback.xml -cp 'app/WEB-INF/classes:app/WEB-INF/lib/*:app/WEB-INF/lib-provided/*' adg.bots.training.TrainBots --dir /opt/keezen-trainer --for ${DURATION} --deals ${DEALS} --threads ${THREADS} --yardstick-every ${YARDSTICK_EVERY} --yardstick-deals ${YARDSTICK_DEALS} $START_FROM
+ExecStart=@JAVA@ -Xmx512m -Dlogback.configurationFile=app/WEB-INF/classes/trainer-logback.xml -cp 'app/WEB-INF/classes:app/WEB-INF/lib/*:app/WEB-INF/lib-provided/*' adg.bots.training.TrainBots --dir /opt/keezen-trainer --for ${DURATION} --deals ${DEALS} --threads ${THREADS} --yardstick-every ${YARDSTICK_EVERY} --yardstick-deals ${YARDSTICK_DEALS} --confirm-deals ${CONFIRM_DEALS} $START_FROM
 Nice=19
 CPUQuota=200%
 Restart=on-failure
