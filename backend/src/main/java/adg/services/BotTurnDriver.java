@@ -3,10 +3,10 @@ package adg.services;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 
-import adg.bots.BotWeights;
 import adg.bots.HandPlan;
 import adg.bots.TradeAnswer;
 import adg.bots.TradeAsk;
+import adg.bots.TrainedWeights;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
@@ -51,7 +51,7 @@ public class BotTurnDriver {
   private final SseEmitterService sseEmitterService;
   private final long pauseMs;
   private final long answerWaitMs;
-  private final HandPlan handPlan = new HandPlan(BotWeights.DEFAULT);
+  private final HandPlan handPlan = new HandPlan(TrainedWeights.forGames());
   private final TradeAsk tradeAsk = new TradeAsk(handPlan);
   private final ExecutorService threads = Executors.newCachedThreadPool(runnable -> {
     Thread thread = new Thread(runnable, "bot-turns");

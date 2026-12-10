@@ -28,8 +28,19 @@ public class CardsDeck implements CardsDeckInterface {
   // trades once per round, so it cannot pass cards back and forth. Resets on every deal.
   private final Set<String> tradedSinceDeal = new HashSet<>();
   private GameState gameState;
+  private final Random random;
 
-  public CardsDeck() {}
+  public CardsDeck() {
+    this(new Random());
+  }
+
+  /**
+   * A deck that shuffles by {@code random}: given one with a seed, it deals the same cards in the
+   * same order every time — so a simulated game between bots can be played again exactly.
+   */
+  public CardsDeck(Random random) {
+    this.random = random;
+  }
 
   public void setGameState(GameState gameState) {
     this.gameState = gameState;
@@ -67,7 +78,7 @@ public class CardsDeck implements CardsDeckInterface {
       }
     }
 
-    Collections.shuffle(cards);
+    Collections.shuffle(cards, random);
     cardsDeque = new ArrayDeque<>(cards);
   }
 

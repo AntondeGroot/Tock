@@ -1,5 +1,7 @@
 package adg.bots;
 
+import java.util.Random;
+
 /**
  * What a computer player values in a position, and how much: the weights of {@link PositionScore}.
  * Kept together in one record so they can be tuned, or trained by playing games, as a whole.
@@ -36,4 +38,31 @@ public record BotWeights(
   /** Hand-set starting weights, until training finds better ones. */
   public static final BotWeights DEFAULT =
       new BotWeights(1.0, 10.0, 0.3, 2.0, 1.0, 1.0, 0.5, 8.0, 8.0);
+
+  /** The weights in a row, in the order they are declared. */
+  public double[] values() {
+    return new double[] {
+      progress, inFinishLane, danger, blocking, blockingTeammate,
+      teammateProgress, opponentProgress, opponentNearlyHome, awkwardFinish
+    };
+  }
+
+  /** Weights from a row of values, in the order {@link #values} gives them. */
+  public static BotWeights of(double[] v) {
+    return new BotWeights(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+  }
+
+  /**
+   * These weights, each nudged a little at random — for training, which tries the nudged weights
+   * against these to see which play better. Each is multiplied by a factor between {@code 1 -
+   * strength} and {@code 1 + strength}, so it moves by at most that share of itself and keeps its
+   * sign. The same {@code random}, seeded alike, gives the same nudge.
+   */
+  public BotWeights mutated(Random random, double strength) {
+    double[] v = values();
+    for (int i = 0; i < v.length; i++) {
+      v[i] *= 1 + strength * (2 * random.nextDouble() - 1);
+    }
+    return of(v);
+  }
 }
