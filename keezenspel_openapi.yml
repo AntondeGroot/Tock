@@ -762,8 +762,12 @@ components:
           minLength: 3
           maxLength: 50
         maxPlayers:
+          description: >-
+            How many people may join: the room sends the number of people in it. Bots asked for
+            with the botCount game option come on top, up to the table's eight seats; one person
+            and a bot make a game.
           type: integer
-          minimum: 2
+          minimum: 1
           maximum: 8
         playerId:
           type: string

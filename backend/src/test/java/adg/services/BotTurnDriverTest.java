@@ -56,7 +56,7 @@ class BotTurnDriverTest {
     gameState = session.getGameState();
     KeezenGameOptions.apply(gameState, Map.of("botCount", 1));
     gameState.addPlayer(new Player("anna", "Anna"));
-    gameState.seatBots(List.of(), 2);
+    gameState.seatBots(List.of());
     gameState.start(false);
     bot = gameState.getPlayers().stream()
         .map(Player::getId)
@@ -167,7 +167,7 @@ class BotTurnDriverTest {
     try {
       KeezenGameOptions.apply(game.getGameState(), Map.of("botCount", 2));
       game.getGameState().addPlayer(new Player("anna", "Anna"));
-      game.getGameState().seatBots(List.of(), 3);
+      game.getGameState().seatBots(List.of());
       game.getGameState().start(false);
       game.getGameState().setPlayerIdTurn("bot-1");
       for (String id : List.of("bot-1", "bot-2")) {
@@ -226,7 +226,7 @@ class BotTurnDriverTest {
           teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
       teams.addPlayer(new Player("anna", "Anna"));
       teams.addPlayer(new Player("bram", "Bram"));
-      teams.seatBots(List.of(), 4);
+      teams.seatBots(List.of());
       teams.start(false);
       String annasBot = teams.teammateOf("anna");
       game.getCardsDeck().setHandForTesting(annasBot,
@@ -263,7 +263,7 @@ class BotTurnDriverTest {
           teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
       teams.addPlayer(new Player("anna", "Anna"));
       teams.addPlayer(new Player("bram", "Bram"));
-      teams.seatBots(List.of(), 4);
+      teams.seatBots(List.of());
       teams.start(false);
       String bramsBot = teams.teammateOf("bram");
       List<Card> fourAndEights = List.of(new Card().suit(0).value(4).uuid(1),
@@ -344,7 +344,7 @@ class BotTurnDriverTest {
       KeezenGameOptions.apply(
           teams, Map.of("botCount", 3, "teamPlay", true, "teamCardTrade", true));
       teams.addPlayer(new Player("anna", "Anna"));
-      teams.seatBots(List.of(), 4);
+      teams.seatBots(List.of());
       teams.start(false);
       String asker = teams.getPlayers().stream()
           .map(Player::getId)
@@ -377,7 +377,7 @@ class BotTurnDriverTest {
         teams, Map.of("botCount", 2, "teamPlay", true, "teamCardTrade", true));
     teams.addPlayer(new Player("anna", "Anna"));
     teams.addPlayer(new Player("bram", "Bram"));
-    teams.seatBots(List.of(), 4);
+    teams.seatBots(List.of());
     teams.start(false);
     return teams;
   }
