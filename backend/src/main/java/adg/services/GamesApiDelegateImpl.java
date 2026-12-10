@@ -35,6 +35,9 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
   @Autowired
   private BotTurnDriver botTurnDriver;
 
+  @Autowired
+  private GameFinishedCallback gameFinished;
+
   @Override
   public ResponseEntity<List<GameInfo>> getAllGames() {
     return new ResponseEntity<>(GameRegistry.getAllGames(), HttpStatus.OK);
@@ -110,6 +113,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
             : startGameRequest.getBotProfilePics();
     gameState.seatBots(robotFaces);
     gameState.start();
+    if (startGameRequest != null) gameFinished.register(sessionId, startGameRequest.getCallbackUrl());
     botTurnDriver.ensureDriving(sessionId); // a bot may go first
     log.info("Game started: sessionId={} players={}", sessionId, gameState.getNrPlayers());
     return new ResponseEntity<>(HttpStatus.OK);

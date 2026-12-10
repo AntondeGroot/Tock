@@ -789,8 +789,8 @@ components:
         callbackUrl:
           type: string
           description: >-
-            URL the room would like a POST to when the game finishes. Accepted for the room's
-            sake; Keezen does not call it yet.
+            URL the room would like a POST to when the game finishes. Keezen posts to it once,
+            when nobody is left to play.
 
     MoveRequest:
       type: object
