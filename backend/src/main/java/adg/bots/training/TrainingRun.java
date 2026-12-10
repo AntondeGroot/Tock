@@ -21,6 +21,8 @@ public final class TrainingRun {
 
   static final String STATE = "state.json";
   static final String TRAINED_WEIGHTS = "trained-weights.json";
+  /** The weights games on the Pi play with meanwhile: the best measured so far. */
+  static final String PLAY_WEIGHTS = "play-weights.json";
 
   /** How far a nudge moves a weight, at most. */
   private static final double STRENGTH = 0.2;
@@ -55,7 +57,8 @@ public final class TrainingRun {
   public TrainingState run() {
     Path stateFile = settings.dir().resolve(STATE);
     Yardstick yardstick = new Yardstick(yardstickMatch, settings.yardstickEvery(),
-        YARDSTICK_DEALS, settings.dir().resolve(Yardstick.FILE), clock);
+        YARDSTICK_DEALS, settings.dir().resolve(Yardstick.FILE),
+        settings.dir().resolve(PLAY_WEIGHTS), clock);
     TrainingState from;
     if (Files.exists(stateFile)) {
       from = TrainingState.load(stateFile);

@@ -100,6 +100,15 @@ def takeover_chart(progress):
     return svg(body, "Number of times a challenger took over, over the generations")
 
 
+def playing(points):
+    """The measurement whose weights games play with: the first highest share above 50%."""
+    best = None
+    for generation, pct, _ in points:
+        if pct > 50 and (best is None or pct > best[1]):
+            best = (generation, pct)
+    return best
+
+
 def tile(label, value):
     return f'<div class="tile"><div class="value">{value}</div><div class="label">{label}</div></div>'
 
@@ -120,6 +129,9 @@ def page(folder):
 
     tiles = tile("generations", f"{len(progress):,}") + tile("games played", f"{games:,}") \
         + tile("times a challenger took over", f"{takeovers:,}")
+    published = playing(points)
+    if published:
+        tiles += tile(f"games play with (generation {published[0]:,})", f"{published[1]:.1f}%")
     if points:
         tiles += tile("latest win % against hand-made", f"{points[-1][1]:.1f}%")
 
@@ -163,6 +175,17 @@ A curve that flattens means the nudges rarely find anything better any more.</p>
 """
 
 
+def playing_line(folder):
+    points = [(int(r["generation"]), 100 * int(r["wins"]) / (int(r["wins"]) + int(r["losses"])), 0)
+              for r in read(folder / "yardstick.csv") if int(r["wins"]) + int(r["losses"])]
+    published = playing(points)
+    if not published:
+        return "🎲 Games play with the built-in weights: nothing has beaten the hand-made ones yet."
+    return (f"🎲 Games play with the weights from generation {published[0]:,}, "
+            f"which won {published[1]:.1f}% against the hand-made ones.")
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     (folder / "training.html").write_text(page(folder))
+    print(playing_line(folder))

@@ -67,7 +67,7 @@ $SSH "set -e
   if [ -f state.json ]; then
     OLD=runs/\$(date +%Y-%m-%d-%H%M)
     mkdir -p \$OLD
-    mv state.json progress.csv yardstick.csv report.txt trained-weights.json \$OLD/ 2>/dev/null || true
+    mv state.json progress.csv yardstick.csv report.txt trained-weights.json play-weights.json \$OLD/ 2>/dev/null || true
     if ! $FROM_DEFAULT && [ -f \$OLD/trained-weights.json ]; then
       cp \$OLD/trained-weights.json start-weights.json
       START_FROM='--start-from start-weights.json'

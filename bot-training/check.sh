@@ -47,7 +47,7 @@ else
   tail -n 5 "$LOCAL/progress.csv"
 fi
 
-python3 -I graph.py "$LOCAL"
 echo ""
+python3 -I graph.py "$LOCAL"
 echo "📊 Graph: $(pwd)/$LOCAL/training.html"
 [ "${1:-}" = "--no-open" ] || open "$LOCAL/training.html"

@@ -10,6 +10,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
+import adg.bots.BotWeights;
+import adg.bots.PlayWeights;
+import adg.bots.TrainedWeights;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
@@ -20,6 +23,7 @@ import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.PositionKey;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +34,7 @@ import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * {@link BotTurnDriver}: plays the bots' turns. Anna and one bot, seated in that order; the driver
@@ -375,6 +380,44 @@ class BotTurnDriverTest {
     teams.seatBots(List.of(), 4);
     teams.start(false);
     return teams;
+  }
+
+  // While the Pi trains, it publishes better weights now and then, and the game takes them up at
+  // a bot's next move, without a restart. The bot has a 5, and two pawns it could move with it:
+  // one 3 short of its finish lane, which the 5 brings in, and one just past its start. Weights
+  // that dislike the finish lane move the other pawn; once weights that like it are published,
+  // in the middle of the game, the bot's next 5 brings its pawn in.
+  @Test
+  void weightsPublishedDuringTheGame_playTheBotsNextMove(@TempDir Path dir)
+      throws InterruptedException {
+    BotWeights avoidsTheLane = new BotWeights(1, -100, 0, 0, 0, 0, 0, 0, 0);
+    BotWeights seeksTheLane = new BotWeights(1, 100, 0, 0, 0, 0, 0, 0, 0);
+    Path published = dir.resolve("play-weights.json");
+    BotTurnDriver training = new BotTurnDriver(pushes, 0, 30_000,
+        new PlayWeights(published, avoidsTheLane));
+    PawnId nearlyIn = new PawnId(bot, 0);
+    PawnId pastStart = new PawnId(bot, 1);
+
+    botToMoveWithAFive(nearlyIn, pastStart, 1);
+    training.ensureDriving(sessionId);
+    waitUntil(() -> "anna".equals(gameState.getPlayerIdTurn()));
+    assertEquals(new PositionKey(bot, 8), gameState.getPawn(pastStart).getCurrentTileId());
+
+    TrainedWeights.save(seeksTheLane, published);
+    botToMoveWithAFive(nearlyIn, pastStart, 2);
+    training.ensureDriving(sessionId);
+    waitUntil(() -> "anna".equals(gameState.getPlayerIdTurn()));
+    assertTrue(gameState.getPawn(nearlyIn).getCurrentTileId().getTileNr() >= 16, "in its lane");
+  }
+
+  /** The bot on turn with a 5: one pawn 3 short of its finish lane, one 3 past its start. */
+  private void botToMoveWithAFive(PawnId nearlyIn, PawnId pastStart, int cardUuid) {
+    gameState.movePawn(
+        new Pawn(bot, nearlyIn, new PositionKey("anna", 13), new PositionKey(bot, -1)));
+    gameState.movePawn(new Pawn(bot, pastStart, new PositionKey(bot, 3), new PositionKey(bot, -2)));
+    gameState.setPlayerIdTurn(bot);
+    session.getCardsDeck().setHandForTesting(
+        bot, List.of(new Card().suit(0).value(5).uuid(cardUuid)));
   }
 
   /** Wait — up to two seconds — until {@code condition} holds; fail if it never does. */

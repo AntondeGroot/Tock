@@ -4,6 +4,7 @@ import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 
 import adg.bots.HandPlan;
+import adg.bots.PlayWeights;
 import adg.bots.TradeAnswer;
 import adg.bots.TradeAsk;
 import adg.bots.TrainedWeights;
@@ -17,6 +18,7 @@ import adg.processing.MoveDispatch;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
 import jakarta.annotation.PreDestroy;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,8 +53,7 @@ public class BotTurnDriver {
   private final SseEmitterService sseEmitterService;
   private final long pauseMs;
   private final long answerWaitMs;
-  private final HandPlan handPlan = new HandPlan(TrainedWeights.forGames());
-  private final TradeAsk tradeAsk = new TradeAsk(handPlan);
+  private final PlayWeights weights;
   private final ExecutorService threads = Executors.newCachedThreadPool(runnable -> {
     Thread thread = new Thread(runnable, "bot-turns");
     thread.setDaemon(true);
@@ -73,15 +74,32 @@ public class BotTurnDriver {
    * @param pauseMs how long a bot waits before each move: long enough to follow, 0 in tests
    * @param answerWaitMs how long a bot that asked its teammate for a King or Ace waits for the
    *     answer, before it gives up asking and plays on
+   * @param weightsFile where a training run publishes the weights to play with; empty for the
+   *     weights built into the game
    */
   @Autowired
   public BotTurnDriver(
       SseEmitterService sseEmitterService,
       @Value("${keezen.bots.pause-ms:1500}") long pauseMs,
-      @Value("${keezen.bots.answer-wait-ms:30000}") long answerWaitMs) {
+      @Value("${keezen.bots.answer-wait-ms:30000}") long answerWaitMs,
+      @Value("${keezen.bots.weights-file:}") String weightsFile) {
+    this(sseEmitterService, pauseMs, answerWaitMs, new PlayWeights(
+        weightsFile.isBlank() ? null : Path.of(weightsFile), TrainedWeights.forGames()));
+  }
+
+  /** A driver whose bots play with {@code weights}, read again before every move. */
+  public BotTurnDriver(SseEmitterService sseEmitterService, long pauseMs, long answerWaitMs,
+      PlayWeights weights) {
     this.sseEmitterService = sseEmitterService;
     this.pauseMs = pauseMs;
     this.answerWaitMs = answerWaitMs;
+    this.weights = weights;
+  }
+
+  /** A driver whose bots play with the built-in weights and wait {@code answerWaitMs}. */
+  public BotTurnDriver(SseEmitterService sseEmitterService, long pauseMs, long answerWaitMs) {
+    this(sseEmitterService, pauseMs, answerWaitMs,
+        new PlayWeights(null, TrainedWeights.forGames()));
   }
 
   /** A driver whose bots wait the usual 30 seconds for an answer to their ask. */
@@ -182,6 +200,7 @@ public class BotTurnDriver {
     GameState gameState = session.getGameState();
     String botId = gameState.getPlayerIdTurn();
     List<Card> hand = List.copyOf(session.getCardsDeck().getCardsForPlayer(botId));
+    HandPlan handPlan = new HandPlan(weights.current()); // newly published weights play at once
     if (waitingForAnAnswer(gameState, botId)) {
       // Asked, and no answer within the wait: give up asking, and play on with what it holds. (A
       // bot only asks when it cannot move, so it will forfeit, which clears the ask anyway; taking
@@ -191,7 +210,7 @@ public class BotTurnDriver {
       sseEmitterService.push(sessionId, session);
     } else {
       askedAt.remove(askKey(session, botId)); // any earlier ask is settled: answered, or gone
-      Optional<Card> offer = tradeAsk.offerFor(gameState, botId, hand);
+      Optional<Card> offer = new TradeAsk(handPlan).offerFor(gameState, botId, hand);
       if (offer.isPresent()) {
         boolean asked =
             gameState.requestTrade(botId) && gameState.offerTradeCard(botId, offer.get());

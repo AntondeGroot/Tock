@@ -103,6 +103,11 @@ $SSH "sudo mkdir -p /opt/keezen && sudo tee /opt/keezen/application-override.yam
 logging:
   file:
     name: $LOG_FILE
+keezen:
+  bots:
+    # Published by the bot trainer (bot-training/) while it runs: the bots play with the best
+    # weights measured so far, read again before every move. Without the file, the built-in ones.
+    weights-file: /opt/keezen-trainer/play-weights.json
 EOF"
 
 echo "📦 Uploading..."
