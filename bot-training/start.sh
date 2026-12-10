@@ -32,13 +32,10 @@ THREADS=2
 YARDSTICK_EVERY=25
 YARDSTICK_DEALS=200
 
-TARGET=my-pi
-SSH="ssh -i $HOME/.ssh/pi_deploy_key -o ConnectTimeout=10 -o BatchMode=yes $TARGET"
-SCP="scp -i $HOME/.ssh/pi_deploy_key"
 DIR=/opt/keezen-trainer
 
-echo "🔌 Checking SSH to $TARGET..."
-$SSH true || { echo "❌ Cannot reach $TARGET over SSH."; exit 1; }
+echo "🔌 Checking SSH to the Pi..."
+source bot-training/pi-target.sh
 
 if $SSH "systemctl is-active --quiet keezen-trainer"; then
   if ! $REPLACE; then
