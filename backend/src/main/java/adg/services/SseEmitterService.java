@@ -13,6 +13,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -38,6 +39,10 @@ public class SseEmitterService {
 
   private final Map<String, CopyOnWriteArrayList<PlayerEmitter>> emittersBySession =
       new ConcurrentHashMap<>();
+
+  /** Every change is pushed through here, so here the room hears that a game is over. */
+  @Autowired(required = false)
+  private GameFinishedCallback gameFinished = new GameFinishedCallback(url -> { });
 
   /** Overridable so tests can inject an emitter whose send() blocks. */
   protected SseEmitter newEmitter() {
@@ -117,6 +122,7 @@ public class SseEmitterService {
   }
 
   public void push(String sessionId, GameSession session) {
+    gameFinished.afterChange(sessionId, session);
     CopyOnWriteArrayList<PlayerEmitter> list = emittersBySession.get(sessionId);
     if (list == null || list.isEmpty()) return;
     for (PlayerEmitter pe : list) {
