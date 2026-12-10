@@ -21,7 +21,9 @@ import org.springframework.http.HttpStatus;
  */
 class TradeApiTest {
 
-  private final TradeApiDelegateImpl delegate = new TradeApiDelegateImpl(new SseEmitterService());
+  private final SseEmitterService pushes = new SseEmitterService();
+  private final TradeApiDelegateImpl delegate =
+      new TradeApiDelegateImpl(pushes, new BotTurnDriver(pushes, 0)); // no bots at these tables
 
   private static final Card OFFERED = new Card().suit(0).value(5).uuid(500);
   private static final Card KING = new Card().suit(0).value(13).uuid(513);

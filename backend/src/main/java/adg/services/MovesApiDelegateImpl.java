@@ -5,23 +5,13 @@ import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
-import adg.keezen.GameState;
-import adg.processing.ProcessOnBoard;
-import adg.processing.ProcessOnMove;
-import adg.processing.ProcessOnSplit;
-import adg.processing.ProcessOnSwitch;
+import adg.processing.MoveDispatch;
 import adg.processing.SevenSplitRecommender;
-import adg.util.PawnAndCardSelectionValidation;
-import adg.util.SelectionValidation;
 import com.adg.openapi.api.MovesApiDelegate;
-import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRejectionReason;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
-import com.adg.openapi.model.MoveResult;
-import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.TestMoveResponse;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +26,9 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
 
   @Autowired
   private SseEmitterService sseEmitterService;
+
+  @Autowired
+  private BotTurnDriver botTurnDriver;
 
   @Override
   public ResponseEntity<TestMoveResponse> checkMove(
@@ -93,48 +86,21 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
   private ResponseEntity<MoveResponse> dispatchMove(
       String sessionId, String playerId, MoveRequest moveRequest) {
     GameSession gameSession = Games.require(sessionId);
-    GameState gameState = gameSession.getGameState();
+    MoveResponse response =
+        MoveDispatch.dispatch(gameSession.getGameState(), playerId, moveRequest);
+    if (response == null) {
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
 
+    // A move the team rule turned away never reached the board: nothing to remember or push. Only
+    // that rule gives this reason (MoveDispatch); a move refused on the board itself is pushed.
     if (moveRequest.getTempMessageType() == MAKE_MOVE
-        && !Objects.equals(playerId, gameState.getPlayerIdTurn())) {
-      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-    }
-
-    if (moveRequest.getCardId() == null || moveRequest.getPawn1Id() == null) {
-      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-    }
-
-    Card card = gameState.getCard(moveRequest.getCardId(), moveRequest.getPlayerId());
-    Pawn pawn1 = gameState.getPawn(moveRequest.getPawn1Id());
-    Pawn pawn2 = gameState.getPawn(moveRequest.getPawn2Id());
-    SelectionValidation validation = PawnAndCardSelectionValidation.validate(pawn1, pawn2, card);
-
-    if (!validation.isValid()) {
-      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-    }
-
-    MoveResponse response = new MoveResponse();
-    // Team-play hand-off: you must finish your own pawns before playing a teammate's. Gated
-    // here so every move type (and the preview) inherits it; a no-op when teams are off.
-    if (!gameState.isTeamMoveAllowed(playerId, pawn1)) {
-      response.setResult(MoveResult.CANNOT_MAKE_MOVE);
-      response.setRejectionReason(MoveRejectionReason.MUST_FINISH_OWN_PAWNS_FIRST);
-      return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-    // The server decides what kind of move this is, not the client: the steps are checked by kind.
-    moveRequest.setMoveType(validation.getMoveType());
-    switch (validation.getMoveType()) {
-      case MOVE -> ProcessOnMove.process(gameState, moveRequest, response);
-      case SPLIT -> ProcessOnSplit.process(gameState, moveRequest, response);
-      case SWITCH -> ProcessOnSwitch.process(gameState, moveRequest, response);
-      case ON_BOARD -> ProcessOnBoard.process(gameState, moveRequest, response);
-    }
-
-    if (moveRequest.getTempMessageType() == MAKE_MOVE) {
+        && response.getRejectionReason() != MoveRejectionReason.MUST_FINISH_OWN_PAWNS_FIRST) {
       gameSession.setLastMoveResponse(response);
       log.info("Move made: sessionId={} playerId={} card={} type={}",
-          sessionId, playerId, moveRequest.getCardId(), validation.getMoveType());
+          sessionId, playerId, moveRequest.getCardId(), moveRequest.getMoveType());
       sseEmitterService.push(sessionId, gameSession);
+      botTurnDriver.ensureDriving(sessionId); // a bot may be next
     }
 
     return new ResponseEntity<>(response, HttpStatus.OK);

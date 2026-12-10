@@ -10,6 +10,7 @@ import com.adg.openapi.model.GameCreatedResponse;
 import com.adg.openapi.model.GameInfo;
 import com.adg.openapi.model.NewGameRequest;
 import com.adg.openapi.model.Player;
+import com.adg.openapi.model.StartGameRequest;
 import com.adg.openapi.model.PlayerAddedResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,10 +24,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class GamesApiDelegateImpl implements GamesApiDelegate {
 
+  /** The fewest players a game is started with: people and bots together. */
+  private static final int MIN_PLAYERS = 2;
+
   private static final Logger log = LoggerFactory.getLogger(GamesApiDelegateImpl.class);
 
   @Autowired
   private SseEmitterService sseEmitterService;
+
+  @Autowired
+  private BotTurnDriver botTurnDriver;
 
   @Override
   public ResponseEntity<List<GameInfo>> getAllGames() {
@@ -84,14 +91,26 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
   }
 
   @Override
-  public ResponseEntity<Void> startGame(String sessionId) {
+  public ResponseEntity<Void> startGame(String sessionId, StartGameRequest startGameRequest) {
     GameSession gameSession = Games.require(sessionId);
     GameState gameState = gameSession.getGameState();
     if (gameState.hasStarted()) {
       return new ResponseEntity<>(HttpStatus.CONFLICT);
     }
 
+    // A game needs two players at least; a person alone may play once bots are seated with them.
+    if (gameState.playersWithBots(gameSession.getMaxPlayers()) < MIN_PLAYERS) {
+      return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    // Bots join before the start, so seats and teams are dealt out to them like to anyone else.
+    List<Integer> robotFaces =
+        startGameRequest == null || startGameRequest.getBotProfilePics() == null
+            ? List.of()
+            : startGameRequest.getBotProfilePics();
+    gameState.seatBots(robotFaces, gameSession.getMaxPlayers());
     gameState.start();
+    botTurnDriver.ensureDriving(sessionId); // a bot may go first
     log.info("Game started: sessionId={} players={}", sessionId, gameState.getNrPlayers());
     return new ResponseEntity<>(HttpStatus.OK);
   }
@@ -107,6 +126,7 @@ public class GamesApiDelegateImpl implements GamesApiDelegate {
       log.info("Game removed (all players left): sessionId={}", sessionId);
     } else {
       sseEmitterService.push(sessionId, gameSession);
+      botTurnDriver.ensureDriving(sessionId); // a bot may be next
       log.info("Player left: sessionId={} playerId={}", sessionId, playerId);
     }
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

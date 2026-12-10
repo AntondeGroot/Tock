@@ -18,12 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 @AnalyzeClasses(packages = "adg", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
-  /** Game logic and utilities must not reach up into the web layer. */
+  /** Game logic, utilities and the computer players must not reach up into the web layer. */
   @ArchTest
   static final ArchRule gameLogicIsIndependentOfTheWebLayer =
       noClasses()
           .that()
-          .resideInAnyPackage("adg.keezen..", "adg.processing..", "adg.util..")
+          .resideInAnyPackage("adg.keezen..", "adg.processing..", "adg.util..", "adg.bots..")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("adg.services..");
@@ -68,7 +68,8 @@ class ArchitectureTest {
   static final ArchRule featurePackagesDoNotDependOnTheApplicationRoot =
       noClasses()
           .that()
-          .resideInAnyPackage("adg.keezen..", "adg.processing..", "adg.services..", "adg.util..")
+          .resideInAnyPackage(
+              "adg.keezen..", "adg.processing..", "adg.services..", "adg.util..", "adg.bots..")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("adg");

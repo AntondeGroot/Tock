@@ -1,0 +1,9 @@
+<!-- Logging for the bot trainer (adg.bots.training.TrainBots), not for the game server: the
+     keezen-trainer service points logback at it with -Dlogback.configurationFile. One line per
+     generation goes to the journal; the games' own debug output does not. -->
+<configuration>
+  <appender name="out" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>%msg%n</pattern></encoder>
+  </appender>
+  <root level="INFO"><appender-ref ref="out"/></root>
+</configuration>

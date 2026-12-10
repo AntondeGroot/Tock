@@ -18,6 +18,9 @@ import java.util.Map;
  */
 public class KeezenGameOptions {
 
+  /** The most computer players a table can take: one human, and seven of them. */
+  static final int MAX_BOTS = 7;
+
   public static List<GameOption> all() {
     return List.of(
         new GameOption(
@@ -78,7 +81,18 @@ public class KeezenGameOptions {
             TypeEnum.BOOLEAN,
             "true")
             .labelKey("gameOption.teamCardTrade.label")
-            .descriptionKey("gameOption.teamCardTrade.description")
+            .descriptionKey("gameOption.teamCardTrade.description"),
+        new GameOption(
+            "botCount",
+            "Computer players",
+            "How many computer players join the table, after everyone in the room. They play by "
+                + "the same rules, and the table never grows past eight.",
+            TypeEnum.INTEGER,
+            "0")
+            .minValue(0)
+            .maxValue(MAX_BOTS)
+            .labelKey("gameOption.botCount.label")
+            .descriptionKey("gameOption.botCount.description")
     );
   }
 
@@ -97,8 +111,21 @@ public class KeezenGameOptions {
       case "twoPlayersOnFourSeats" -> gameState.setTwoPlayersOnFourSeats(toBoolean(value));
       case "teamPlay"             -> gameState.setTeamPlay(toBoolean(value));
       case "teamCardTrade"        -> gameState.setTeamCardTrade(toBoolean(value));
+      case "botCount"             -> gameState.setBotCount(toInt(value));
       default -> Log.info("KeezenGameOptions: unknown option key '" + key + "', ignoring");
     }
+  }
+
+  private static int toInt(Object value) {
+    if (value instanceof Number n) return n.intValue();
+    if (value instanceof String s) {
+      try {
+        return Integer.parseInt(s.trim());
+      } catch (NumberFormatException e) {
+        return 0;
+      }
+    }
+    return 0;
   }
 
   private static boolean toBoolean(Object value) {

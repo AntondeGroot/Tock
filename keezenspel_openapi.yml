@@ -63,6 +63,13 @@ paths:
         - games
       parameters:
         - $ref: '#/components/parameters/sessionId'
+      requestBody:
+        # Optional: a caller with no bots to dress, or an older room, starts the game without one.
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartGameRequest'
       responses:
         '200':
           description: Game was started
@@ -70,6 +77,10 @@ paths:
           description: Game could not be found
         '409':
           description: Game was already started
+        '422':
+          description: >-
+            Too few players to start: fewer than two, people and bots (the botCount game
+            option) together
     delete:
       summary: Stop a game
       operationId: stopGame
@@ -760,6 +771,22 @@ components:
           type: object
           additionalProperties: {}
           description: Optional key-value map of game settings (e.g. {"exactMoveRequired":true})
+
+    StartGameRequest:
+      type: object
+      properties:
+        botProfilePics:
+          type: array
+          items:
+            type: integer
+          description: >-
+            Robot profile-picture indices the room hands out, shuffled; each bot (see the botCount
+            game option) wears the next one. Bots without one have no picture.
+        callbackUrl:
+          type: string
+          description: >-
+            URL the room would like a POST to when the game finishes. Accepted for the room's
+            sake; Keezen does not call it yet.
 
     MoveRequest:
       type: object

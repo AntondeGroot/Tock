@@ -118,4 +118,35 @@
     <Class name="adg.services.MovesApiDelegateImpl"/>
     <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
   </Match>
+
+  <!-- MoveDispatch took the move checks over from MovesApiDelegateImpl: the card and pawns are
+       validated by PawnAndCardSelectionValidation before use, as there -->
+  <Match>
+    <Class name="adg.processing.MoveDispatch"/>
+    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+  </Match>
+  <!-- A LegalMove names the game's own Card and Pawns (generated models with no copy
+       constructor) so that it can be played on that game: shared by reference, like TradeRequest -->
+  <Match>
+    <Class name="adg.processing.LegalMoves$LegalMove"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="adg.processing.LegalMoves$LegalMove"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- The bots read the live GameState they score, like GameSession holds it: copying it for
+       every move scored would cost the search its speed -->
+  <Match>
+    <Or>
+      <Class name="adg.bots.BestMove"/>
+      <Class name="adg.bots.Track"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- Spring injects the SseEmitterService singleton by constructor, as in TradeApiDelegateImpl -->
+  <Match>
+    <Class name="adg.services.BotTurnDriver"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
 </FindBugsFilter>

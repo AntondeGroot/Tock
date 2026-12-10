@@ -23,6 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/test")
 public class TestResetController {
 
+  private final BotTurnDriver botTurnDriver;
+
+  public TestResetController(BotTurnDriver botTurnDriver) {
+    this.botTurnDriver = botTurnDriver;
+  }
+
   @PostMapping("/reset")
   public void resetGameState() {
     GameSession gameSession = GameRegistry.getGameOrThrow("123");
@@ -92,10 +98,16 @@ public class TestResetController {
     gameSession.getCardsDeck().setHandForTesting(playerId, hand);
   }
 
+  /**
+   * Start the game as the room does — bots seated, and playing their turns — but with the seats
+   * in the order the players joined, people first, so a test knows who sits where.
+   */
   @PostMapping("/start-game/{sessionId}")
   public void startGameWithoutShuffle(@PathVariable("sessionId") String sessionId) {
     GameSession gameSession = GameRegistry.getGameOrThrow(sessionId);
+    gameSession.getGameState().seatBots(List.of(), gameSession.getMaxPlayers());
     gameSession.getGameState().start(false);
+    botTurnDriver.ensureDriving(sessionId);
   }
 
   @PostMapping("/set-pawn/{sessionId}/{playerId}/{pawnNr}/{sectionOwnerId}/{tileNr}")

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +27,11 @@ class PlayerRoster {
   PlayerRoster(List<Player> players, Map<String, Integer> playerColors) {
     this.players = players;
     this.playerColors = playerColors;
+  }
+
+  /** How many more players the table has room for. */
+  int freeSeats() {
+    return MAX_PLAYERS - players.size();
   }
 
   /**
@@ -111,11 +117,14 @@ class PlayerRoster {
         .collect(Collectors.toCollection(ArrayList::new));
   }
 
-  /** True once every seated player has left — an empty table does not count. */
-  boolean allHaveLeft(Set<String> leavers) {
-    // Empty seats never leave, so counting them would keep an abandoned table alive forever.
-    List<Player> seated = seatedPlayers();
-    return !seated.isEmpty() && seated.stream().allMatch(p -> leavers.contains(p.getId()));
+  /**
+   * True once every seated person has left — an empty table does not count. Empty seats never
+   * leave, and neither do bots, so counting either would keep an abandoned table alive forever:
+   * the bots playing on to no one.
+   */
+  boolean allHaveLeft(Set<String> leavers, Predicate<String> isBot) {
+    List<Player> people = seatedPlayers().stream().filter(p -> !isBot.test(p.getId())).toList();
+    return !people.isEmpty() && people.stream().allMatch(p -> leavers.contains(p.getId()));
   }
 
   /**
