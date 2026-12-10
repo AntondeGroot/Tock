@@ -18,6 +18,7 @@ import com.adg.openapi.model.Player;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Plays a whole game between bots, on its own: no server, no pauses, no one watching. Each seat is
@@ -41,7 +42,7 @@ public final class GameSimulator {
 
   /** Play a game with one bot per entry of {@code seats}, each with those weights. */
   public Result play(List<BotWeights> seats) {
-    return play(seats, new Random().nextLong());
+    return play(seats, ThreadLocalRandom.current().nextLong());
   }
 
   /**

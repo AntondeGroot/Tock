@@ -15,8 +15,12 @@ import com.adg.openapi.model.TempMessageType;
 import jakarta.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class GameState {
+
+  private static final Logger LOG = LoggerFactory.getLogger(GameState.class);
 
   private ArrayList<Pawn> pawns = new ArrayList<>();
   private final ArrayList<Player> players = new ArrayList<>();
@@ -432,7 +436,7 @@ public final class GameState {
         return card;
       }
     }
-    System.out.println("Card not found for " + playerId + " " + cardUUID);
+    LOG.debug("Card not found for {} {}", playerId, cardUUID);
     return null;
   }
 

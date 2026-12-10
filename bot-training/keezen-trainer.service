@@ -1,0 +1,22 @@
+# The bot trainer on the Raspberry Pi. start.sh installs it as
+# /etc/systemd/system/keezen-trainer.service, after filling in JAVA.
+#
+# It runs at the lowest priority and on at most two of the four cores, so the games people
+# play on the Pi (Keezen, Qwixx, the GameRoom) always go first. After a restart or a crash it
+# carries on from state.json, until the end time it saved at the very first start.
+[Unit]
+Description=Keezen bot trainer
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/keezen-trainer
+EnvironmentFile=/opt/keezen-trainer/run.env
+ExecStart=@JAVA@ -Xmx512m -Dlogback.configurationFile=app/WEB-INF/classes/trainer-logback.xml -cp 'app/WEB-INF/classes:app/WEB-INF/lib/*:app/WEB-INF/lib-provided/*' adg.bots.training.TrainBots --dir /opt/keezen-trainer --for ${DURATION} --deals ${DEALS} --threads ${THREADS} --yardstick-every ${YARDSTICK_EVERY} --yardstick-deals ${YARDSTICK_DEALS} $START_FROM
+Nice=19
+CPUQuota=200%
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
