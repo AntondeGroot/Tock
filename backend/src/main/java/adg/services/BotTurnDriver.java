@@ -209,8 +209,12 @@ public class BotTurnDriver {
       askedAt.remove(askKey(session, botId));
       sseEmitterService.push(sessionId, session);
     } else {
-      askedAt.remove(askKey(session, botId)); // any earlier ask is settled: answered, or gone
-      Optional<Card> offer = new TradeAsk(handPlan).offerFor(gameState, botId, hand);
+      // An earlier ask this turn is settled: answered, or declined. Declined, the rules would let
+      // it ask again, but the answer would be the same, and asking again got games stuck.
+      boolean askedAlready = askedAt.remove(askKey(session, botId)) != null;
+      Optional<Card> offer = askedAlready
+          ? Optional.empty()
+          : new TradeAsk(handPlan).offerFor(gameState, botId, hand);
       if (offer.isPresent()) {
         boolean asked =
             gameState.requestTrade(botId) && gameState.offerTradeCard(botId, offer.get());

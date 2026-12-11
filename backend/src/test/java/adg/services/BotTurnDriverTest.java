@@ -330,6 +330,37 @@ class BotTurnDriverTest {
     }
   }
 
+  // Asking does not end a bot's turn, and the rules let a declined ask be asked again. A bot
+  // that did so asked, was told "can't give it", and asked again, for as long as anyone kept
+  // declining; with a bot teammate, declining at once each time, the game got stuck. So a bot asks
+  // once: declined, it plays on with what it holds. Bram declines; his bot teammate, unable to move
+  // with an 8, forfeits at once, rather than ask again and wait the minute for an answer.
+  @Test
+  void aBotWhoseAskIsDeclined_doesNotAskAgain_butPlaysOn() throws InterruptedException {
+    String table = GameRegistry.createNewGame("bots-" + UUID.randomUUID(), "bots", 4);
+    GameSession game = GameRegistry.getGame(table);
+    try {
+      GameState teams = teamTable(game);
+      String bramsBot = teams.teammateOf("bram");
+      game.getCardsDeck()
+          .setHandForTesting(bramsBot, List.of(new Card().suit(0).value(8).uuid(1)));
+      teams.setPlayerIdTurn(bramsBot);
+      BotTurnDriver aMinuteToAnswer = new BotTurnDriver(pushes, 0, 60_000);
+
+      aMinuteToAnswer.ensureDriving(table);
+      waitUntil(() -> teams.getPendingTradeFor("bram") != null
+          && teams.getPendingTradeFor("bram").getOfferedCard() != null);
+      assertTrue(teams.rejectTrade("bram"));
+      aMinuteToAnswer.ensureDriving(table); // as the trade endpoint does after Bram's answer
+
+      waitUntil(() -> !bramsBot.equals(teams.getPlayerIdTurn()));
+      assertEquals(null, teams.getPendingTradeFor("bram"), "no second ask");
+      assertTrue(game.getCardsDeck().getCardsForPlayer(bramsBot).isEmpty(), "it forfeited");
+    } finally {
+      GameRegistry.removeGame(table);
+    }
+  }
+
   // Two bots that are teammates trade between themselves, with no one to wait for. Anna sits
   // with three bots; the two bots opposite each other make a team. One of them, on turn with every
   // pawn in its nest and only an 8, asks; its teammate, holding a King and an Ace, hands one over
