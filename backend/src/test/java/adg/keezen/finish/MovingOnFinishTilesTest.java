@@ -1,8 +1,12 @@
 package adg.keezen.finish;
 
+import static adg.keezen.BoardNotation.pawnId;
+import static adg.keezen.BoardNotation.tile;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
@@ -12,7 +16,6 @@ import adg.keezen.TestGames;
 import adg.keezen.TestMoves;
 import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
-import adg.util.Log;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
@@ -22,6 +25,8 @@ import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovingOnFinishTilesTest {
 
@@ -45,302 +50,130 @@ class MovingOnFinishTilesTest {
     cardsDeck.reset();
   }
 
-  @Test
-  void moveFromLastSectionOntoFinish() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 14));
+  /**
+   * Where a move into, in or out of player 1's finish lane (1/16 to 1/19) ends. A pawn that runs
+   * into the end of the lane, or into an own pawn, turns back for the steps it has left. Pawns are
+   * "player#pawn", tiles "section/tile".
+   */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "from the last section into the finish,             1#0, 0/14,    ,     ,  3, 1/17",
+    "further into the finish,                           1#0, 1/16,    ,     ,  3, 1/19",
+    "backward in the finish,                            1#0, 1/19,    ,     , -2, 1/17",
+    "one tile backward in the finish,                   1#0, 1/18,    ,     , -1, 1/17",
+    "forward into the wall turns back,                  1#0, 1/18,    ,     ,  3, 1/17",
+    "backward out of the finish,                        1#0, 1/19,    ,     , -4, 0/15",
+    "forward into the wall turns back out of the lane,  1#0, 1/18,    ,     ,  5, 0/15",
+    "backward into an own pawn turns forward,           1#0, 1/19, 1#1, 1/16, -5, 1/18",
+    "forward between the wall and an own pawn,          1#0, 1/19, 1#1, 1/16,  5, 1/18",
+  })
+  void aMoveInTheFinish_endsOn(String situation, String mover, String from, String other,
+      String otherAt, int steps, String landing) {
+    PawnId moverId = pawnId(mover);
+    Card card = TestCards.add(cardsDeck, Integer.parseInt(moverId.getPlayerId()), steps);
+    Pawn pawn = TestPawns.place(gameState, moverId, tile(from));
+    if (other != null) TestPawns.place(gameState, pawnId(other), tile(otherAt));
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+    ProcessOnMove.process(gameState, TestMoves.move(pawn, card), moveResponse);
 
-    // THEN response message is correct
     assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(
-        new PositionKey("1", 17),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 17), gameState.getPawn(pawn1).getCurrentTileId());
+    assertEquals(moverId, moveResponse.getPawn1().getPawnId());
+    assertEquals(tile(landing), moveResponse.getMovePawn1().getLast());
+    assertEquals(tile(landing), gameState.getPawn(pawn).getCurrentTileId());
   }
 
   @Test
-  void moveFurtherDownFinishTile() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(
-        new PositionKey("1", 19),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 19), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void moveBackwardsOnFinishTiles_NegativeSteps() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, -2);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 19));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 17),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 17), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void moveBackwardsOnFinishTiles_NegativeSteps_NotEndposition() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, -1);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 18));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 17),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 17), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void moveBackwardsOnFinishTiles_PositiveSteps() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 18));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(
-        new PositionKey("1", 17),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 17), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void MoveOutOfFinishTileWhenAlreadyOnFinishTile_ByMovingBackwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, -4);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 19));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(
-        new PositionKey("0", 15),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 15), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void MoveOutOfFinishTileWhenAlreadyOnFinishTile_ByMovingForwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 5);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 18));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("0", 15),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 15), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void
-      MoveOnFinishTilesBackAndForthWhenAlreadyOnFinishTileAndBlockedByOwnPawns_ButRoomToMove_MoveBackwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, -5);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 18),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 18), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void
-      MoveOnFinishTilesBackAndForthWhenAlreadyOnFinishTileAndBlockedByOwnPawns_ButRoomToMove_MoveForwards() {
-    // pawn - x - x - pawn1
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 5);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 18),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 18), gameState.getPawn(pawn1).getCurrentTileId());
-  }
-
-  @Test
-  void whenPawnClosedInAtTile19_PositiveSteps_DontMove() {
+  void aPawnAtTheEndOfTheFinish_blockedByAnOwnPawn_cannotMoveForward() {
     // x - x - pawn - pawn1
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 1, 5);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
     assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
     assertEquals(new PositionKey("1", 19), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void whenPawnClosedInAtTile18_DontMove() {
+  void aPawnBetweenOwnPawnsInTheFinish_cannotMove() {
     // x - x - pawn - pawn1
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 1, 5);
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
     Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 17));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
     assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
     assertEquals(new PositionKey("1", 18), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void whenPawnClosedInAtTile19_NegativeSteps_DontMove() {
+  void aPawnAtTheEndOfTheFinish_blockedByAnOwnPawn_cannotMoveBackward() {
     // x - x - pawn - pawn1
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 1, -5);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
-    Log.info(cardsDeck.getCardsForPlayer("1").toString());
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty()); // moves the pawn to the correct tile
-    assertNull(moveResponse.getPawn1()); // moves the correct pawn
-    // THEN Gamestate is correct
+    assertTrue(moveResponse.getMovePawn1().isEmpty());
+    assertNull(moveResponse.getPawn1());
     assertEquals(new PositionKey("1", 19), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void pawnAt14_15_17_When14Takes3Steps_CannotMove() {
+  void aPawnTurnedBackOutOfTheFinish_ontoAnOwnPawn_isRefused() {
     // it would otherwise end up on 0,15 and be placed on its own pawn
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 1, 3);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("0", 14));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 15));
     Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 17));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertNull(moveResponse.getMovePawn1());
     assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
     assertEquals(new PositionKey("0", 14), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void pawnAt14_18_When18Takes4StepsBack_CannotMove() {
+  void aPawnBackingOutOfTheFinish_ontoAnOwnPawn_isRefused() {
     // it would otherwise end up on 0,14 and be placed on its own pawn
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 1, -4);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 14));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertNull(moveResponse.getMovePawn1());
     assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
     assertEquals(new PositionKey("1", 18), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void pawnMoves_ToFinish_AnimateToRightTile_BugFix() {
-    // setup
+  void aPawnWalksIntoItsFinish_pastAnOwnPawnFurtherOnTheBoard() {
     gameState.tearDown();
     TestGames.withPlayers(gameState, 3);
 
-    // GIVEN
     Card card = TestCards.add(cardsDeck, 2, 10);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("2", 1), new PositionKey("1", 7));
-    /* The existence of the second pawn at a position of >7 causes the first pawn to not go into the finish and moves to (1,3)*/
+    // Regression: an own pawn further along the board once kept this one out of its finish
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("2", 2), new PositionKey("2", 8));
 
-    // WHEN
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
