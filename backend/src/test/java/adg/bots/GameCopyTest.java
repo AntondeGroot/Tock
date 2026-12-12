@@ -1,7 +1,7 @@
 package adg.bots;
 
-import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.UnitTests.GameStateUtil.placePawnOnBoard;
+import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
+import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;

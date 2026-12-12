@@ -1,8 +1,8 @@
 package adg.bots;
 
-import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.UnitTests.GameStateUtil.givePlayerCard;
-import static adg.keezen.UnitTests.GameStateUtil.placePawnOnBoard;
+import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
+import static adg.keezen.GameStateUtil.givePlayerCard;
+import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
