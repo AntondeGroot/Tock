@@ -3,13 +3,11 @@ package adg.keezen;
 import static adg.util.CardValueCheck.isAce;
 import static adg.util.CardValueCheck.isKing;
 
-import adg.util.Log;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.PositionKey;
-import jakarta.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
@@ -360,11 +358,6 @@ public final class GameState {
   }
 
   // ── Player helpers ────────────────────────────────────────────────────────
-
-  @Nullable
-  private Player findPlayerById(String playerId) {
-    return roster.findById(playerId);
-  }
 
   public ArrayList<Player> getPlayers() {
     return players;

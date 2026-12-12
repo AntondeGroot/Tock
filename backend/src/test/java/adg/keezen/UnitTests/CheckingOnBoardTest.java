@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 
 public class CheckingOnBoardTest {
 
-  MoveRequest moveMessage = new MoveRequest();
-  MoveResponse moveResponse = new MoveResponse();
+  private MoveRequest moveMessage = new MoveRequest();
+  private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
@@ -34,15 +34,11 @@ public class CheckingOnBoardTest {
     cardsDeck = engine.getCardsDeck();
 
     createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
-    moveResponse = new MoveResponse();
   }
 
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     cardsDeck.reset();
   }
 

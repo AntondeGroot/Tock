@@ -36,15 +36,11 @@ public class MovingWithCard7Test {
     cardsDeck = engine.getCardsDeck();
 
     createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
-    moveResponse = new MoveResponse();
   }
 
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     cardsDeck.reset();
   }
 

@@ -1,32 +1,32 @@
 package adg.keezen.UnitTests;
 
-import static adg.keezen.UnitTests.GameStateUtil.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
+import static adg.keezen.UnitTests.GameStateUtil.placePawnOnBoard;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Whether a pawn may pass player 0's start tile, on its way from player 2's section. */
 class StartTileLogicTest {
 
-  PositionKey startTileId;
+  private static final PositionKey PLAYER_0_START = new PositionKey("0", 0);
 
   private GameState gameState;
+  private Pawn mover;
 
   @BeforeEach
   void setup() {
-    GameSession engine = new GameSession();
-    gameState = engine.getGameState();
-
+    gameState = new GameSession().getGameState();
     createGame_With_NPlayers(gameState, 3);
-    startTileId = new PositionKey("0", 0);
+    mover = placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
   }
 
   @AfterEach
@@ -35,40 +35,28 @@ class StartTileLogicTest {
   }
 
   @Test
-  void player2_canPassPlayer2_OnStartTile0() {
-    Pawn pawn1 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
-    Pawn pawn2 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 2), new PositionKey("0", 0));
-
-    Assertions.assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
+  void aStartTile_canBePassed_whenItIsEmpty() {
+    assertTrue(gameState.board().canPassStartTile(mover, PLAYER_0_START));
   }
 
   @Test
-  void player2_canPassPlayer1_OnStartTile0() {
-    Pawn pawn1 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
-    Pawn pawn2 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("0", 0));
+  void aStartTile_canBePassed_whenAnotherOfTheMoversOwnPawnsStandsOnIt() {
+    placePawnOnBoard(gameState, new PawnId("2", 2), PLAYER_0_START);
 
-    assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
+    assertTrue(gameState.board().canPassStartTile(mover, PLAYER_0_START));
   }
 
   @Test
-  void player2_cannotPassPlayer0_OnStartTile0() {
-    Pawn pawn1 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
-    Pawn pawn2 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 0));
+  void aStartTile_canBePassed_whenAThirdPlayersPawnStandsOnIt() {
+    placePawnOnBoard(gameState, new PawnId("1", 2), PLAYER_0_START);
 
-    assertFalse(gameState.board().canPassStartTile(pawn1, startTileId));
+    assertTrue(gameState.board().canPassStartTile(mover, PLAYER_0_START));
   }
 
   @Test
-  void player2_canPassEmptyStartTile0() {
-    Pawn pawn1 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
+  void aStartTile_cannotBePassed_whenItsOwnersPawnStandsOnIt() {
+    placePawnOnBoard(gameState, new PawnId("0", 1), PLAYER_0_START);
 
-    assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
+    assertFalse(gameState.board().canPassStartTile(mover, PLAYER_0_START));
   }
 }
