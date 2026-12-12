@@ -23,6 +23,8 @@ import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovingOnBoardSamePlayerBlockingTest {
 
@@ -46,29 +48,34 @@ class MovingOnBoardSamePlayerBlockingTest {
     cardsDeck.reset();
   }
 
-  @Test
-  void twoPawnsOnePlayer_CannotEndOnTheSameTile() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 1);
-    Pawn pawn1 =
-        TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 9));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+  /** Nothing moves, and the response shows no walk: a player's own pawns never share a tile. */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "on an ordinary tile,                              1, 0,  9, 0, 10",
+    "on the last tile of a section,                    1, 0, 14, 0, 15",
+    "on the last tile of a section going backward,    -1, 1,  0, 0, 15",
+    "on another player's start tile,                   1, 0, 15, 1,  0",
+    "on another player's start tile going backward,   -1, 1,  1, 1,  0",
+  })
+  void aPawnCannotLand_onAnotherOfItsOwnPawns(String where, int steps, String fromSection,
+      int fromTile, String ownPawnSection, int ownPawnTile) {
+    PositionKey from = new PositionKey(fromSection, fromTile);
+    PositionKey ownPawnsTile = new PositionKey(ownPawnSection, ownPawnTile);
+    Card card = TestCards.add(cardsDeck, 0, steps);
+    Pawn mover = TestPawns.place(gameState, new PawnId("0", 0), from);
+    Pawn ownPawn = TestPawns.place(gameState, new PawnId("0", 1), ownPawnsTile);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+    ProcessOnMove.process(gameState, TestMoves.move(mover, card), moveResponse);
 
-    // THEN response message is correct
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty()); // moves the pawn to the correct tile
-    assertNull(moveResponse.getPawn1()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 9), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(new PositionKey("0", 10), gameState.getPawn(pawn2).getCurrentTileId());
+    assertTrue(moveResponse.getMovePawn1().isEmpty());
+    assertNull(moveResponse.getPawn1());
+    assertEquals(from, gameState.getPawn(mover).getCurrentTileId());
+    assertEquals(ownPawnsTile, gameState.getPawn(ownPawn).getCurrentTileId());
   }
 
   @Test
-  void landingOnOwnPawn_NamesThatTileAsBlocked() {
+  void aMoveRefusedForAnOwnPawn_namesThatTileAsBlocked() {
     // GIVEN
     Card card = TestCards.add(cardsDeck, 0, 1);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 9));
@@ -84,7 +91,7 @@ class MovingOnBoardSamePlayerBlockingTest {
   }
 
   @Test
-  void twoPawnsOnePlayer_CannotEndOnTheSameTile_DoesNotPlayCard() {
+  void aMoveRefusedForAnOwnPawn_keepsTheCardInTheHand() {
     // GIVEN
     Card card = TestCards.add(cardsDeck, 0, -1);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 16));
@@ -95,88 +102,8 @@ class MovingOnBoardSamePlayerBlockingTest {
     MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
+    // THEN
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertEquals(nrCardsBeforePlaying, cardsDeck.getCardsForPlayer("0").size());
-  }
-
-  @Test
-  void PawnOn15_PawnCannotBePlacedThere_Forwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 1);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 14));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 15));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty()); // moves the pawn to the correct tile
-    assertNull(moveResponse.getPawn1()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 14), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(new PositionKey("0", 15), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void PawnOn15_PawnCannotBePlacedThere_Backwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -1);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 0));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 15));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty());
-    assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 0), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(new PositionKey("0", 15), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void PawnOnOtherStart_PawnCannotBePlacedThere_Forwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 1);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 15));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty());
-    assertNull(moveResponse.getPawn1());
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 15), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(new PositionKey("1", 0), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void PawnOnOtherStart_PawnCannotBePlacedThere_Backwards() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -1);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 1));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty()); // moves the pawn to the correct tile
-    assertNull(moveResponse.getPawn1()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 1), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(new PositionKey("1", 0), gameState.getPawn(pawn2).getCurrentTileId());
   }
 }
