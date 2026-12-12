@@ -1,5 +1,8 @@
 package adg.keezen.paths;
 
+import static adg.keezen.BoardNotation.path;
+import static adg.keezen.BoardNotation.pawnId;
+import static adg.keezen.BoardNotation.tile;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -12,19 +15,24 @@ import adg.keezen.TestMoves;
 import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import adg.processing.ProcessOnSwitch;
-import adg.util.Log;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+/**
+ * The path a move's response gives for the animation: where the pawn starts, each corner it walks
+ * around (tiles 1, 7, 13 and 15 of a section) or turns back at, and where it lands. Pawns are
+ * "player#pawn", tiles "section/tile", paths the tiles in order.
+ */
 public class PawnAnimationTest {
 
   private MoveResponse moveResponse = new MoveResponse();
@@ -47,502 +55,110 @@ public class PawnAnimationTest {
     cardsDeck.reset();
   }
 
-  @Test
-  void pawnMovesAroundCorner7() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 5);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 4));
+  /** One pawn alone on an eight-player board. */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "around corner 7,                               0#0, 0/4,    5, 0/4 0/7 0/9",
+    "around corner 1,                               0#0, 0/0,    3, 0/0 0/1 0/3",
+    "between corners,                               0#0, 0/9,    3, 0/9 0/12",
+    "around corner 13 into the next section,        2#0, 0/11,   6, 0/11 0/13 0/15 1/1",
+    "on past corner 1 of the next section,          2#0, 0/12,   8, 0/12 0/13 0/15 1/1 1/4",
+    "around every corner,                           2#0, 0/0,   19, 0/0 0/1 0/7 0/13 0/15 1/1 1/3",
+    "into the finish and back from its end,         1#0, 0/15,   5, 0/15 1/19 1/18",
+    "backward out of the finish over 13 and 7,      1#0, 1/16, -12, 1/16 0/15 0/13 0/7 0/4",
+    "backward over corners 13 and 7,                0#0, 0/14,  -8, 0/14 0/13 0/7 0/6",
+    "backward over corner 7,                        0#0, 0/8,   -4, 0/8 0/7 0/4",
+  })
+  void aMovesPath_marksEveryCornerItWalksAround(String situation, String mover, String from,
+      int steps, String expectedPath) {
+    Pawn pawn = placedMover(mover, from);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+    ProcessOnMove.process(gameState, TestMoves.move(pawn, cardFor(pawn, steps)), moveResponse);
 
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 4));
-    expectedMovement.add(new PositionKey("0", 7));
-    expectedMovement.add(new PositionKey("0", 9));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesAroundCorner1() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 0));
-    expectedMovement.add(new PositionKey("0", 1));
-    expectedMovement.add(new PositionKey("0", 3));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesAroundCorner13And0() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 2, 8);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 12));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 12));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("1", 1));
-    expectedMovement.add(new PositionKey("1", 4));
-
-    // response message is correct
     assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
+    assertEquals(path(expectedPath), moveResponse.getMovePawn1());
   }
 
-  @Test
-  void pawnMoveFrom9To12() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 9));
+  /** On a three-player board, with other pawns of the same player in the way. */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "on into the next section past an own pawn on a start tile, 1#1, 2/12, 8, 1#2@0/0,"
+        + " 2/12 2/13 2/15 0/1 0/4",
+    "turning back before a full first finish tile, 1#2, 0/12, 8, 1#1@1/16,"
+        + " 0/12 0/13 0/15 0/13 0/10",
+    "bouncing between own pawns in the finish (3 steps), 1#1, 1/17, 3, 1#2@1/19 1#3@1/16,"
+        + " 1/17 1/18 1/17 1/18",
+    "bouncing between own pawns in the finish (9 steps), 1#1, 1/17, 9, 1#2@1/19 1#3@1/16,"
+        + " 1/17 1/18 1/17 1/18 1/17 1/18 1/17 1/18 1/17 1/18",
+  })
+  void aMovesPath_amongOwnPawns(String situation, String mover, String from, int steps,
+      String others, String expectedPath) {
+    onAThreePlayerBoard();
+    placeAll(others);
+    Pawn pawn = placedMover(mover, from);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+    ProcessOnMove.process(gameState, TestMoves.move(pawn, cardFor(pawn, steps)), moveResponse);
 
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 9));
-    expectedMovement.add(new PositionKey("0", 12));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMoveFrom11To1() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 2, 6);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 11));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 11));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("1", 1));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMoveHitsAllCorners() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 2, 19);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 0));
-    expectedMovement.add(new PositionKey("0", 1));
-    expectedMovement.add(new PositionKey("0", 7));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("1", 1));
-    expectedMovement.add(new PositionKey("1", 3));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesIntoFinishAndOvershoots() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 5);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 15));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("1", 19));
-    expectedMovement.add(new PositionKey("1", 18));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesBackwardsOverCorners15_13_7_1() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, -12);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 16));
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 7));
-    expectedMovement.add(new PositionKey("0", 4));
-
-    // response message is correct
     assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
+    assertEquals(path(expectedPath), moveResponse.getMovePawn1());
+  }
+
+  /** The board's own ping-pong walk in the finish lane, for pawn 1#1 on (1,17). */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "9 steps between own pawns on 16 and 19,   9, 1#2@1/19 1#3@1/16,"
+        + " 1/17 1/18 1/17 1/18 1/17 1/18 1/17 1/18 1/17 1/18",
+    "4 steps back between own pawns,          -4, 1#2@1/19 1#3@1/16, 1/17 1/18 1/17 1/18 1/17",
+    "6 steps between an own pawn and the end,  6, 1#3@1/16,          1/17 1/19 1/17 1/19",
+    "5 steps between an own pawn and the end,  5, 1#3@1/16,          1/17 1/19 1/17 1/18",
+    "4 steps back between an own pawn and the end, -4, 1#3@1/16,     1/17 1/19 1/17",
+  })
+  void thePingPongWalk_inTheFinish(String situation, int steps, String others,
+      String expectedPath) {
+    onAThreePlayerBoard();
+    placeAll(others);
+    Pawn pawn = TestPawns.place(gameState, pawnId("1#1"), tile("1/17"));
+
+    List<PositionKey> walk = gameState.board().pingpongMove(pawn, pawn.getCurrentTileId(), steps);
+
+    assertEquals(path(expectedPath), walk);
   }
 
   @Test
-  void pawnMovesBackwardsOverCorners13_7() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -8);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 14));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 14));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 7));
-    expectedMovement.add(new PositionKey("0", 6));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesBackwardsOverCorners7() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -4);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 8));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 8));
-    expectedMovement.add(new PositionKey("0", 7));
-    expectedMovement.add(new PositionKey("0", 4));
-
-    // response message is correct
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnMovesForwards_13_7_1_ToNewSection() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 8);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("2", 12));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("2", 12));
-    expectedMovement.add(new PositionKey("2", 13));
-    expectedMovement.add(new PositionKey("2", 15));
-    expectedMovement.add(new PositionKey("0", 1));
-    expectedMovement.add(new PositionKey("0", 4));
-
-    // response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
-  }
-
-  @Test
-  void pawnSwitchesWithOpponent() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
+  void aSwitch_showsBothPawnsTradingPlaces() {
+    onAThreePlayerBoard();
+    Card jack = TestCards.replaceFirstWithJack(cardsDeck, 0);
     PositionKey tile1 = new PositionKey("2", 12);
     PositionKey tile2 = new PositionKey("0", 5);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), tile1);
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), tile2);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
+    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, jack);
     ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
 
-    // THEN
-    LinkedList<PositionKey> expectedMovementPawn1 = new LinkedList<>();
-    expectedMovementPawn1.add(tile1);
-    expectedMovementPawn1.add(tile2);
-
-    LinkedList<PositionKey> expectedMovementPawn2 = new LinkedList<>();
-    expectedMovementPawn2.add(tile2);
-    expectedMovementPawn2.add(tile1);
-
-    // response message is correct
     assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovementPawn2, moveResponse.getMovePawn2());
-    assertEquals(expectedMovementPawn1, moveResponse.getMovePawn1());
+    assertEquals(List.of(tile1, tile2), moveResponse.getMovePawn1());
+    assertEquals(List.of(tile2, tile1), moveResponse.getMovePawn2());
   }
 
-  @Test
-  void pawnMoves_FinishIsFull_AnimateToRightTile_BugFix() {
-    /**
-     * When the finish tile (1,16) is taken for player1 And player 1 tries to move onto it: The
-     * animation animates a move to tile (1,15) instead of tile (0,15) it also had the points (0,15)
-     * (1,15) (0,15) so it would unnecessarily be doubled.
-     */
-
-    // setup
+  private void onAThreePlayerBoard() {
     gameState.tearDown();
     TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 8);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 12));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn2, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 12));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 15));
-    expectedMovement.add(new PositionKey("0", 13));
-    expectedMovement.add(new PositionKey("0", 10));
-
-    // response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
   }
 
-  @Test
-  void pawnMoves_PingPong_3StepsOnFinish_test() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 3);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-
-    // response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
+  private Pawn placedMover(String mover, String from) {
+    return TestPawns.place(gameState, pawnId(mover), tile(from));
   }
 
-  @Test
-  void pawnMoves_PingPong_9StepsOnFinish_test() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 1, 9);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-
-    // response message is correct
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals(expectedMovement, moveResponse.getMovePawn1());
+  private Card cardFor(Pawn pawn, int steps) {
+    return TestCards.add(cardsDeck, Integer.parseInt(pawn.getPlayerId()), steps);
   }
 
-  @Test
-  void pawnMoves_PingPongMethod_9StepsOnFinish_test() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-
-    ArrayList<PositionKey> actualMovement =
-        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), 9);
-    // THEN
-    Log.info(actualMovement.toString());
-    assertEquals(expectedMovement, actualMovement);
-  }
-
-  @Test
-  void pawnMoves_PingPongMethod_6StepsOnFinish_3places_test() {
-    // setup
-    int nrSteps = 6;
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 19));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 19));
-
-    ArrayList<PositionKey> actualMovement =
-        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
-    // THEN
-    Log.info(actualMovement.toString());
-    assertEquals(expectedMovement, actualMovement);
-  }
-
-  @Test
-  void pawnMoves_PingPongMethod_5StepsOnFinish_3places_test() {
-    // setup
-    int nrSteps = 5;
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 19));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-
-    ArrayList<PositionKey> actualMovement =
-        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
-    // THEN
-    Log.info(actualMovement.toString());
-    assertEquals(expectedMovement, actualMovement);
-  }
-
-  @Test
-  void pawnMoves_PingPongMethod_Negative4StepsOnFinish_3places_test() {
-    // setup
-    int nrSteps = -4;
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-
-    // GIVEN
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 19));
-    expectedMovement.add(new PositionKey("1", 17));
-
-    ArrayList<PositionKey> actualMovement =
-        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
-    // THEN
-    Log.info(actualMovement.toString());
-    assertEquals(expectedMovement, actualMovement);
-  }
-
-  @Test
-  void pawnMoves_PingPongMethod_Negative4StepsOnFinish_test() {
-    // setup
-    gameState.tearDown();
-    TestGames.withPlayers(gameState, 3);
-    int nrSteps = -4;
-
-    // GIVEN
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
-
-    // WHEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-    expectedMovement.add(new PositionKey("1", 18));
-    expectedMovement.add(new PositionKey("1", 17));
-
-    ArrayList<PositionKey> actualMovement =
-        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
-    // THEN
-    Log.info(actualMovement.toString());
-    assertEquals(expectedMovement, actualMovement);
+  /** "1#2@1/19 1#3@1/16": put each of those pawns on its tile. */
+  private void placeAll(String pawnsAtTiles) {
+    for (String pawnAtTile : pawnsAtTiles.trim().split("\\s+")) {
+      String[] parts = pawnAtTile.split("@");
+      TestPawns.place(gameState, pawnId(parts[0]), tile(parts[1]));
+    }
   }
 }
