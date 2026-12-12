@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 
 public class PawnAnimationTest {
 
-  MoveRequest moveMessage = new MoveRequest();
-  MoveResponse moveResponse = new MoveResponse();
+  private MoveRequest moveMessage = new MoveRequest();
+  private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
@@ -37,16 +37,12 @@ public class PawnAnimationTest {
     cardsDeck = engine.getCardsDeck();
 
     createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
-    moveResponse = new MoveResponse();
   }
 
   @AfterEach
   void tearDown() {
     gameState.tearDown();
     cardsDeck.reset();
-    moveMessage = null;
-    moveResponse = null;
   }
 
   @Test

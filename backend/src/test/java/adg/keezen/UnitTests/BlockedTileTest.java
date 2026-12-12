@@ -54,8 +54,6 @@ class BlockedTileTest {
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     cardsDeck.reset();
   }
 

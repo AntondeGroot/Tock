@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 
 public class TurnBasedMockTest {
 
-  MoveRequest moveMessage = new MoveRequest();
-  MoveResponse moveResponse = new MoveResponse();
+  private MoveRequest moveMessage = new MoveRequest();
+  private MoveResponse moveResponse = new MoveResponse();
   final ArrayList<String> activePlayers = new ArrayList<>();
   HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
 
@@ -53,8 +53,6 @@ public class TurnBasedMockTest {
     cardsDeck = engine.getCardsDeck();
 
     createGame_With_NPlayers(gameState, 3);
-    moveMessage = new MoveRequest();
-    moveResponse = new MoveResponse();
     activePlayers.add("0");
     activePlayers.add("1");
     activePlayers.add("2");
@@ -63,8 +61,6 @@ public class TurnBasedMockTest {
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     activePlayers.clear();
     cardsDeck.reset();
     nrCardsPerPlayer = new HashMap<>();

@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test;
 
 class MovingOnBoardSamePlayerBlockingTest {
 
-  MoveRequest moveMessage = new MoveRequest();
-  MoveResponse moveResponse = new MoveResponse();
+  private MoveRequest moveMessage = new MoveRequest();
+  private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
@@ -36,15 +36,11 @@ class MovingOnBoardSamePlayerBlockingTest {
     cardsDeck = engine.getCardsDeck();
 
     createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
-    moveResponse = new MoveResponse();
   }
 
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     cardsDeck.reset();
   }
 

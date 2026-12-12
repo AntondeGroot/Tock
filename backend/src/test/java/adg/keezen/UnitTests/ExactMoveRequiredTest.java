@@ -52,8 +52,6 @@ class ExactMoveRequiredTest {
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    moveMessage = null;
-    moveResponse = null;
     cardsDeck.reset();
   }
 
