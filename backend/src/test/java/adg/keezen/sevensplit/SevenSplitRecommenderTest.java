@@ -1,14 +1,14 @@
 package adg.keezen.sevensplit;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerSeven;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.SevenSplitRecommender;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -29,7 +29,7 @@ class SevenSplitRecommenderTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8); // player 0's finish is reached from its own section
+    TestGames.withPlayers(gameState, 8); // player 0's finish is reached from its own section
   }
 
   @AfterEach
@@ -50,9 +50,9 @@ class SevenSplitRecommenderTest {
   @Test
   void recommendsStepsThatPutPawn1DeepestInFinish() {
     // pawn1 sits on the first finish tile (16); 3 steps lands it on the deepest tile (19).
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 16));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 5));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 16));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 5));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -64,9 +64,9 @@ class SevenSplitRecommenderTest {
   void whenTheFinishPawnIsPawn2_allocationFavoursItWithoutSwappingOrder() {
     // The finish-capable pawn is the second-selected one. Pawn order must NOT be swapped — only
     // the allocation changes, giving pawn2 the 3 steps it needs to reach tile 19.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 16));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 16));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -79,9 +79,9 @@ class SevenSplitRecommenderTest {
     // Both pawns are on player 0's approach (section 7). pawn1 at (7,10) can only reach finish tile
     // 17; pawn2 at (7,13) can reach the deepest tile 19 in 6 steps. The deeper pawn (pawn2) wins the
     // allocation, order unchanged.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 10));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("7", 13));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 10));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("7", 13));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -92,9 +92,9 @@ class SevenSplitRecommenderTest {
   void whenBothPawnsReachFinish_pawn1DeeperKeepsItsAllocation() {
     // Mirror of the above: pawn1 at (7,13) reaches the deepest tile 19; pawn2 at (7,10) only reaches
     // 17. The deeper pawn (pawn1) keeps its 6-step allocation; pawn2 takes the remaining 1.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 13));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("7", 10));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 13));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("7", 10));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -104,9 +104,9 @@ class SevenSplitRecommenderTest {
   @Test
   void noRecommendationWhenNeitherPawnCanReachTheFinish() {
     // Both pawns are far from the finish; no allocation lands a pawn in the finish.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 2));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 8));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 2));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 8));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -117,10 +117,10 @@ class SevenSplitRecommenderTest {
   void blockadeStopsPawn1_advancesItRightUpToTheBlockade() {
     // player1 has a pawn on its own start tile (1,0) — a blockade. player0's pawn1 at (0,11) can
     // advance to (0,15) (4 steps) but a 5th step would hit the blockade and bounce.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 11));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 2));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 11));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 2));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -132,10 +132,10 @@ class SevenSplitRecommenderTest {
   void blockadeStopsPawn2_advancesItWithoutSwappingOrder() {
     // Mirror: the blocked pawn is the second-selected one. Order is preserved; only the allocation
     // changes so pawn2 gets the 4 steps up to the blockade.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 2));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 11));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 2));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 11));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -146,10 +146,10 @@ class SevenSplitRecommenderTest {
   void finishWinsOverBlockade() {
     // pawn1 is blocked by a blockade (could advance 4), pawn2 can reach the finish. Finish wins:
     // pawn2 gets the 3 steps to land on tile 19, pawn1 takes the remaining 4.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 11));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 16));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade ahead of pawn1
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 11));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 16));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade ahead of pawn1
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 
@@ -160,9 +160,9 @@ class SevenSplitRecommenderTest {
   void pawn2MayLandOnTheTilePawn1JustLeft() {
     // pawn1 at (7,15) goes 4 deep into the finish (→19), and pawn2 at (7,12) then takes its 3 steps
     // onto (7,15) — the tile pawn1 has already left, since pawn1 moves first.
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 15));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("7", 12));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 15));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("7", 12));
 
     int[] rec = SevenSplitRecommender.recommend(gameState, baseRequest(pawn1, pawn2, card));
 

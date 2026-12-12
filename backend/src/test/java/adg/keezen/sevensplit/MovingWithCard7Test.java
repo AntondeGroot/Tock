@@ -1,6 +1,5 @@
 package adg.keezen.sevensplit;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
@@ -9,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -23,7 +26,6 @@ import org.junit.jupiter.api.Test;
 
 public class MovingWithCard7Test {
 
-  private MoveRequest moveMessage = new MoveRequest();
   private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
@@ -35,7 +37,7 @@ public class MovingWithCard7Test {
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
 
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
   }
 
   @AfterEach
@@ -49,12 +51,12 @@ public class MovingWithCard7Test {
     // when the pawn is on position 15 and takes two steps it will end up at position 13
 
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 0));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 10));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 0));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 10));
 
     // WHEN
-    createSplitMessage(moveMessage, pawn1, 4, pawn2, 3, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 4, pawn2, 3, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN response is correct
@@ -72,12 +74,12 @@ public class MovingWithCard7Test {
   @Test
   void test_moveTwoPawns_TestSplitForBothPawns_OneGoesToNextSegment() {
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 0));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 14));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 0));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 14));
 
     // WHEN no decision was made how to split the 7 among the two pawns
-    createSplitMessage(moveMessage, pawn1, 3, pawn2, 4, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
     moveMessage.setTempMessageType(CHECK_MOVE);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -103,12 +105,12 @@ public class MovingWithCard7Test {
     // pawns correctly. Assume the first pawn selected moves first
 
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 16));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("7", 14));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 16));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("7", 14));
 
     // WHEN
-    createSplitMessage(moveMessage, pawn1, 3, pawn2, 4, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
     moveMessage.setTempMessageType(CHECK_MOVE);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -125,12 +127,12 @@ public class MovingWithCard7Test {
     // unequal), so a 0-step move always returned CANNOT_MAKE_MOVE.
 
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 3));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 8));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 3));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 8));
 
     // WHEN: pawn1 moves 7, pawn2 moves 0
-    createSplitMessage(moveMessage, pawn1, 7, pawn2, 0, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 7, pawn2, 0, card);
     moveMessage.setTempMessageType(CHECK_MOVE);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -145,12 +147,12 @@ public class MovingWithCard7Test {
     // Mirror of the above: pawn1 gets 0 steps, pawn2 gets all 7.
 
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 8));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 3));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 8));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 3));
 
     // WHEN: pawn1 moves 0, pawn2 moves 7
-    createSplitMessage(moveMessage, pawn1, 0, pawn2, 7, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 0, pawn2, 7, card);
     moveMessage.setTempMessageType(CHECK_MOVE);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -165,12 +167,12 @@ public class MovingWithCard7Test {
     // Confirm the actual MAKE_MOVE also works: pawn1 advances, pawn2 stays put.
 
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 3));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 8));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 3));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 8));
 
     // WHEN: pawn1 moves 7, pawn2 moves 0
-    createSplitMessage(moveMessage, pawn1, 7, pawn2, 0, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 7, pawn2, 0, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN: pawn1 is at tile 10, pawn2 is still at tile 8
@@ -182,12 +184,12 @@ public class MovingWithCard7Test {
   @Test
   void CheckMove_moveTwoPawns_EndOnSameTile_CannotMove() {
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 2));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 2));
 
     // WHEN
-    createSplitMessage(moveMessage, pawn1, 2, pawn2, 5, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 2, pawn2, 5, card);
     moveMessage.setTempMessageType(CHECK_MOVE);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -198,12 +200,12 @@ public class MovingWithCard7Test {
   @Test
   void MakeMove_moveTwoPawns_EndOnSameTile_CannotMove() {
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 2));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 2));
 
     // WHEN
-    createSplitMessage(moveMessage, pawn1, 2, pawn2, 5, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 2, pawn2, 5, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN

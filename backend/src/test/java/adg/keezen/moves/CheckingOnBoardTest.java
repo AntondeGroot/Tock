@@ -1,12 +1,14 @@
 package adg.keezen.moves;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
 import adg.processing.ProcessOnBoard;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -21,7 +23,6 @@ import org.junit.jupiter.api.Test;
 
 public class CheckingOnBoardTest {
 
-  private MoveRequest moveMessage = new MoveRequest();
   private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
@@ -33,7 +34,7 @@ public class CheckingOnBoardTest {
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
 
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
   }
 
   @AfterEach
@@ -45,13 +46,13 @@ public class CheckingOnBoardTest {
   @Test
   void checkOnBoard_DoesNotRemoveCardFromHand() {
     // GIVEN
-    Card card = givePlayerAce(cardsDeck, 0);
+    Card card = TestCards.replaceFirstWithAce(cardsDeck, 0);
     int nrCards = cardsDeck.getCardsForPlayer("0").size();
     Pawn pawn1 =
         new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", -1));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     moveMessage.setTempMessageType(TempMessageType.CHECK_MOVE);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
@@ -62,12 +63,12 @@ public class CheckingOnBoardTest {
   @Test
   void checkOnBoard_WrongCard_DoesNotShow() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 3);
+    Card card = TestCards.add(cardsDeck, 0, 3);
     Pawn pawn1 =
         new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", -1));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     moveMessage.setTempMessageType(TempMessageType.CHECK_MOVE);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 

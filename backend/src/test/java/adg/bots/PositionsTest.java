@@ -1,16 +1,16 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import adg.processing.LegalMoves;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.LegalMoves.LegalMove;
+import adg.processing.LegalMoves;
 import adg.processing.MoveDispatch;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
@@ -31,7 +31,7 @@ class PositionsTest {
   void setUp() {
     engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -45,11 +45,11 @@ class PositionsTest {
   // stands, and sends that one back to its nest. The real game is left as it was.
   @Test
   void aCheckedMove_showsWhereItWouldLeaveThePawns_withoutMakingIt() {
-    Card five = givePlayerCard(engine.getCardsDeck(), 0, 5);
+    Card five = TestCards.add(engine.getCardsDeck(), 0, 5);
     PawnId mine = new PawnId("0", 0);
     PawnId theirs = new PawnId("1", 0);
-    placePawnOnBoard(gameState, mine, new PositionKey("0", 3));
-    placePawnOnBoard(gameState, theirs, new PositionKey("0", 8));
+    TestPawns.place(gameState, mine, new PositionKey("0", 3));
+    TestPawns.place(gameState, theirs, new PositionKey("0", 8));
     Positions now = Positions.of(gameState);
     LegalMove fiveSteps = LegalMoves.of(gameState, "0", List.of(five)).getFirst();
 

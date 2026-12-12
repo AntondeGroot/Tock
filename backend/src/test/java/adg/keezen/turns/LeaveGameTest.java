@@ -1,11 +1,13 @@
 package adg.keezen.turns;
 
-import static adg.keezen.GameStateUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
@@ -22,7 +24,7 @@ class LeaveGameTest {
     GameSession session = new GameSession();
     gameState = session.getGameState();
     cardsDeck = session.getCardsDeck();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
   }
 
   @AfterEach
@@ -33,10 +35,10 @@ class LeaveGameTest {
   @Test
   void whenPlayerLeaves_theirPawnsAreRemovedFromTheBoard() {
     // GIVEN player "0" has pawns on the board
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("1", 2));
-    placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("2", 10));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("1", 2));
+    TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("2", 10));
 
     // WHEN player "0" leaves
     gameState.processLeaveGame("0");
@@ -69,7 +71,7 @@ class LeaveGameTest {
   @Test
   void whenPlayerLeaves_theirCardsAreForfeited() {
     // GIVEN player "0" has cards
-    givePlayerCard(cardsDeck, 0, 5);
+    TestCards.add(cardsDeck, 0, 5);
     assertFalse(cardsDeck.getCardsForPlayer("0").isEmpty(),
         "Player should have cards before leaving");
 
@@ -146,7 +148,7 @@ class LeaveGameTest {
   @Test
   void leaver_isDistinctFromWinner_andGetsNoMedal() {
     // GIVEN player "2" wins
-    place4PawnsOnFinish(gameState, "2");
+    TestPawns.fillFinish(gameState, "2");
     gameState.checkForWinners(new java.util.ArrayList<>());
 
     // WHEN player "0" leaves

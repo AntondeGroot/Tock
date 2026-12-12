@@ -1,14 +1,14 @@
 package adg.services;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.Card;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,15 +42,15 @@ class GameFinishedCallbackTest {
   @Test
   void theRoomIsCalledOnce_whenTheLastPlayerFinishes() {
     GameFinishedCallback callback = new GameFinishedCallback(called::add);
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
     callback.register("session-1", ROOM);
 
     callback.afterChange("session-1", session);
     assertEquals(List.of(), called, "nobody has finished yet");
 
-    place4PawnsOnFinish(gameState, "0");
-    place4PawnsOnFinish(gameState, "1");
-    Card card = givePlayerCard(cardsDeck, 0, 5);
+    TestPawns.fillFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "1");
+    Card card = TestCards.add(cardsDeck, 0, 5);
     gameState.finishTurn("0", card, true);
 
     callback.afterChange("session-1", session);
@@ -65,10 +65,10 @@ class GameFinishedCallbackTest {
   // an hour without a change.
   @Test
   void aGameWithoutARoomToCall_orWhoseRoomCannotBeReached_stillEndsNormally() {
-    createGame_With_NPlayers(gameState, 2);
-    place4PawnsOnFinish(gameState, "0");
-    place4PawnsOnFinish(gameState, "1");
-    gameState.finishTurn("0", givePlayerCard(cardsDeck, 0, 5), true);
+    TestGames.withPlayers(gameState, 2);
+    TestPawns.fillFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "1");
+    gameState.finishTurn("0", TestCards.add(cardsDeck, 0, 5), true);
 
     GameFinishedCallback noRoom = new GameFinishedCallback(called::add);
     noRoom.register("session-1", null);

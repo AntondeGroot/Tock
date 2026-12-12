@@ -1,13 +1,5 @@
 package adg.keezen.turns;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.createSplitMessage;
-import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
-import static adg.keezen.GameStateUtil.playRemainingCards;
-import static adg.keezen.GameStateUtil.sendForfeitMessage;
-import static adg.keezen.GameStateUtil.sendValidMoveRequest;
-import static adg.keezen.GameStateUtil.stringsToList;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,6 +8,10 @@ import adg.keezen.CardsDeckInterface;
 import adg.keezen.CardsDeckMock;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
+import adg.keezen.TestTurns;
 import adg.processing.ProcessOnMove;
 import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
@@ -29,6 +25,7 @@ import com.adg.openapi.model.PositionKey;
 import com.adg.openapi.model.TempMessageType;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
@@ -38,7 +35,6 @@ import org.junit.jupiter.api.Test;
 
 public class TurnBasedMockTest {
 
-  private MoveRequest moveMessage = new MoveRequest();
   private MoveResponse moveResponse = new MoveResponse();
   final ArrayList<String> activePlayers = new ArrayList<>();
   HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
@@ -52,7 +48,7 @@ public class TurnBasedMockTest {
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
 
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     activePlayers.add("0");
     activePlayers.add("1");
     activePlayers.add("2");
@@ -70,7 +66,7 @@ public class TurnBasedMockTest {
   @Test
   void player1Forfeits_OtherPlayersStillActive() {
     // WHEN
-    sendForfeitMessage(gameState, "0");
+    gameState.processOnForfeit("0");
 
     // THEN
     activePlayers.remove("0");
@@ -81,7 +77,7 @@ public class TurnBasedMockTest {
   @Test
   void player1Forfeits_Player1NoCards_OthersStillHaveCards() {
     // WHEN
-    sendForfeitMessage(gameState, "0");
+    gameState.processOnForfeit("0");
 
     // THEN
     HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
@@ -94,7 +90,7 @@ public class TurnBasedMockTest {
   @Test
   void player1Forfeits_Player2IsNowPlaying() {
     // WHEN
-    sendForfeitMessage(gameState, "0");
+    gameState.processOnForfeit("0");
 
     // THEN
     activePlayers.remove("0");
@@ -105,7 +101,7 @@ public class TurnBasedMockTest {
   @Test
   void player1PlaysCard_13_13_13_CardsInTheGame() {
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
 
     // THEN
     HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
@@ -118,11 +114,11 @@ public class TurnBasedMockTest {
   @Test
   void player1Forfeits_Player1GetsSkippedInNextTurn() {
     // GIVEN
-    sendForfeitMessage(gameState, "0");
-    sendValidMoveRequest(gameState, cardsDeck, "1");
+    gameState.processOnForfeit("0");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "2");
+    TestTurns.playATurn(gameState, cardsDeck, "2");
 
     // THEN
     assertEquals("1", gameState.getPlayerIdTurn());
@@ -131,9 +127,9 @@ public class TurnBasedMockTest {
   @Test
   void allPlayersForfeit_AllPlayersActiveAgain() {
     // WHEN
-    sendForfeitMessage(gameState, "0");
-    sendForfeitMessage(gameState, "1");
-    sendForfeitMessage(gameState, "2");
+    gameState.processOnForfeit("0");
+    gameState.processOnForfeit("1");
+    gameState.processOnForfeit("2");
 
     // THEN
     Assert.assertEquals(activePlayers, gameState.getActivePlayers());
@@ -143,9 +139,9 @@ public class TurnBasedMockTest {
   @Test
   void allPlayersForfeit_AllPlayersHave13Cards() {
     // WHEN
-    sendForfeitMessage(gameState, "0");
-    sendForfeitMessage(gameState, "1");
-    sendForfeitMessage(gameState, "2");
+    gameState.processOnForfeit("0");
+    gameState.processOnForfeit("1");
+    gameState.processOnForfeit("2");
 
     // THEN
     HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
@@ -159,9 +155,9 @@ public class TurnBasedMockTest {
   void allPlayersForfeit2Rounds_AllPlayersHave13Cards() {
     // WHEN
     for (int i = 0; i < 2; i++) {
-      sendForfeitMessage(gameState, "0");
-      sendForfeitMessage(gameState, "1");
-      sendForfeitMessage(gameState, "2");
+      gameState.processOnForfeit("0");
+      gameState.processOnForfeit("1");
+      gameState.processOnForfeit("2");
     }
 
     // THEN
@@ -176,9 +172,9 @@ public class TurnBasedMockTest {
   void allPlayersForfeit3Rounds_AllPlayersHave13Cards() {
     // WHEN
     for (int i = 0; i < 3; i++) {
-      sendForfeitMessage(gameState, "0");
-      sendForfeitMessage(gameState, "1");
-      sendForfeitMessage(gameState, "2");
+      gameState.processOnForfeit("0");
+      gameState.processOnForfeit("1");
+      gameState.processOnForfeit("2");
     }
 
     // THEN
@@ -192,12 +188,12 @@ public class TurnBasedMockTest {
   @Test
   void player2Forfeits_WhenPlayer1HasPlayed_Player3WillPlayNext() {
     // GIVEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
-    sendForfeitMessage(gameState, "1");
-    sendValidMoveRequest(gameState, cardsDeck, "2");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
+    gameState.processOnForfeit("1");
+    TestTurns.playATurn(gameState, cardsDeck, "2");
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
 
     // THEN
     assertTrue(cardsDeck.getCardsForPlayer("1").isEmpty());
@@ -207,12 +203,12 @@ public class TurnBasedMockTest {
   @Test
   void allPlayersExcept1Forfeit_RemainingPlayerCanKeepPlayingIndefinitely() {
     // GIVEN
-    sendForfeitMessage(gameState, "0");
-    sendForfeitMessage(gameState, "1");
+    gameState.processOnForfeit("0");
+    gameState.processOnForfeit("1");
 
     for (int i = 0; i < 13; i++) {
       // WHEN
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
 
       // THEN
       Assert.assertEquals("playerId turn NOT last round", "2", gameState.getPlayerIdTurn());
@@ -225,7 +221,7 @@ public class TurnBasedMockTest {
   void playerCanOnlyMoveHisOwnPawn() {
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
 
     // send a valid move for the wrong player
     Pawn pawn =
@@ -257,40 +253,40 @@ public class TurnBasedMockTest {
   void playersPlayAllTheirCards_ExceptLastPlayer_AllPlayersAreStillActive() {
     // GIVEN
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
-    sendValidMoveRequest(gameState, cardsDeck, "1");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // THEN
-    assertEquals(stringsToList(new String[] {"0", "1", "2"}), gameState.getActivePlayers());
+    assertEquals(List.of("0", "1", "2"), gameState.getActivePlayers());
   }
 
   @Test
   void players0and2Finished_OnlyPlayer1PlayingAndForfeiting_DoesNotSwitchToWinner() {
     // GIVEN
     ArrayList<String> winners = new ArrayList<>();
-    place4PawnsOnFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "0");
     gameState.checkForWinners(winners);
-    place4PawnsOnFinish(gameState, "2");
+    TestPawns.fillFinish(gameState, "2");
     gameState.checkForWinners(winners);
 
     // WHEN
-    sendForfeitMessage(gameState, "0");
-    playRemainingCards(gameState, cardsDeck, "1");
-    sendForfeitMessage(gameState, "2");
+    gameState.processOnForfeit("0");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "1");
+    gameState.processOnForfeit("2");
 
     // THEN
     assertEquals("1", gameState.getPlayerIdTurn());
-    sendForfeitMessage(gameState, "1");
+    gameState.processOnForfeit("1");
     assertEquals("1", gameState.getPlayerIdTurn());
-    sendForfeitMessage(gameState, "1");
+    gameState.processOnForfeit("1");
     assertEquals("1", gameState.getPlayerIdTurn());
-    sendForfeitMessage(gameState, "1");
+    gameState.processOnForfeit("1");
     assertEquals("1", gameState.getPlayerIdTurn());
   }
 
@@ -299,13 +295,13 @@ public class TurnBasedMockTest {
     // GIVEN
     gameState.setPlayerIdTurn("1");
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
-      sendValidMoveRequest(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
     }
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "1");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // THEN
     Assertions.assertEquals("2", gameState.getPlayerIdTurn());
@@ -316,13 +312,13 @@ public class TurnBasedMockTest {
     // GIVEN
     gameState.setPlayerIdTurn("2");
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "2");
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
     }
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "2");
+    TestTurns.playATurn(gameState, cardsDeck, "2");
 
     // THEN
     Assertions.assertEquals("0", gameState.getPlayerIdTurn());
@@ -333,14 +329,14 @@ public class TurnBasedMockTest {
     // GIVEN
     gameState.setPlayerIdTurn("2");
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "2");
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
     }
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "2");
-    sendForfeitMessage(gameState, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "2");
+    gameState.processOnForfeit("0");
 
     // THEN
     Assertions.assertEquals("1", gameState.getPlayerIdTurn());
@@ -350,16 +346,16 @@ public class TurnBasedMockTest {
   void players0Starts_WhenPlayer0and2Forfeit_Player1PlaysLastCard_Player1ShouldPlay_bugfix() {
     // GIVEN
     gameState.setPlayerIdTurn("0");
-    sendForfeitMessage(gameState, "0");
-    sendValidMoveRequest(gameState, cardsDeck, "1");
-    sendForfeitMessage(gameState, "2");
+    gameState.processOnForfeit("0");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
+    gameState.processOnForfeit("2");
 
     for (int i = 0; i < 3; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
     }
 
     // WHEN send last card
-    sendValidMoveRequest(gameState, cardsDeck, "1");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // THEN
     Assertions.assertEquals("1", gameState.getPlayerIdTurn());
@@ -368,13 +364,13 @@ public class TurnBasedMockTest {
   @Test
   void oneRound_player0LastPlayer_nextPlayer1() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
     gameState.forfeitPlayer("1");
     gameState.forfeitPlayer("2");
-    playRemainingCards(gameState, cardsDeck, "0");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
     gameState.forfeitPlayer("0");
 
     // THEN
@@ -384,14 +380,14 @@ public class TurnBasedMockTest {
   @Test
   void oneRound_player1LastPlayer_nextPlayer1() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN
-    sendValidMoveRequest(gameState, cardsDeck, "0");
-    sendValidMoveRequest(gameState, cardsDeck, "1");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "1");
     gameState.forfeitPlayer("2");
     gameState.forfeitPlayer("0");
-    playRemainingCards(gameState, cardsDeck, "1");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "1");
 
     // THEN
     assertEquals("1", gameState.getPlayerIdTurn());
@@ -400,7 +396,7 @@ public class TurnBasedMockTest {
   @Test
   void oneRound_player2LastPlayer_nextPlayer1_Forfeit() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN
     gameState.forfeitPlayer("0");
@@ -414,7 +410,7 @@ public class TurnBasedMockTest {
   @Test
   void twoRoundsPlayed_nextPlayer2() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN round 1
     gameState.forfeitPlayer("0");
@@ -432,7 +428,7 @@ public class TurnBasedMockTest {
   @Test
   void twoRounds_player2LastPlayer_nextPlayer2() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN round 1
     gameState.forfeitPlayer("0");
@@ -440,9 +436,9 @@ public class TurnBasedMockTest {
     gameState.forfeitPlayer("2");
     // WHEN round 2
     gameState.forfeitPlayer("1");
-    sendValidMoveRequest(gameState, cardsDeck, "2");
+    TestTurns.playATurn(gameState, cardsDeck, "2");
     gameState.forfeitPlayer("0");
-    playRemainingCards(gameState, cardsDeck, "2");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "2");
     // THEN
     assertEquals("2", gameState.getPlayerIdTurn());
   }
@@ -450,7 +446,7 @@ public class TurnBasedMockTest {
   @Test
   void threeRounds_player0LastPlayer_nextPlayer0() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN round 1
     gameState.forfeitPlayer("0");
@@ -462,9 +458,9 @@ public class TurnBasedMockTest {
     gameState.forfeitPlayer("0");
     // WHEN round 3
     gameState.forfeitPlayer("2");
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
     gameState.forfeitPlayer("1");
-    playRemainingCards(gameState, cardsDeck, "0");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
 
     // THEN
     assertEquals("0", gameState.getPlayerIdTurn());
@@ -473,7 +469,7 @@ public class TurnBasedMockTest {
   @Test
   void threeRoundsPlayed_nextPlayer0() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN round 1
     gameState.forfeitPlayer("0");
@@ -495,20 +491,20 @@ public class TurnBasedMockTest {
   @Test
   void test_whenSplitIsPlayed_nextPlayerIs() {
     /// GIVEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     // send a valid move for the wrong player
     Pawn pawn1 =
         new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", 6));
     Pawn pawn2 =
         new Pawn().playerId("0").pawnId(new PawnId("0", 2)).currentTileId(new PositionKey("0", 0));
-    placePawnOnBoard(gameState, pawn1);
-    placePawnOnBoard(gameState, pawn2);
+    TestPawns.place(gameState, pawn1);
+    TestPawns.place(gameState, pawn2);
     // fake a valid card
     Card card = new Card().suit(0).value(7).uuid(new Random().nextInt());
     // replace a card from the players hand with this card
     cardsDeck.giveCardToPlayerForTesting("0", card);
 
-    createSplitMessage(moveMessage, pawn1, 3, pawn2, 4, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
     // process
     MoveResponse moveResponse = new MoveResponse();
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);

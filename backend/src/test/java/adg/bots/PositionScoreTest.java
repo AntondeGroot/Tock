@@ -1,10 +1,10 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestGames;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +25,7 @@ class PositionScoreTest {
   void setUp() {
     engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
     score = scoreFor(gameState);
   }
 
@@ -102,7 +102,7 @@ class PositionScoreTest {
     GameSession teamEngine = new GameSession();
     GameState teamGame = teamEngine.getGameState();
     teamGame.setTeamPlay(true);
-    createGame_With_NPlayers(teamGame, 4);
+    TestGames.withPlayers(teamGame, 4);
     PositionScore teamScore = scoreFor(teamGame);
     PawnId teammates = new PawnId("2", 0);
     assertTrue(drop(teamScore, teamGame, onOwnStart, teammates, behindTheStart)
@@ -124,7 +124,7 @@ class PositionScoreTest {
     GameSession teamEngine = new GameSession();
     GameState teamGame = teamEngine.getGameState();
     teamGame.setTeamPlay(true);
-    createGame_With_NPlayers(teamGame, 4);
+    TestGames.withPlayers(teamGame, 4);
     PositionScore teamScore = scoreFor(teamGame);
     PawnId teammates = new PawnId("2", 0);
     Positions teammateOut = Positions.of(teamGame).with(teammates, new PositionKey("2", 8));

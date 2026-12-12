@@ -1,15 +1,17 @@
 package adg.keezen.legalmoves;
 
-import static adg.keezen.GameStateUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.MoveAvailabilityChecker;
 import com.adg.openapi.model.Card;
-import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Pawn;
+import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -36,7 +38,7 @@ class MoveAvailabilityCheckerTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
   }
 
   @AfterEach
@@ -49,8 +51,8 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void regularCard_pawnOnBoard_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    placePawnOnNest(gameState, "0", new PositionKey("0", 5));
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 5));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -58,14 +60,14 @@ class MoveAvailabilityCheckerTest {
   @Test
   void regularCard_allPawnsOnNest_noMoveAvailable() {
     // All 4 pawns start in the nest; a regular card cannot move them.
-    Card card = givePlayerCard(cardsDeck, 0, 5);
+    Card card = TestCards.add(cardsDeck, 0, 5);
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void noCards_noMoveAvailable() {
-    placePawnOnNest(gameState, "0", new PositionKey("0", 5));
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 5));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of()));
   }
@@ -74,15 +76,15 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void four_pawnOnBoard_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 4);
-    placePawnOnNest(gameState, "0", new PositionKey("0", 5));
+    Card card = TestCards.add(cardsDeck, 0, 4);
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 5));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void four_allPawnsOnNest_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 4);
+    Card card = TestCards.add(cardsDeck, 0, 4);
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -91,7 +93,7 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void king_nestPawn_startTileFree_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 13);
+    Card card = TestCards.add(cardsDeck, 0, 13);
     // All pawns in nest by default; start tile (0,0) is free.
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
@@ -100,20 +102,20 @@ class MoveAvailabilityCheckerTest {
   @Test
   void king_allPawnsOnBoard_noMoveAvailable() {
     // King can only put a pawn from nest onto the board.
-    Card card = givePlayerCard(cardsDeck, 0, 13);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 7));
-    placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("0", 9));
+    Card card = TestCards.add(cardsDeck, 0, 13);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 7));
+    TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("0", 9));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void king_nestPawn_startTileBlockedByOwnPawn_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 13);
+    Card card = TestCards.add(cardsDeck, 0, 13);
     // Put own pawn on own start tile to block king move.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 0));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 0));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -122,7 +124,7 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void ace_nestPawn_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 1);
+    Card card = TestCards.add(cardsDeck, 0, 1);
     // All pawns in nest by default; ace can put one on the board.
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
@@ -130,9 +132,9 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void ace_pawnOnBoard_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 1);
+    Card card = TestCards.add(cardsDeck, 0, 1);
     // Ace can also move a board pawn 1 step.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 5));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 5));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -141,18 +143,18 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void jack_ownBoardPawn_opponentBoardPawn_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 11);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    Card card = TestCards.add(cardsDeck, 0, 11);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
     // Opponent pawn not on their own start tile (required by ProcessOnSwitch).
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 5));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 5));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void jack_noOpponentOnNormalBoard_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 11);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    Card card = TestCards.add(cardsDeck, 0, 11);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
     // All opponent pawns remain in nest — no valid switch target.
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
@@ -160,9 +162,9 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void jack_noOwnBoardPawn_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 11);
+    Card card = TestCards.add(cardsDeck, 0, 11);
     // Opponent on board but own pawns are still in nest.
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 5));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 5));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -171,24 +173,24 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void finishPawns_excluded_regularCard_allPawnsOnFinish_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 5);
+    Card card = TestCards.add(cardsDeck, 0, 5);
     // Put all own pawns in the finish lane — they are exempt from the must-play rule.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 16));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 17));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 18));
-    placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("0", 19));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 16));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 17));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 18));
+    TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("0", 19));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void finishPawns_excluded_oneBoardPawnPresent_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 5);
+    Card card = TestCards.add(cardsDeck, 0, 5);
     // Three pawns in finish (exempt), one pawn on normal board.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 16));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 17));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 18));
-    placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("0", 3)); // on normal board
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 16));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 17));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 18));
+    TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("0", 3)); // on normal board
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -199,9 +201,9 @@ class MoveAvailabilityCheckerTest {
   void ace_nestPathBlocked_boardPathSucceeds() {
     // Own pawn at own start tile (0,0) blocks the ONBOARD move for nest pawns.
     // A second pawn is on the normal board; Ace can still move it 1 step → true.
-    Card card = givePlayerCard(cardsDeck, 0, 1);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 0)); // blocks ONBOARD
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 5)); // board path
+    Card card = TestCards.add(cardsDeck, 0, 1);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 0)); // blocks ONBOARD
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 5)); // board path
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -212,9 +214,9 @@ class MoveAvailabilityCheckerTest {
   void jack_opponentOnOwnStartTile_noOtherTarget_noMoveAvailable() {
     // ProcessOnSwitch rejects pawn2 when it sits on its own start tile (tileNr=0).
     // If that is the only opponent on the board, Jack has no valid switch target → false.
-    Card card = givePlayerCard(cardsDeck, 0, 11);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3)); // own pawn
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // opponent on own start → blocked
+    Card card = TestCards.add(cardsDeck, 0, 11);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3)); // own pawn
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // opponent on own start → blocked
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -222,10 +224,10 @@ class MoveAvailabilityCheckerTest {
   @Test
   void jack_oneOpponentOnOwnStartTile_anotherOpponentValid_hasMoveAvailable() {
     // First opponent is on own start tile (blocked), second is on a normal tile → valid.
-    Card card = givePlayerCard(cardsDeck, 0, 11);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blocked
-    placePawnOnBoard(gameState, new PawnId("2", 0), new PositionKey("2", 5)); // valid
+    Card card = TestCards.add(cardsDeck, 0, 11);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blocked
+    TestPawns.place(gameState, new PawnId("2", 0), new PositionKey("2", 5)); // valid
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -234,15 +236,15 @@ class MoveAvailabilityCheckerTest {
 
   @Test
   void seven_singlePawnOnBoard_hasMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
 
   @Test
   void seven_allPawnsOnNest_noMoveAvailable() {
-    Card card = givePlayerCard(cardsDeck, 0, 7);
+    Card card = TestCards.add(cardsDeck, 0, 7);
     // No board pawns — neither single nor split is possible.
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
@@ -259,10 +261,10 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_firstSplitBlockedByCollision_laterSplitValid() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawnA = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 9));
-    Pawn pawnB = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawnA = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 9));
+    Pawn pawnB = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
 
     // Single A: 9+7=16 → crosses (1,0) → CANNOT. Single B: 10+7=17 → same → CANNOT.
     // Split A=1: A→(0,10) = B → CANNOT (collision). Split A=2,B=5: A→(0,11),B→(0,15) → valid.
@@ -277,9 +279,9 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_onePawn_overshoostsFinish_noSplitPossible_noMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
+    Card card = TestCards.add(cardsDeck, 0, 7);
     // Player "0"'s last section is "7". Tile 13 + 7 = 20 > 19 → overshoot.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("7", 13));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("7", 13));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -298,11 +300,11 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_bothPawnsBlockedForSingleMove_splitIsValid() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawnA = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 12));
-    Pawn pawnB = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawnA = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 12));
+    Pawn pawnB = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
     // Blockade: player "1"'s own pawn sits on their start tile.
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -320,9 +322,9 @@ class MoveAvailabilityCheckerTest {
   @Test
   void exactMoveNotRequired_forwardBlocked_reversalCountsAsValidMove_hasMoveAvailable() {
     gameState.setExactMoveRequired(false);
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    placePawnOnNest(gameState, "0", new PositionKey("0", 12));
-    placePawnOnNest(gameState, "1", new PositionKey("1", 0)); // blockade
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 12));
+    TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0)); // blockade
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -334,9 +336,9 @@ class MoveAvailabilityCheckerTest {
   @Test
   void exactMoveRequired_forwardBlocked_noReversal_noMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    placePawnOnNest(gameState, "0", new PositionKey("0", 12));
-    placePawnOnNest(gameState, "1", new PositionKey("1", 0)); // blockade
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 12));
+    TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0)); // blockade
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -349,9 +351,9 @@ class MoveAvailabilityCheckerTest {
   @Test
   void exactMoveRequired_fourLandsOnBlockedStartTile_forwardWouldBeFree_noMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 4);
-    placePawnOnNest(gameState, "0", new PositionKey("1", 4));
-    placePawnOnNest(gameState, "1", new PositionKey("1", 0)); // blockade
+    Card card = TestCards.add(cardsDeck, 0, 4);
+    TestPawns.firstPawnOn(gameState, "0", new PositionKey("1", 4));
+    TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0)); // blockade
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -369,8 +371,8 @@ class MoveAvailabilityCheckerTest {
     // Instead: pawn on tile 19 (finish), would overshoot, reverses to 17 without exactMove.
     // But finish pawns are excluded from the checker, so this tests that result is false.
     gameState.setExactMoveRequired(false);
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 19)); // finish → excluded
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 19)); // finish → excluded
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -388,12 +390,12 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_splitIntoFinish_isValid() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
+    Card card = TestCards.add(cardsDeck, 0, 7);
     // Player "0"'s last section is "7" (previousPlayerId("0") = "7").
     // Tile (7,13): 13 + 7 = 20 > 19 → overshoots finish cap → CANNOT_MAKE_MOVE for single.
     // Split: 2 steps into finish (7,15)→(0,16), plus 5 steps for pawnB on normal board.
-    Pawn pawnA = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("7", 13));
-    Pawn pawnB = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 3));
+    Pawn pawnA = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("7", 13));
+    Pawn pawnB = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 3));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -413,9 +415,9 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_bothPawnsIntoTheFinish_splitWorksWhenTheDeeperPawnGoesFirst_hasMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("7", 15));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 14));
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("7", 15));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 14));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -433,10 +435,10 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_onlySplitThatFitsPutsBothPawnsOnTheSameTile_noMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("7", 15));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 14));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 19));
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("7", 15));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 14));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 19));
 
     assertFalse(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }
@@ -458,11 +460,11 @@ class MoveAvailabilityCheckerTest {
   @Test
   void seven_everySplitThatFitsSendsAnOpponentHome_hasMoveAvailable() {
     gameState.setExactMoveRequired(true);
-    Card card = givePlayerCard(cardsDeck, 0, 7);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 12));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
-    placePawnOnBoard(gameState, new PawnId("2", 0), new PositionKey("0", 15));
+    Card card = TestCards.add(cardsDeck, 0, 7);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 12));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 0)); // blockade
+    TestPawns.place(gameState, new PawnId("2", 0), new PositionKey("0", 15));
 
     assertTrue(MoveAvailabilityChecker.hasAvailableMove(gameState, "0", List.of(card)));
   }

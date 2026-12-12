@@ -1,12 +1,15 @@
 package adg.keezen.finish;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
@@ -32,7 +35,6 @@ import org.junit.jupiter.api.Test;
  */
 class ExactMoveRequiredTest {
 
-  private MoveRequest moveMessage;
   private MoveResponse moveResponse;
 
   private GameState gameState;
@@ -43,9 +45,8 @@ class ExactMoveRequiredTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
     gameState.setExactMoveRequired(true);
-    moveMessage = new MoveRequest();
     moveResponse = new MoveResponse();
   }
 
@@ -64,12 +65,12 @@ class ExactMoveRequiredTest {
     // pawn at (0,15) + 2 steps → would cross into section 1, but (1,0) is blocked
     // → without setting: reverses to (0,13)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 2);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 15));
-    Pawn blocker = placePawnOnNest(gameState, "1", new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, 2);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 15));
+    Pawn blocker = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -83,12 +84,12 @@ class ExactMoveRequiredTest {
     // pawn at (0,14) + 5 steps → would cross into section 1, but (1,0) is blocked
     // → without setting: reverses to (0,11)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 14));
-    Pawn blocker = placePawnOnNest(gameState, "1", new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 14));
+    Pawn blocker = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -106,12 +107,12 @@ class ExactMoveRequiredTest {
     // pawn at (1,2) - 4 steps → wants to cross back through (1,0), but it is blocked
     // → without setting: reverses to (1,4)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("1", 2));
-    Pawn blocker = placePawnOnNest(gameState, "1", new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("1", 2));
+    Pawn blocker = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -125,12 +126,12 @@ class ExactMoveRequiredTest {
     // pawn at (1,4) - 4 steps → would land exactly on (1,0), but player1's pawn blocks it
     // → without setting: three steps back, turns around, one step forward to (1,2)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("1", 4));
-    Pawn blocker = placePawnOnNest(gameState, "1", new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("1", 4));
+    Pawn blocker = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -144,12 +145,12 @@ class ExactMoveRequiredTest {
     // pawn at (0,3) - 5 steps → wants to cross through (0,0), but player0's own pawn blocks it
     // → without setting: reverses to (0,4)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -5);
-    Pawn blocker = placePawnOnNest(gameState, "0", new PositionKey("0", 0));
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("0", 3));
+    Card card = TestCards.add(cardsDeck, 1, -5);
+    Pawn blocker = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 0));
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 3));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -168,12 +169,12 @@ class ExactMoveRequiredTest {
     // pawn "1" at (0,15) + 1 step → tries to enter finish at (1,16) but it is occupied
     // → without setting: bounces back to (0,14)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 15));
-    Pawn blocker = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 15));
+    Pawn blocker = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -186,12 +187,12 @@ class ExactMoveRequiredTest {
   void enteringFinish_BlockedByOwnPawnInFinish_NamesThatPawnsTile() {
     // pawn "1" at (0,13) + 6 steps → would reach (1,19), but its own pawn at (1,16) is in the way
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 6);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 13));
-    placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 6);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 13));
+    TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN the preview can mark the pawn that blocks the path
@@ -203,12 +204,12 @@ class ExactMoveRequiredTest {
     // pawn "1" at (0,13) + 6 steps → would reach (1,19) but (1,16) is blocked
     // → without setting: bounces back to (0,11)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 6);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 13));
-    Pawn blocker = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 6);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 13));
+    Pawn blocker = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -226,13 +227,13 @@ class ExactMoveRequiredTest {
     // → without setting: pawn bounces back to (0,14) (its own starting tile)
     // → WITH setting: must be CANNOT_MAKE_MOVE
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 2);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 14));
-    Pawn blocker = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-    Pawn sectionPawn = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 15));
+    Card card = TestCards.add(cardsDeck, 1, 2);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 14));
+    Pawn blocker = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Pawn sectionPawn = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 15));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -248,12 +249,12 @@ class ExactMoveRequiredTest {
     // → without setting: the pawn "moves" to (0,12); with the setting it must be refused, and the
     //   player told the exact step count that reaches the wall: 3, landing on (0,15).
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 6);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 12));
-    Pawn blocker = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 6);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 12));
+    Pawn blocker = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -272,11 +273,11 @@ class ExactMoveRequiredTest {
     // pawn "1" at (0,14) + 8 steps → enters finish but overshoots tile 19
     // → without setting: bounces to (1,16)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 8);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("0", 14));
+    Card card = TestCards.add(cardsDeck, 1, 8);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 14));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -289,11 +290,11 @@ class ExactMoveRequiredTest {
   void enteringFinish_ExactlyAtTile19_IsAllowed() {
     // sanity check: a move that lands exactly on tile 19 has no reversal → still allowed
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 5);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("0", 14));
+    Card card = TestCards.add(cardsDeck, 1, 5);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 14));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN — 14 + 5 = 19, no bounce
@@ -311,12 +312,12 @@ class ExactMoveRequiredTest {
     // pawn at (1,18), own pawn at (1,17) → isPawnLooselyClosedIn = true
     // +1 step → lands exactly at (1,19) with no direction reversal
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 18));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Card card = TestCards.add(cardsDeck, 1, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 18));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN — valid forward move, no ping-pong required
@@ -331,13 +332,13 @@ class ExactMoveRequiredTest {
     // has an own pawn at (1,17) behind it so isPawnLooselyClosedIn fires.  With
     // exactMoveRequired this was incorrectly rejected.
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 18));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("0", 4));
-    Pawn bystander = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 17));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 18));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("0", 4));
+    Pawn bystander = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 17));
 
     // WHEN: pawn1 moves 1 step (18→19), pawn2 moves 6 steps
-    createSplitMessage(moveMessage, pawn1, 1, pawn2, 6, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 1, pawn2, 6, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -353,13 +354,13 @@ class ExactMoveRequiredTest {
     // → lands on (1,18), which is exactly the tile it could have reached with 1 step, so a
     //   landing-tile comparison sees no overshoot and lets this ping-pong through
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 3);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 17));
-    Pawn wallBehind = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-    Pawn wallAhead = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Card card = TestCards.add(cardsDeck, 1, 3);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 17));
+    Pawn wallBehind = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Pawn wallAhead = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -375,14 +376,14 @@ class ExactMoveRequiredTest {
     // while the board pawn's 4 steps are a perfectly legal move — the whole split must still
     // be rejected, and neither pawn may move.
     // GIVEN
-    Card card = givePlayerSeven(cardsDeck, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 17));
-    Pawn wallBehind = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-    Pawn wallAhead = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("0", 4));
+    Card card = TestCards.replaceFirstWithSeven(cardsDeck, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 17));
+    Pawn wallBehind = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Pawn wallAhead = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("0", 4));
 
     // WHEN
-    createSplitMessage(moveMessage, pawn1, 3, pawn2, 4, card);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -398,12 +399,12 @@ class ExactMoveRequiredTest {
     // without touching that wall. What exactMoveRequired forbids is bouncing, not being boxed in.
     // (The deck's only backward card is the 4; a -2 card pins the engine rule itself.)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -2);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    Pawn wallBehind = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, -2);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
+    Pawn wallBehind = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -420,12 +421,12 @@ class ExactMoveRequiredTest {
     // pawn at (1,19) with own pawn at (1,16), -5 steps
     // → without setting: ping-pongs to (1,18)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -5);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, -5);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -439,12 +440,12 @@ class ExactMoveRequiredTest {
     // pawn at (1,19) with own pawn at (1,16), +5 steps
     // → without setting: ping-pongs to (1,18)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 5);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 5);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -462,11 +463,11 @@ class ExactMoveRequiredTest {
     // pawn at (1,18) + 3 steps → reaches 19 then bounces to 17
     // → without setting: lands at (1,17)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 3);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 18));
+    Card card = TestCards.add(cardsDeck, 1, 3);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 18));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -480,11 +481,11 @@ class ExactMoveRequiredTest {
     // pawn at (1,18) + 5 steps → bounces off cap and exits finish to (0,15)
     // → without setting: lands at (0,15)
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 5);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 18));
+    Card card = TestCards.add(cardsDeck, 1, 5);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 18));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN

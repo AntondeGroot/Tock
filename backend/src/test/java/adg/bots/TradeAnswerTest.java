@@ -1,11 +1,11 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
@@ -51,7 +51,7 @@ class TradeAnswerTest {
     assertTrue(given.isPresent() && Set.of(1, 13).contains(given.get().getValue()), "" + given);
 
     for (int nr = 0; nr < 4; nr++) {
-      placePawnOnBoard(gameState, new PawnId("2", nr), new PositionKey("2", 2 + nr));
+      TestPawns.place(gameState, new PawnId("2", nr), new PositionKey("2", 2 + nr));
     }
     Optional<Card> allOut = TradeAnswer.of(gameState, "2", List.of(card(1, 13), card(3, 5)), "0");
     assertTrue(allOut.isPresent() && allOut.get().getValue() == 13, "" + allOut);
@@ -65,14 +65,14 @@ class TradeAnswerTest {
     List<Card> kingAceAndFive = List.of(card(1, 13), card(2, 1), card(3, 5));
     PawnId askers = new PawnId("0", 0);
 
-    placePawnOnBoard(gameState, askers, new PositionKey("3", 15));
+    TestPawns.place(gameState, askers, new PositionKey("3", 15));
     assertEquals(1, TradeAnswer.of(gameState, "2", kingAceAndFive, "0").orElseThrow().getValue());
 
-    placePawnOnBoard(gameState, askers, new PositionKey("0", 5));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 6));
+    TestPawns.place(gameState, askers, new PositionKey("0", 5));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 6));
     assertEquals(1, TradeAnswer.of(gameState, "2", kingAceAndFive, "0").orElseThrow().getValue());
 
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("0", 9));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("0", 9));
     assertEquals(13, TradeAnswer.of(gameState, "2", kingAceAndFive, "0").orElseThrow().getValue());
   }
 
@@ -83,7 +83,7 @@ class TradeAnswerTest {
   void aBotDeclines_whenItNeedsItsOnlyKingOrAceForItsOwnPawnsInTheNest() {
     assertTrue(TradeAnswer.of(gameState, "2", List.of(card(1, 13), card(3, 5)), "0").isEmpty());
 
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("3", 15));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("3", 15));
     assertTrue(TradeAnswer.of(gameState, "2", List.of(card(2, 1), card(3, 5)), "0").isEmpty());
   }
 
@@ -93,9 +93,9 @@ class TradeAnswerTest {
   @Test
   void aBotWithoutAKingOrAce_declines() {
     for (int nr = 0; nr < 4; nr++) {
-      placePawnOnBoard(gameState, new PawnId("2", nr), new PositionKey("2", 2 + nr));
+      TestPawns.place(gameState, new PawnId("2", nr), new PositionKey("2", 2 + nr));
     }
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("3", 15));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("3", 15));
 
     List<Card> noKingOrAce = List.of(card(1, 5), card(2, 12), card(3, 7));
     assertTrue(TradeAnswer.of(gameState, "2", noKingOrAce, "0").isEmpty());

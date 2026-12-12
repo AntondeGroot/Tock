@@ -1,6 +1,5 @@
 package adg.keezen.finish;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRejectionReason;
@@ -32,7 +35,6 @@ import org.junit.jupiter.api.Test;
  */
 class CannotMoveOutOfFinishTest {
 
-  private MoveRequest moveMessage;
   private MoveResponse moveResponse;
 
   private GameState gameState;
@@ -43,9 +45,8 @@ class CannotMoveOutOfFinishTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
     gameState.setCannotMoveOutOfFinish(true);
-    moveMessage = new MoveRequest();
     moveResponse = new MoveResponse();
   }
 
@@ -59,11 +60,11 @@ class CannotMoveOutOfFinishTest {
   void pawnOnFinish_TakingFourStepsBack_CannotLeaveTheFinish() {
     // pawn "1" at (1,19) - 4 steps → would land on (0,15), back on the main board.
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("1", 19));
+    Card card = TestCards.add(cardsDeck, 1, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 19));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -81,11 +82,11 @@ class CannotMoveOutOfFinishTest {
     // switching the option on is the only thing that ever changes this outcome.
     // GIVEN
     gameState.setCannotMoveOutOfFinish(false);
-    Card card = givePlayerCard(cardsDeck, 1, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("1", 19));
+    Card card = TestCards.add(cardsDeck, 1, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 19));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -102,12 +103,12 @@ class CannotMoveOutOfFinishTest {
     // never leaving the lane. The rule is about where the pawn LANDS, not about the card, so this
     // move stays legal even with the option on.
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("1", 17));
-    placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16)); // the wall
+    Card card = TestCards.add(cardsDeck, 1, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 17));
+    TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16)); // the wall
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct

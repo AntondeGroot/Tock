@@ -1,7 +1,5 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import adg.processing.LegalMoves;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.LegalMoves.LegalMove;
+import adg.processing.LegalMoves;
 import adg.processing.MoveDispatch;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
@@ -37,9 +37,9 @@ class GameCopyTest {
     real.setTeamPlay(true);
     real.setExactMoveRequired(true);
     real.setMustPlayIfPossible(true);
-    createGame_With_NPlayers(real, 4);
-    placePawnOnBoard(real, new PawnId("0", 0), new PositionKey("0", 5));
-    placePawnOnBoard(real, new PawnId("2", 1), new PositionKey("3", 9));
+    TestGames.withPlayers(real, 4);
+    TestPawns.place(real, new PawnId("0", 0), new PositionKey("0", 5));
+    TestPawns.place(real, new PawnId("2", 1), new PositionKey("3", 9));
     List<Card> hand = List.of(new Card().suit(0).value(8).uuid(1));
     Positions realBefore = Positions.of(real);
 
@@ -73,9 +73,9 @@ class GameCopyTest {
       GameState real = realSession.getGameState();
       real.setExactMoveRequired(optionsOn);
       real.setCannotMoveOutOfFinish(optionsOn);
-      createGame_With_NPlayers(real, 4);
-      placePawnOnBoard(real, new PawnId("0", 0), new PositionKey("3", 14));
-      placePawnOnBoard(real, new PawnId("0", 1), new PositionKey("0", 16));
+      TestGames.withPlayers(real, 4);
+      TestPawns.place(real, new PawnId("0", 0), new PositionKey("3", 14));
+      TestPawns.place(real, new PawnId("0", 1), new PositionKey("0", 16));
       List<Card> hand =
           List.of(new Card().suit(0).value(9).uuid(1), new Card().suit(0).value(4).uuid(2));
       realSession.getCardsDeck().setHandForTesting("0", hand);

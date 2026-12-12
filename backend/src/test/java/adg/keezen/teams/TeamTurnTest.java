@@ -1,12 +1,12 @@
 package adg.keezen.teams;
 
-import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.Player;
 import java.util.List;
@@ -58,7 +58,7 @@ class TeamTurnTest {
   void teammatePawn_isBlockedUntilYourOwnPawnsAreHome() {
     GameState gs = teamGame(); // player 2 is 0's teammate
     assertFalse(gs.isTeamMoveAllowed("0", pawnOf(gs, "2")), "can't play a teammate's pawn yet");
-    place4PawnsOnFinish(gs, "0");
+    TestPawns.fillFinish(gs, "0");
     assertTrue(gs.isTeamMoveAllowed("0", pawnOf(gs, "2")), "own pawns home → may play teammate's");
   }
 
@@ -66,7 +66,7 @@ class TeamTurnTest {
   void opponentPawn_isNeverAllowed() {
     GameState gs = teamGame(); // player 1 is an opponent of 0
     assertFalse(gs.isTeamMoveAllowed("0", pawnOf(gs, "1")));
-    place4PawnsOnFinish(gs, "0");
+    TestPawns.fillFinish(gs, "0");
     assertFalse(gs.isTeamMoveAllowed("0", pawnOf(gs, "1")), "finishing your own doesn't unlock opponents");
   }
 
@@ -76,7 +76,7 @@ class TeamTurnTest {
     assertTrue(gs.mayControlPawn("0", pawnOf(gs, "0")), "your own pawn");
     assertFalse(gs.mayControlPawn("0", pawnOf(gs, "2")), "teammate's pawn before your own are home");
     assertFalse(gs.mayControlPawn("0", pawnOf(gs, "1")), "an opponent's pawn");
-    place4PawnsOnFinish(gs, "0");
+    TestPawns.fillFinish(gs, "0");
     assertTrue(gs.mayControlPawn("0", pawnOf(gs, "2")), "teammate's pawn once your own are home");
     assertFalse(gs.mayControlPawn("0", pawnOf(gs, "1")), "still never an opponent's");
   }
@@ -115,7 +115,7 @@ class TeamTurnTest {
   @Test
   void finishingYourOwnPawns_doesNotPlaceYou_whileYourTeammatePlaysOn() {
     GameState gs = teamGame();
-    place4PawnsOnFinish(gs, "0");
+    TestPawns.fillFinish(gs, "0");
     gs.checkForWinners(gs.getWinners());
     assertEquals(Integer.valueOf(-1), player(gs, "0").getPlace(), "no place yet — teammate 2 isn't home");
     assertTrue(gs.getWinners().isEmpty());
@@ -125,8 +125,8 @@ class TeamTurnTest {
   @Test
   void theTeamIsPlacedTogether_whenBothMembersAreHome() {
     GameState gs = teamGame();
-    place4PawnsOnFinish(gs, "0");
-    place4PawnsOnFinish(gs, "2");
+    TestPawns.fillFinish(gs, "0");
+    TestPawns.fillFinish(gs, "2");
     gs.checkForWinners(gs.getWinners());
     assertEquals(Integer.valueOf(1), player(gs, "0").getPlace());
     assertEquals(Integer.valueOf(1), player(gs, "2").getPlace());

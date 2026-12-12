@@ -1,16 +1,18 @@
 package adg.keezen.moves;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import adg.keezen.GameStateUtil;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -24,7 +26,6 @@ import org.junit.jupiter.api.Test;
 
 class MovingOnBoardSamePlayerBlockingTest {
 
-  private MoveRequest moveMessage = new MoveRequest();
   private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
@@ -36,7 +37,7 @@ class MovingOnBoardSamePlayerBlockingTest {
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
 
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
   }
 
   @AfterEach
@@ -48,13 +49,13 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void twoPawnsOnePlayer_CannotEndOnTheSameTile() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 1);
+    Card card = TestCards.add(cardsDeck, 0, 1);
     Pawn pawn1 =
-        GameStateUtil.placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 9));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+        TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 9));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -69,12 +70,12 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void landingOnOwnPawn_NamesThatTileAsBlocked() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 9));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+    Card card = TestCards.add(cardsDeck, 0, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 9));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN the preview can mark the tile it would have landed on
@@ -85,13 +86,13 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void twoPawnsOnePlayer_CannotEndOnTheSameTile_DoesNotPlayCard() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 16));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("7", 15));
+    Card card = TestCards.add(cardsDeck, 0, -1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 16));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("7", 15));
     int nrCardsBeforePlaying = cardsDeck.getCardsForPlayer("0").size();
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -102,12 +103,12 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void PawnOn15_PawnCannotBePlacedThere_Forwards() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 14));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 15));
+    Card card = TestCards.add(cardsDeck, 0, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 14));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 15));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -122,12 +123,12 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void PawnOn15_PawnCannotBePlacedThere_Backwards() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("1", 0));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 15));
+    Card card = TestCards.add(cardsDeck, 0, -1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 0));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 15));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -142,12 +143,12 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void PawnOnOtherStart_PawnCannotBePlacedThere_Forwards() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 15));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 15));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct
@@ -162,12 +163,12 @@ class MovingOnBoardSamePlayerBlockingTest {
   @Test
   void PawnOnOtherStart_PawnCannotBePlacedThere_Backwards() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("1", 1));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("1", 0));
+    Card card = TestCards.add(cardsDeck, 0, -1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 1));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN response message is correct

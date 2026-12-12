@@ -1,13 +1,15 @@
 package adg.keezen.paths;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import adg.keezen.GameStateUtil;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import adg.processing.ProcessOnSwitch;
 import adg.util.Log;
@@ -25,7 +27,6 @@ import org.junit.jupiter.api.Test;
 
 public class PawnAnimationTest {
 
-  private MoveRequest moveMessage = new MoveRequest();
   private MoveResponse moveResponse = new MoveResponse();
 
   private GameState gameState;
@@ -37,7 +38,7 @@ public class PawnAnimationTest {
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
 
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
   }
 
   @AfterEach
@@ -49,11 +50,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesAroundCorner7() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 5);
-    Pawn pawn1 = GameStateUtil.placePawnOnNest(gameState, "0", new PositionKey("0", 4));
+    Card card = TestCards.add(cardsDeck, 0, 5);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 4));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -69,11 +70,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesAroundCorner1() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 3);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 0));
+    Card card = TestCards.add(cardsDeck, 0, 3);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -89,11 +90,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesAroundCorner13And0() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 2, 8);
-    Pawn pawn1 = placePawnOnNest(gameState, "2", new PositionKey("0", 12));
+    Card card = TestCards.add(cardsDeck, 2, 8);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 12));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -112,11 +113,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMoveFrom9To12() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, 3);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 9));
+    Card card = TestCards.add(cardsDeck, 0, 3);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 9));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -131,11 +132,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMoveFrom11To1() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 2, 6);
-    Pawn pawn1 = placePawnOnNest(gameState, "2", new PositionKey("0", 11));
+    Card card = TestCards.add(cardsDeck, 2, 6);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 11));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -152,11 +153,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMoveHitsAllCorners() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 2, 19);
-    Pawn pawn1 = placePawnOnNest(gameState, "2", new PositionKey("0", 0));
+    Card card = TestCards.add(cardsDeck, 2, 19);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -176,11 +177,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesIntoFinishAndOvershoots() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 5);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("0", 15));
+    Card card = TestCards.add(cardsDeck, 1, 5);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 15));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -196,11 +197,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesBackwardsOverCorners15_13_7_1() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, -12);
-    Pawn pawn1 = placePawnOnNest(gameState, "1", new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, -12);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -219,11 +220,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesBackwardsOverCorners13_7() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -8);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 14));
+    Card card = TestCards.add(cardsDeck, 0, -8);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 14));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -240,11 +241,11 @@ public class PawnAnimationTest {
   @Test
   void pawnMovesBackwardsOverCorners7() {
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 0, -4);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", 8));
+    Card card = TestCards.add(cardsDeck, 0, -4);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 8));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -261,15 +262,15 @@ public class PawnAnimationTest {
   void pawnMovesForwards_13_7_1_ToNewSection() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 8);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("2", 12));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("0", 0));
+    Card card = TestCards.add(cardsDeck, 1, 8);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("2", 12));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 0));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -289,17 +290,17 @@ public class PawnAnimationTest {
   void pawnSwitchesWithOpponent() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Card card = givePlayerJack(cardsDeck, 0);
+    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
     PositionKey tile1 = new PositionKey("2", 12);
     PositionKey tile2 = new PositionKey("0", 5);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 1), tile1);
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), tile2);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), tile1);
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), tile2);
 
     // WHEN
-    createSwitchMessage(moveMessage, pawn1, pawn2, card);
+    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
     ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -327,15 +328,15 @@ public class PawnAnimationTest {
 
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 8);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 16));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("0", 12));
+    Card card = TestCards.add(cardsDeck, 1, 8);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 16));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("0", 12));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn2, card);
+    MoveRequest moveMessage = TestMoves.move(pawn2, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -355,16 +356,16 @@ public class PawnAnimationTest {
   void pawnMoves_PingPong_3StepsOnFinish_test() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 3);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 3);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -383,16 +384,16 @@ public class PawnAnimationTest {
   void pawnMoves_PingPong_9StepsOnFinish_test() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Card card = givePlayerCard(cardsDeck, 1, 9);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Card card = TestCards.add(cardsDeck, 1, 9);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
-    createMoveRequest(moveMessage, pawn1, card);
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN
@@ -417,12 +418,12 @@ public class PawnAnimationTest {
   void pawnMoves_PingPongMethod_9StepsOnFinish_test() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
     LinkedList<PositionKey> expectedMovement = new LinkedList<>();
@@ -449,11 +450,11 @@ public class PawnAnimationTest {
     // setup
     int nrSteps = 6;
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
     LinkedList<PositionKey> expectedMovement = new LinkedList<>();
@@ -474,11 +475,11 @@ public class PawnAnimationTest {
     // setup
     int nrSteps = 5;
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
     LinkedList<PositionKey> expectedMovement = new LinkedList<>();
@@ -499,11 +500,11 @@ public class PawnAnimationTest {
     // setup
     int nrSteps = -4;
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // GIVEN
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
     LinkedList<PositionKey> expectedMovement = new LinkedList<>();
@@ -522,13 +523,13 @@ public class PawnAnimationTest {
   void pawnMoves_PingPongMethod_Negative4StepsOnFinish_test() {
     // setup
     gameState.tearDown();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     int nrSteps = -4;
 
     // GIVEN
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 17));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("1", 16));
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 17));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("1", 16));
 
     // WHEN
     LinkedList<PositionKey> expectedMovement = new LinkedList<>();

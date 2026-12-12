@@ -2,10 +2,10 @@ package adg.keezen.setup;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import adg.keezen.GameStateUtil;
 import adg.keezen.GameRegistry;
-import com.adg.openapi.model.GameInfo;
+import adg.keezen.TestGames;
 import com.adg.openapi.model.GameInfo.StatusEnum;
+import com.adg.openapi.model.GameInfo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -111,7 +111,7 @@ class GameRegistryTest {
   void getAllGames_startedGame_statusIsInProgress() {
     String id = track(UUID.randomUUID().toString());
     GameRegistry.createNewGame(id, "StartedRoom", 3);
-    GameStateUtil.createGame_With_NPlayers(GameRegistry.getGame(id).getGameState(), 3);
+    TestGames.withPlayers(GameRegistry.getGame(id).getGameState(), 3);
 
     GameInfo info = GameRegistry.getAllGames().stream()
         .filter(g -> id.equals(g.getId()))
