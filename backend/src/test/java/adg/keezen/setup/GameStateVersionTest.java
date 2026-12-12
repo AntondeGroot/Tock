@@ -125,7 +125,7 @@ public class GameStateVersionTest {
     request.setTempMessageType(CHECK_MOVE); // override to check-only
 
     MoveResponse response = new MoveResponse();
-    ProcessOnMove.process(gameState, request, response, false);
+    ProcessOnMove.process(gameState, request, response);
 
     assertEquals(CAN_MAKE_MOVE, response.getResult());
     assertEquals(versionBefore, gameState.getVersion());

@@ -34,23 +34,16 @@ public final class MoveExecutor {
       PositionKey targetTileId,
       MoveRequest moveMessage,
       MoveResponse response) {
-    execute(gs, pawn, targetTileId, moveMessage, response, true);
-  }
-
-  public static void execute(
-      GameState gs,
-      Pawn pawn0,
-      PositionKey targetTileId,
-      MoveRequest moveMessage,
-      MoveResponse response,
-      boolean goToNextPlayer) {
-    execute(gs, gs.board(), pawn0, targetTileId, moveMessage, response, goToNextPlayer);
+    execute(gs, gs.board(), pawn, targetTileId, moveMessage, response, true);
   }
 
   /**
    * As above, reading where the pawns stand from {@code board}: for a CHECK_MOVE that is the board
    * the move was checked on (a 7-split's what-if board for its second pawn). A MAKE_MOVE is only
    * ever made on the real board.
+   *
+   * @param playsTheCard false for half of a 7-split: the pawn moves, but the card is not played and
+   *     the turn goes on — the split plays its Seven once, after both halves
    */
   static void execute(
       GameState gs,
@@ -59,7 +52,7 @@ public final class MoveExecutor {
       PositionKey targetTileId,
       MoveRequest moveMessage,
       MoveResponse response,
-      boolean goToNextPlayer) {
+      boolean playsTheCard) {
 
     String playerId = moveMessage.getPlayerId();
     Card card = playableCard(gs, moveMessage);
@@ -80,8 +73,8 @@ public final class MoveExecutor {
     if (MoveRequests.isMakeMove(moveMessage)) {
       gs.movePawn(
           new Pawn(pawn0.getPlayerId(), pawn0.getPawnId(), targetTileId, pawn0.getNestTileId()));
-      // goToNextPlayer is false only for the first pawn of a SPLIT move; the second call advances
-      gs.finishTurn(playerId, card, goToNextPlayer);
+      // Half of a 7-split plays no card: the split plays its Seven once, after both halves.
+      if (playsTheCard) gs.finishTurn(playerId, card);
     }
 
     response.setResult(CAN_MAKE_MOVE);

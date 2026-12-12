@@ -188,12 +188,13 @@ public class ProcessOnSplit {
 
   // ── Move execution ────────────────────────────────────────────────────────
 
+  /** Move both pawns, then play the Seven: once, for the one turn the split is. */
   private void executeSplitMoves() {
-    gs.duplicatePlayerCard(playerId, card);
     moveMessagePawn1.setTempMessageType(MAKE_MOVE);
     moveMessagePawn2.setTempMessageType(MAKE_MOVE);
-    ProcessOnMove.process(gs, moveMessagePawn1, moveResponsePawn1, false);
-    ProcessOnMove.process(gs, moveMessagePawn2, moveResponsePawn2, true);
+    ProcessOnMove.halfOfASplit(gs, moveMessagePawn1, moveResponsePawn1);
+    ProcessOnMove.halfOfASplit(gs, moveMessagePawn2, moveResponsePawn2);
+    gs.finishTurn(playerId, card);
   }
 
   // ── Response assembly ─────────────────────────────────────────────────────

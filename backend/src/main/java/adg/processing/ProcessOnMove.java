@@ -29,12 +29,15 @@ public class ProcessOnMove {
   // ── Entry points ──────────────────────────────────────────────────────────
 
   public static void process(GameState gs, MoveRequest moveMessage, MoveResponse response) {
-    process(gs, moveMessage, response, true);
+    new ProcessOnMove(gs, gs.board(), moveMessage, response, true).execute();
   }
 
-  public static void process(
-      GameState gs, MoveRequest moveMessage, MoveResponse response, boolean goToNextPlayer) {
-    new ProcessOnMove(gs, gs.board(), moveMessage, response, goToNextPlayer).execute();
+  /**
+   * Move one pawn of a 7-split: the pawn moves, but no card is played and the turn goes on — the
+   * split plays its Seven once, when both pawns have moved.
+   */
+  static void halfOfASplit(GameState gs, MoveRequest moveMessage, MoveResponse response) {
+    new ProcessOnMove(gs, gs.board(), moveMessage, response, false).execute();
   }
 
   /**
@@ -54,7 +57,8 @@ public class ProcessOnMove {
   private final Board board;
   private final MoveRequest moveMessage;
   private final MoveResponse response;
-  private final boolean goToNextPlayer;
+  /** Whether making the move plays its card and ends the turn: not for half of a 7-split. */
+  private final boolean playsTheCard;
 
   private Pawn pawn1;
   private Card card;
@@ -72,12 +76,12 @@ public class ProcessOnMove {
       Board board,
       MoveRequest moveMessage,
       MoveResponse response,
-      boolean goToNextPlayer) {
+      boolean playsTheCard) {
     this.gs = gs;
     this.board = board;
     this.moveMessage = moveMessage;
     this.response = response;
-    this.goToNextPlayer = goToNextPlayer;
+    this.playsTheCard = playsTheCard;
   }
 
   // ── Rejection helpers ─────────────────────────────────────────────────────
@@ -448,6 +452,6 @@ public class ProcessOnMove {
   /** Publish the trail as this move's path and carry the move out, landing on {@code targetTile}. */
   private void executeMoveAlongTrail(PositionKey targetTile) {
     response.setMovePawn1(trail.toList());
-    MoveExecutor.execute(gs, board, pawn1, targetTile, moveMessage, response, goToNextPlayer);
+    MoveExecutor.execute(gs, board, pawn1, targetTile, moveMessage, response, playsTheCard);
   }
 }

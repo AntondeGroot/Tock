@@ -212,18 +212,12 @@ public final class GameState {
 
   // ── Turn management ───────────────────────────────────────────────────────
 
-  /**
-   * Plays the card and advances the game turn. Call this after physically moving pawns.
-   * When goToNextPlayer is false (split first pawn) the card is consumed but the turn is not yet
-   * advanced; the second processOnMove call with goToNextPlayer=true will advance it.
-   */
-  public void finishTurn(String playerId, Card card, boolean goToNextPlayer) {
+  /** Play the card and pass the turn on. Call this after the move has put the pawns in place. */
+  public void finishTurn(String playerId, Card card) {
     cardsDeck.playCard(playerId, card);
     boolean noCardsLeft = !cardsDeck.playerHasCardsLeft(playerId);
-    if (goToNextPlayer) {
-      advanceTurnAfterPlay(playerId, noCardsLeft);
-      version.incrementAndGet();
-    }
+    advanceTurnAfterPlay(playerId, noCardsLeft);
+    version.incrementAndGet();
   }
 
   public void removeWinnerFromActivePlayerList() {
@@ -389,10 +383,6 @@ public final class GameState {
 
   public boolean playerHasCard(String playerId, Card card) {
     return cardsDeck.playerHasCard(playerId, card);
-  }
-
-  public void duplicatePlayerCard(String playerId, Card card) {
-    cardsDeck.setPlayerCard(playerId, card);
   }
 
   public Boolean hasStarted() {
