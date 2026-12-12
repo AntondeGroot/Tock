@@ -24,6 +24,8 @@ import com.adg.openapi.model.TempMessageType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovingOnSwitchTest {
 
@@ -48,25 +50,7 @@ class MovingOnSwitchTest {
   }
 
   @Test
-  void playerPlaysJack_ThenNextPlayerPlays() {
-    // GIVEN
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
-    String playerId = "0";
-    PositionKey tileId1 = new PositionKey(playerId, 5);
-    PositionKey tileId2 = new PositionKey("1", 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
-
-    // THEN: response message is correct
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void playerPlaysJackAsLastCard_ThenNextPlayerPlays() {
+  void aSwitchWithTheLastCard_passesTheTurn() {
     // GIVEN
     String playerId = "0";
     PositionKey tileId1 = new PositionKey(playerId, 5);
@@ -91,7 +75,7 @@ class MovingOnSwitchTest {
   }
 
   @Test
-  void switchPawnsOnNormalTiles_SelectedOwnPawnFirst() {
+  void aJack_swapsTwoPawns_withTheOwnPawnPickedFirst() {
     // GIVEN
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
     String playerId = "0";
@@ -104,19 +88,40 @@ class MovingOnSwitchTest {
     MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
     ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
 
-    // THEN: response message is correct
+    // THEN
     assertEquals(tileId2, moveResponse.getMovePawn1().getLast());
     assertEquals(tileId1, moveResponse.getMovePawn2().getLast());
-    // THEN: GameState is correct
     assertEquals(tileId2, gameState.getPawn(pawn1).getCurrentTileId());
     assertEquals(tileId1, gameState.getPawn(pawn2).getCurrentTileId());
   }
 
   @Test
-  void switchPawnsOnNormalTiles_SelectedOtherPawnFirst() {
+  void aJack_swapsTwoPawns_withTheOpponentsPawnPickedFirst() {
+    // GIVEN
+    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
+    PositionKey ownTile = new PositionKey("0", 5);
+    PositionKey opponentsTile = new PositionKey("1", 3);
+    Pawn ownPawn = TestPawns.firstPawnOn(gameState, "0", ownTile);
+    Pawn opponentsPawn = TestPawns.firstPawnOn(gameState, "1", opponentsTile);
+
+    // WHEN player 0 picks the opponent's pawn first
+    MoveRequest moveMessage = TestMoves.switchPawns(opponentsPawn, ownPawn, card).playerId("0");
+    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
+
+    // THEN the response follows the order picked: pawn 1 is the opponent's
+    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
+    assertEquals(ownTile, moveResponse.getMovePawn1().getLast());
+    assertEquals(opponentsTile, moveResponse.getMovePawn2().getLast());
+    assertEquals(opponentsTile, gameState.getPawn(ownPawn).getCurrentTileId());
+    assertEquals(ownTile, gameState.getPawn(opponentsPawn).getCurrentTileId());
+  }
+
+  @Test
+  void aPlayerCannotSwitch_otherPlayersPawns() {
     // GIVEN
     String playerId = "0";
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
+    TestCards.replaceFirstWithJack(cardsDeck, 2); // player 2 holds a Jack too: not why it fails
     PositionKey tileId1 = new PositionKey(playerId, 5);
     PositionKey tileId2 = new PositionKey("1", 3);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
@@ -124,112 +129,44 @@ class MovingOnSwitchTest {
 
     // WHEN
     MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
+    moveMessage.setPlayerId("2"); // player 2 plays it, with pawns of players 0 and 1
     ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
 
-    // THEN: response message is correct
-    assertEquals(tileId2, moveResponse.getMovePawn1().getLast());
-    assertEquals(tileId1, moveResponse.getMovePawn2().getLast());
-    // THEN: GameState is correct
-    assertEquals(tileId2, gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(tileId1, gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void doNotSwitchPawnsBelongingToOthers() {
-    // GIVEN
-    String playerId = "0";
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
-    Card card2 = TestCards.replaceFirstWithJack(cardsDeck, 2);
-    PositionKey tileId1 = new PositionKey(playerId, 5);
-    PositionKey tileId2 = new PositionKey("1", 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
-    moveMessage.setPlayerId("2"); // request is made from unrelated player
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
-
-    // THEN: response message is correct
+    // THEN
     assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
     assertTrue(moveResponse.getMovePawn2().isEmpty());
-    // THEN: GameState is correct
     assertEquals(tileId1, gameState.getPawn(pawn1).getCurrentTileId());
     assertEquals(tileId2, gameState.getPawn(pawn2).getCurrentTileId());
   }
 
-  @Test
-  void cantSwitchPawnFromNest() {
-    // GIVEN
-    String playerId = "0";
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
-    PositionKey tileId1 = new PositionKey(playerId, -1);
-    PositionKey tileId2 = new PositionKey("1", 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
+  /** Nothing moves, and the response shows no walks. */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "not a pawn in the nest,                       0, -1, 1, 3",
+    "not a pawn in the finish,                     0, 16, 1, 3",
+    "not an opponent on its own start tile,        0,  4, 1, 0",
+    "not two of the player's own pawns,            0,  4, 0, 2",
+  })
+  void aJackCannotSwitch(String which, String moverSection, int moverTile, String otherOwner,
+      int otherTile) {
+    PositionKey moverFrom = new PositionKey(moverSection, moverTile);
+    PositionKey otherFrom = new PositionKey(otherOwner, otherTile);
+    Card jack = TestCards.replaceFirstWithJack(cardsDeck, 0);
+    Pawn mover = TestPawns.place(gameState, new PawnId("0", 0), moverFrom);
+    Pawn other = TestPawns.place(gameState, new PawnId(otherOwner, 1), otherFrom);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card); // request is made from unrelated player
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
+    ProcessOnSwitch.process(gameState, TestMoves.switchPawns(mover, other, jack), moveResponse);
 
-    // THEN: response message is correct
     assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
     assertTrue(moveResponse.getMovePawn2().isEmpty());
-    // THEN: GameState is correct
-    assertEquals(tileId1, gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(tileId2, gameState.getPawn(pawn2).getCurrentTileId());
+    assertEquals(moverFrom, gameState.getPawn(mover).getCurrentTileId());
+    assertEquals(otherFrom, gameState.getPawn(other).getCurrentTileId());
   }
 
   @Test
-  void cantSwitchPawnFromFinish() {
-    // GIVEN
-    String playerId = "0";
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
-    PositionKey tileId1 = new PositionKey(playerId, 16);
-    PositionKey tileId2 = new PositionKey("1", 3);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card); // request is made from unrelated player
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
-
-    // THEN: response message is correct
-    assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty());
-    assertTrue(moveResponse.getMovePawn2().isEmpty());
-    // THEN: GameState is correct
-    assertEquals(tileId1, gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(tileId2, gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void cantTakeOtherPawnFromStart() {
-    // GIVEN
-    String playerId = "0";
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
-    PositionKey tileId1 = new PositionKey(playerId, 4);
-    PositionKey tileId2 = new PositionKey("1", 0);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, playerId, tileId1);
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card); // request is made from unrelated player
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
-
-    // THEN: response message is correct
-    assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty());
-    assertTrue(moveResponse.getMovePawn2().isEmpty());
-    // THEN: GameState is correct
-    assertEquals(tileId1, gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(tileId2, gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void canSwitchPawnFromOwnStart() {
+  void aPawnOnItsOwnStartTile_canBeSwitched() {
     // GIVEN
     String playerId = "0";
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
@@ -239,20 +176,19 @@ class MovingOnSwitchTest {
     Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", tileId2);
 
     // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card); // request is made from unrelated player
+    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card);
     ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
 
-    // THEN: response message is correct
+    // THEN
     assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
     assertEquals(tileId2, moveResponse.getMovePawn1().getLast());
     assertEquals(tileId1, moveResponse.getMovePawn2().getLast());
-    // THEN: GameState is correct
     assertEquals(tileId2, gameState.getPawn(pawn1).getCurrentTileId());
     assertEquals(tileId1, gameState.getPawn(pawn2).getCurrentTileId());
   }
 
   @Test
-  void canSwitchOpponentPawnSittingOnAnotherPlayersStart() {
+  void anOpponentOnSomeoneElsesStartTile_canBeSwitched() {
     // GIVEN green(0) has a pawn on the board, red(2) sits on blue's(1) start tile (1,0)
     String green = "0";
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
@@ -270,30 +206,7 @@ class MovingOnSwitchTest {
   }
 
   @Test
-  void cantSwitchWithOwnPawn() {
-    // GIVEN
-    String playerId = "0";
-    Card card = TestCards.replaceFirstWithJack(cardsDeck, Integer.valueOf(playerId));
-    PositionKey tileId1 = new PositionKey(playerId, 4);
-    PositionKey tileId2 = new PositionKey(playerId, 2);
-    Pawn pawn1 = TestPawns.place(gameState, new PawnId(playerId, 0), tileId1);
-    Pawn pawn2 = TestPawns.place(gameState, new PawnId(playerId, 1), tileId2);
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.switchPawns(pawn1, pawn2, card); // request is made from unrelated player
-    ProcessOnSwitch.process(gameState, moveMessage, moveResponse);
-
-    // THEN: response message is correct
-    assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
-    assertTrue(moveResponse.getMovePawn1().isEmpty());
-    assertTrue(moveResponse.getMovePawn2().isEmpty());
-    // THEN: GameState is correct
-    assertEquals(tileId1, gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(tileId2, gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void testWhenPawnsSwitch_CardGetsRemovedFromHand_AndNextPlayerPlays() {
+  void aSwitch_playsTheJack_andPassesTheTurn() {
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 12));
     Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 5));
@@ -307,7 +220,7 @@ class MovingOnSwitchTest {
   }
 
   @Test
-  void testingWhenPawnsSwitch_CardNotRemovedFromHand() {
+  void aCheckedSwitch_keepsTheJack_andTheTurn() {
     Card card = TestCards.replaceFirstWithJack(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 12));
     Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 5));

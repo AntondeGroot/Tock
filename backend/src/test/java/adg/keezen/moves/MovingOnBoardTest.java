@@ -46,9 +46,8 @@ class MovingOnBoardTest {
     cardsDeck.reset();
   }
 
-  // onboarding
   @Test
-  void putPlayerOnBoard_WhenPossible() {
+  void anAce_bringsAPawnOutOfTheNest_ontoItsStartTile() {
     // GIVEN
     Card ace = TestCards.replaceFirstWithAce(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", -2));
@@ -58,17 +57,13 @@ class MovingOnBoardTest {
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
     // THEN
-    // response message is correct
-    assertEquals(
-        new PositionKey("0", 0),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tileNr
-    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId()); // moves the correct pawn
-    // GameState is correct
+    assertEquals(new PositionKey("0", 0), moveResponse.getMovePawn1().getLast());
+    assertEquals(pawn1.getPawnId(), moveResponse.getPawn1().getPawnId());
     assertEquals(new PositionKey("0", 0), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void putPlayerOnBoard_ThenNextPlayerPlays() {
+  void bringingAPawnOut_passesTheTurn() {
     // GIVEN
     Card ace = TestCards.replaceFirstWithAce(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", -2));
@@ -82,7 +77,7 @@ class MovingOnBoardTest {
   }
 
   @Test
-  void putPlayerOnBoardAsLastCard_ThenNextPlayerPlays() {
+  void bringingAPawnOutWithTheLastCard_passesTheTurn() {
     // GIVEN
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 4; i++) {
@@ -103,7 +98,7 @@ class MovingOnBoardTest {
   }
 
   @Test
-  void putPlayerNotOnBoard_WhenSamePlayerIsAlreadyThere() {
+  void aPawnCannotComeOut_ontoAnotherOfItsOwnPawns() {
     // GIVEN
     Card ace = TestCards.replaceFirstWithAce(cardsDeck, 0);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", -1));
@@ -113,16 +108,15 @@ class MovingOnBoardTest {
     MoveRequest moveMessage = TestMoves.onBoard(pawn1, ace);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
-    // THEN response msg is correct
+    // THEN
     assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
     assertNull(moveResponse.getPawn1());
-    // THEN GameState is correct
     assertEquals(new PositionKey("0", -1), gameState.getPawn(pawn1).getCurrentTileId());
   }
 
   @Test
-  void putPlayerNotOnBoard_WhenNotOnNestTiles() {
+  void aPawnAlreadyOnTheBoard_cannotBeBroughtOut() {
     // GIVEN
     Card ace = TestCards.replaceFirstWithAce(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 3));
@@ -131,16 +125,15 @@ class MovingOnBoardTest {
     MoveRequest moveMessage = TestMoves.onBoard(pawn1, ace);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
-    // THEN response msg is correct
+    // THEN
     assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertNull(moveResponse.getPawn1());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
-    // THEN GameState is correct
     assertEquals(3, gameState.getPawn(pawn1).getCurrentTileId().getTileNr());
   }
 
   @Test
-  void putPlayerNotOnBoard_WhenOnFinishTiles() {
+  void aPawnInTheFinish_cannotBeBroughtOut() {
     // GIVEN
     Card king = TestCards.replaceFirstWithKing(cardsDeck, 0);
     Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 17));
@@ -149,11 +142,10 @@ class MovingOnBoardTest {
     MoveRequest moveMessage = TestMoves.onBoard(pawn1, king);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
-    // THEN response msg is correct
+    // THEN
     assertEquals(MoveResult.CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertNull(moveResponse.getPawn1());
     assertTrue(moveResponse.getMovePawn1().isEmpty());
-    // THEN GameState is correct
     assertEquals(17, gameState.getPawn(pawn1).getCurrentTileId().getTileNr());
   }
 }
