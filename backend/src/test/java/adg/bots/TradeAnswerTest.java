@@ -1,6 +1,6 @@
 package adg.bots;
 
-import static adg.keezen.UnitTests.GameStateUtil.placePawnOnBoard;
+import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

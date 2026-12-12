@@ -323,8 +323,15 @@
             <param>adg.util.*</param>
           </targetClasses>
           <targetTests>
-            <param>adg.keezen.UnitTests.*</param>
-            <param>adg.keezen.logic.*</param>
+            <param>adg.keezen.moves.*</param>
+            <param>adg.keezen.finish.*</param>
+            <param>adg.keezen.paths.*</param>
+            <param>adg.keezen.sevensplit.*</param>
+            <param>adg.keezen.legalmoves.*</param>
+            <param>adg.keezen.turns.*</param>
+            <param>adg.keezen.teams.*</param>
+            <param>adg.keezen.cards.*</param>
+            <param>adg.keezen.setup.*</param>
             <param>adg.keezen.TradeManagerTest</param>
             <param>adg.keezen.TileReachabilityTest</param>
             <param>adg.keezen.PlayerRosterTest</param>

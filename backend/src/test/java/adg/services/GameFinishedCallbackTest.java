@@ -1,8 +1,8 @@
 package adg.services;
 
-import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.UnitTests.GameStateUtil.givePlayerCard;
-import static adg.keezen.UnitTests.GameStateUtil.place4PawnsOnFinish;
+import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
+import static adg.keezen.GameStateUtil.givePlayerCard;
+import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

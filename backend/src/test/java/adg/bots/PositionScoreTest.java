@@ -1,6 +1,6 @@
 package adg.bots;
 
-import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
+import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
