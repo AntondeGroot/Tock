@@ -18,10 +18,12 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import java.util.LinkedList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class MovingAndKillTest {
 
@@ -44,157 +46,43 @@ class MovingAndKillTest {
     gameState.tearDown();
   }
 
-  @Test
-  void KillPawnOnNormalTile_Forward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 1);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 9));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 10));
+  /**
+   * The pawn lands exactly where an opponent's pawn stands: that pawn goes back to its nest, and
+   * the response shows both walks. The victim is the first pawn of player {@code victimOwner}.
+   */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "on an ordinary tile going forward,                    1, 0,  9, 1, 0, 10",
+    "on an ordinary tile going backward,                  -1, 0, 11, 1, 0, 10",
+    "on another player's start tile going forward,         1, 0, 15, 2, 1,  0",
+    "on another player's start tile going backward,       -1, 1,  1, 2, 1,  0",
+    "in the next section going forward,                   12, 0,  9, 2, 1,  5",
+    "in the previous section going backward,             -12, 1,  5, 2, 0,  9",
+  })
+  void aPawnLandingOnAnOpponent_sendsItHome(String where, int steps, String fromSection,
+      int fromTile, String victimOwner, String landingSection, int landingTile) {
+    PositionKey landing = new PositionKey(landingSection, landingTile);
+    Card card = TestCards.add(cardsDeck, 0, steps);
+    Pawn mover = TestPawns.firstPawnOn(gameState, "0", new PositionKey(fromSection, fromTile));
+    Pawn victim = TestPawns.firstPawnOn(gameState, victimOwner, landing);
 
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
+    ProcessOnMove.process(gameState, TestMoves.move(mover, card), moveResponse);
 
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("0", 10),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        pawn2.getNestTileId(),
-        moveResponse.getMovePawnKilledByPawn1().getLast()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 10), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
+    assertEquals(landing, moveResponse.getMovePawn1().getLast());
+    assertEquals(List.of(landing, victim.getNestTileId()), moveResponse.getMovePawnKilledByPawn1());
+    assertEquals(landing, gameState.getPawn(mover).getCurrentTileId());
+    assertEquals(victim.getNestTileId(), gameState.getPawn(victim).getCurrentTileId());
   }
 
   @Test
-  void KillPawnOnNormalTile_Backward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -1);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 11));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "1", new PositionKey("0", 10));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN
-    LinkedList<PositionKey> expectedMovement = new LinkedList<>();
-    expectedMovement.add(new PositionKey("0", 10));
-    expectedMovement.add(pawn2.getNestTileId());
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("0", 10),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        expectedMovement, moveResponse.getMovePawnKilledByPawn1()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 10), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void KillPawnOnOtherStartTile_Forward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 1);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 15));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("1", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 0),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        pawn2.getNestTileId(),
-        moveResponse.getMovePawnKilledByPawn1().getLast()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 0), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void KillPawnOnOtherStartTile_Backward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -1);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("1", 1));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("1", 0));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 0),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        pawn2.getNestTileId(),
-        moveResponse.getMovePawnKilledByPawn1().getLast()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 0), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void KillPawnOnSection_Forward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, 12);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 9));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("1", 5));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("1", 5),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        pawn2.getNestTileId(),
-        moveResponse.getMovePawnKilledByPawn1().getLast()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("1", 5), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void KillPawnOnSection_Backward() {
-    // GIVEN
-    Card card = TestCards.add(cardsDeck, 0, -12);
-    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("1", 5));
-    Pawn pawn2 = TestPawns.firstPawnOn(gameState, "2", new PositionKey("0", 9));
-
-    // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
-    ProcessOnMove.process(gameState, moveMessage, moveResponse);
-
-    // THEN response message is correct
-    assertEquals(
-        new PositionKey("0", 9),
-        moveResponse.getMovePawn1().getLast()); // moves the pawn to the correct tile
-    assertEquals(
-        pawn2.getNestTileId(),
-        moveResponse.getMovePawnKilledByPawn1().getLast()); // moves the correct pawn
-    // THEN Gamestate is correct
-    assertEquals(new PositionKey("0", 9), gameState.getPawn(pawn1).getCurrentTileId());
-    assertEquals(pawn2.getNestTileId(), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  @Test
-  void killPawnWith7CardPawn1() {
+  void theFirstPawnOfASplit_sendsAnOpponentHome_asItsKill() {
     // GIVEN
     Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 0));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 14));
     Pawn otherPawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("0", 3));
 
-    // WHEN no decision was made how to split the 7 among the two pawns
+    // WHEN
     MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
@@ -205,14 +93,14 @@ class MovingAndKillTest {
   }
 
   @Test
-  void killPawnWith7CardPawn2() {
+  void theSecondPawnOfASplit_sendsAnOpponentHome_asItsKill() {
     // GIVEN
     Card card = TestCards.replaceFirstWithSeven(cardsDeck, 0);
     Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 0));
     Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 6));
     Pawn otherPawn1 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("0", 8));
 
-    // WHEN no decision was made how to split the 7 among the two pawns
+    // WHEN
     MoveRequest moveMessage = TestMoves.split(pawn1, 5, pawn2, 2, card);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
