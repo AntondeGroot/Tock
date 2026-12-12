@@ -1,5 +1,7 @@
 package adg.keezen.moves;
 
+import static adg.keezen.BoardNotation.pawnId;
+import static adg.keezen.BoardNotation.tile;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -86,18 +88,6 @@ class MovingOverStartTileTest {
     assertEquals(moverId, moveResponse.getPawn1().getPawnId());
     assertEquals(tile(landing), moveResponse.getMovePawn1().getLast());
     assertEquals(tile(landing), gameState.getPawn(pawn).getCurrentTileId());
-  }
-
-  /** "0#1": pawn 1 of player 0. */
-  private static PawnId pawnId(String text) {
-    String[] parts = text.split("#");
-    return new PawnId(parts[0], Integer.parseInt(parts[1]));
-  }
-
-  /** "7/11": tile 11 of section 7. */
-  private static PositionKey tile(String text) {
-    String[] parts = text.split("/");
-    return new PositionKey(parts[0], Integer.parseInt(parts[1]));
   }
 
   // Without "exact steps" the blockade only turns the pawn around: the move is allowed, so there is
