@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import com.adg.openapi.model.Player;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 
-class ApiGamesEndpointTest extends BaseUnitTest {
+class ApiGamesEndpointTest extends ApiTestBase {
 
   private final ApiCallsHelper apiHelper = new ApiCallsHelper();
 

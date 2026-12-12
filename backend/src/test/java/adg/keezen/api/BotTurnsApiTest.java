@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import com.adg.openapi.model.Player;
 import java.util.Map;
 import java.util.UUID;
@@ -14,7 +14,7 @@ import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.Test;
 
 /** Bots taking their turns in a running game, as the people at the table see it. */
-class BotTurnsApiTest extends BaseUnitTest {
+class BotTurnsApiTest extends ApiTestBase {
 
   private final ApiCallsHelper api = new ApiCallsHelper();
 

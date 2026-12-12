@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -27,7 +27,7 @@ import org.springframework.web.client.HttpClientErrorException;
  * - The player is marked inactive with no medal
  * - The game is removed from the registry when all players leave
  */
-public class LeaveGameTest extends BaseUnitTest {
+public class LeaveGameTest extends ApiTestBase {
 
   private final ApiCallsHelper apiHelper = new ApiCallsHelper();
   private String sessionId;

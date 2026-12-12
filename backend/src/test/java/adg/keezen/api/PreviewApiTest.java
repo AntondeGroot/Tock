@@ -2,7 +2,7 @@ package adg.keezen.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClient;
  * Every scenario must return 200 with an HTML body containing player links and
  * a back-link to the list. Unknown scenarios must return 404.
  */
-class PreviewApiTest extends BaseUnitTest {
+class PreviewApiTest extends ApiTestBase {
 
   private final RestClient rest = RestClient.create();
   private static final String BASE = "http://localhost:4200/preview/";

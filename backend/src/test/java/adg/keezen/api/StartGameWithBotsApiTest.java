@@ -3,7 +3,7 @@ package adg.keezen.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import com.adg.openapi.model.Player;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * Starting a game with bots, the way the room does it: the botCount game option says how many,
  * and the start request brings the robot faces they wear.
  */
-class StartGameWithBotsApiTest extends BaseUnitTest {
+class StartGameWithBotsApiTest extends ApiTestBase {
 
   private final ApiCallsHelper api = new ApiCallsHelper();
 
