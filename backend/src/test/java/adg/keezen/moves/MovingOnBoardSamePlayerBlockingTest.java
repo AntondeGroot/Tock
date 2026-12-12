@@ -2,9 +2,9 @@ package adg.keezen.moves;
 
 import static com.adg.openapi.model.MoveRejectionReason.DESTINATION_OCCUPIED_BY_OWN_PAWN;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
