@@ -11,7 +11,6 @@ import adg.bots.TrainedWeights;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import adg.keezen.TradeRequest;
 import adg.processing.ForfeitDispatch;
 import adg.processing.LegalMoves.LegalMove;
 import adg.processing.MoveDispatch;
@@ -20,14 +19,11 @@ import com.adg.openapi.model.MoveResponse;
 import jakarta.annotation.PreDestroy;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +48,7 @@ public class BotTurnDriver {
 
   private final SseEmitterService sseEmitterService;
   private final long pauseMs;
-  private final long answerWaitMs;
+  private final BotAsks asks;
   private final PlayWeights weights;
   private final ExecutorService threads = Executors.newCachedThreadPool(runnable -> {
     Thread thread = new Thread(runnable, "bot-turns");
@@ -61,14 +57,6 @@ public class BotTurnDriver {
   });
   /** The games a driver is running for now: one at a time per game. */
   private final Set<String> driving = ConcurrentHashMap.newKeySet();
-  /** For the bots waiting on an answer to their ask: when they asked, by "session:bot". */
-  private final Map<String, Long> askedAt = new ConcurrentHashMap<>();
-  private final ScheduledExecutorService timers = Executors.newSingleThreadScheduledExecutor(
-      runnable -> {
-        Thread thread = new Thread(runnable, "bot-answer-timer");
-        thread.setDaemon(true);
-        return thread;
-      });
 
   /**
    * @param pauseMs how long a bot waits before each move: long enough to follow, 0 in tests
@@ -92,7 +80,7 @@ public class BotTurnDriver {
       PlayWeights weights) {
     this.sseEmitterService = sseEmitterService;
     this.pauseMs = pauseMs;
-    this.answerWaitMs = answerWaitMs;
+    this.asks = new BotAsks(answerWaitMs);
     this.weights = weights;
   }
 
@@ -139,10 +127,10 @@ public class BotTurnDriver {
       GameSession session = GameRegistry.getGame(sessionId);
       if (session == null) return true;
       synchronized (session) {
-        String asked = botToAnswer(session);
+        String answering = BotAsks.botToAnswer(session);
         boolean done;
-        if (asked != null) {
-          done = answer(sessionId, session, asked);
+        if (answering != null) {
+          done = answer(sessionId, session, answering);
         } else if (botOnTurn(session)) {
           done = playOneTurn(sessionId, session);
         } else {
@@ -151,7 +139,7 @@ public class BotTurnDriver {
         if (!done) {
           // Nothing changed: going on would only try the same again, without end.
           log.error("Bot refused, bots stopped: sessionId={} botId={}",
-              sessionId, asked != null ? asked : session.getGameState().getPlayerIdTurn());
+              sessionId, answering != null ? answering : session.getGameState().getPlayerIdTurn());
           return false;
         }
       }
@@ -174,24 +162,6 @@ public class BotTurnDriver {
     return answered;
   }
 
-  /** A bot whose teammate has asked it for a King or Ace, and that has not answered yet. */
-  private static String botToAnswer(GameSession session) {
-    GameState gameState = session.getGameState();
-    if (!gameState.hasStarted()) return null;
-    for (var player : gameState.getPlayers()) {
-      String id = player.getId();
-      TradeRequest ask = gameState.isBot(id) ? gameState.getPendingTradeFor(id) : null;
-      if (ask != null && id.equals(ask.getTeammateId()) && ask.getAnsweredCard() == null) {
-        return id;
-      }
-    }
-    return null;
-  }
-
-  private boolean botsHaveWork(GameSession session) {
-    return session != null && (botToAnswer(session) != null || botOnTurn(session));
-  }
-
   /**
    * The bot on turn asks its teammate for a King or Ace, if it can do nothing without one; else it
    * makes its move, or forfeits. False if the game refused it.
@@ -201,36 +171,49 @@ public class BotTurnDriver {
     String botId = gameState.getPlayerIdTurn();
     List<Card> hand = List.copyOf(session.getCardsDeck().getCardsForPlayer(botId));
     HandPlan handPlan = new HandPlan(weights.current()); // newly published weights play at once
-    if (waitingForAnAnswer(gameState, botId)) {
-      // Asked, and no answer within the wait: give up asking, and play on with what it holds. (A
-      // bot only asks when it cannot move, so it will forfeit, which clears the ask anyway; taking
-      // it back first keeps that from resting on the forfeit.)
-      gameState.cancelTrade(botId);
-      askedAt.remove(askKey(session, botId));
-      sseEmitterService.push(sessionId, session);
+    if (BotAsks.waitingForAnAnswer(gameState, botId)) {
+      giveUpAsking(sessionId, session, botId);
     } else {
       // An earlier ask this turn is settled: answered, or declined. Declined, the rules would let
       // it ask again, but the answer would be the same, and asking again got games stuck.
-      boolean askedAlready = askedAt.remove(askKey(session, botId)) != null;
+      boolean askedAlready = asks.forget(session, botId);
       Optional<Card> offer = askedAlready
           ? Optional.empty()
           : new TradeAsk(handPlan).offerFor(gameState, botId, hand);
-      if (offer.isPresent()) {
-        boolean asked =
-            gameState.requestTrade(botId) && gameState.offerTradeCard(botId, offer.get());
-        if (asked) {
-          askedAt.put(askKey(session, botId), System.currentTimeMillis());
-          timers.schedule(() -> ensureDriving(sessionId), answerWaitMs, TimeUnit.MILLISECONDS);
-          sseEmitterService.push(sessionId, session);
-        }
-        return asked;
-      }
+      if (offer.isPresent()) return ask(sessionId, session, botId, offer.get());
     }
-    Optional<LegalMove> move = handPlan.of(gameState, botId, hand);
+    return moveOrForfeit(sessionId, session, botId, handPlan.of(gameState, botId, hand));
+  }
+
+  /**
+   * Asked, and no answer within the wait: give up asking, so the bot plays on with what it holds.
+   * (A bot only asks when it cannot move, so it will forfeit, which clears the ask anyway; taking
+   * it back first keeps that from resting on the forfeit.)
+   */
+  private void giveUpAsking(String sessionId, GameSession session, String botId) {
+    session.getGameState().cancelTrade(botId);
+    asks.forget(session, botId);
+    sseEmitterService.push(sessionId, session);
+  }
+
+  /** Ask the teammate for a King or Ace, offering {@code offer}; false if the game refused. */
+  private boolean ask(String sessionId, GameSession session, String botId, Card offer) {
+    GameState gameState = session.getGameState();
+    boolean asked = gameState.requestTrade(botId) && gameState.offerTradeCard(botId, offer);
+    if (asked) {
+      asks.asked(session, botId, () -> ensureDriving(sessionId));
+      sseEmitterService.push(sessionId, session);
+    }
+    return asked;
+  }
+
+  /** Make {@code move}, or forfeit when there is none; false if the game refused. */
+  private boolean moveOrForfeit(
+      String sessionId, GameSession session, String botId, Optional<LegalMove> move) {
     boolean played;
     if (move.isPresent()) {
-      MoveResponse response =
-          MoveDispatch.dispatch(gameState, botId, move.get().toRequest(botId, MAKE_MOVE));
+      MoveResponse response = MoveDispatch.dispatch(
+          session.getGameState(), botId, move.get().toRequest(botId, MAKE_MOVE));
       played = response != null && CAN_MAKE_MOVE.equals(response.getResult());
       if (played) session.setLastMoveResponse(response);
     } else {
@@ -238,6 +221,10 @@ public class BotTurnDriver {
     }
     if (played) sseEmitterService.push(sessionId, session);
     return played;
+  }
+
+  private boolean botsHaveWork(GameSession session) {
+    return session != null && (BotAsks.botToAnswer(session) != null || botOnTurn(session));
   }
 
   /**
@@ -251,22 +238,8 @@ public class BotTurnDriver {
     return gameState.hasStarted()
         && !gameState.isGameOver()
         && gameState.isBot(onTurn)
-        && (!waitingForAnAnswer(gameState, onTurn) || waitedLongEnough(session, onTurn));
-  }
-
-  private boolean waitedLongEnough(GameSession session, String botId) {
-    Long asked = askedAt.get(askKey(session, botId));
-    return asked == null || System.currentTimeMillis() - asked >= answerWaitMs;
-  }
-
-  private static String askKey(GameSession session, String botId) {
-    return session.getSessionId() + ":" + botId;
-  }
-
-  /** Whether {@code botId} has asked its teammate for a King or Ace, and had no answer yet. */
-  private static boolean waitingForAnAnswer(GameState gameState, String botId) {
-    TradeRequest ask = gameState.getPendingTradeFor(botId);
-    return ask != null && botId.equals(ask.getRequesterId()) && ask.getAnsweredCard() == null;
+        && (!BotAsks.waitingForAnAnswer(gameState, onTurn)
+            || asks.waitedLongEnough(session, onTurn));
   }
 
   /** Wait the pause between bot moves; false if told to stop meanwhile. */
@@ -284,6 +257,6 @@ public class BotTurnDriver {
   @PreDestroy
   void stop() {
     threads.shutdownNow();
-    timers.shutdownNow();
+    asks.stop();
   }
 }
