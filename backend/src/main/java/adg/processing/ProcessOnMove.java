@@ -23,6 +23,8 @@ public class ProcessOnMove {
   private static final int START_TILE = 0; // first board tile of a section
   private static final int LAST_TILE = 15; // last board tile of a section (before the finish)
   private static final int SECTION_SIZE = 16; // a section spans tiles 0..15
+  private static final int FIRST_CORNER = 1; // the corners a trail marks: 1, 7 and 13
+  private static final int LAST_CORNER = 13;
 
   // ── Entry points ──────────────────────────────────────────────────────────
 
@@ -58,9 +60,11 @@ public class ProcessOnMove {
   private Card card;
   private String pawnOwnerId;
   private PositionKey currentTileId;
-  private String playerIdOfTile;
+  /** The section the route is in so far: the player whose stretch of the board it is. */
+  private String sectionId;
   private int nrSteps;
-  private int next;
+  /** The tile the pawn lands on in {@link #sectionId}, as the route works it out. */
+  private int targetTileNr;
   private final WaypointTrail trail = new WaypointTrail();
 
   private ProcessOnMove(
@@ -86,6 +90,12 @@ public class ProcessOnMove {
     MoveResponses.reject(response, result, reason, detail);
   }
 
+  /** Refuse the move: the start tile {@code startTile}, blockaded, is in its way. */
+  private void rejectBlockedBy(PositionKey startTile) {
+    reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
+    markBlocker(startTile);
+  }
+
   // ── Execution ─────────────────────────────────────────────────────────────
 
   private void execute() {
@@ -102,14 +112,14 @@ public class ProcessOnMove {
     initializeRouting();
     trail.add(currentTileId);
     response.setMoveType(MOVE);
-    Log.info("GameState: OnMove: received msg: " + moveMessage);
+    Log.info("ProcessOnMove: received msg: " + moveMessage);
 
-    if (isForwardCrossSection())  { routeForwardCrossSection(); return; }
-    if (isNormalRouteInSection()) { routeNormalInSection();     return; }
-    if (next < START_TILE)                 { routeBackward();            return; }
-    if (next == START_TILE)                { routeBackwardToStartTile(); return; }
-    if (isPawnOnFinish(pawn1))    { routeAlreadyOnFinish();     return; }
-    if (isEnteringFinish())       { routeEnteringFinish(); }
+    if (isForwardCrossSection())    { routeForwardCrossSection(); return; }
+    if (isNormalRouteInSection())   { routeNormalInSection();     return; }
+    if (targetTileNr < START_TILE)  { routeBackward();            return; }
+    if (targetTileNr == START_TILE) { routeBackwardToStartTile(); return; }
+    if (isPawnOnFinish(pawn1))      { routeAlreadyOnFinish();     return; }
+    if (isEnteringFinish())         { routeEnteringFinish(); }
   }
 
   // ── Routing setup ─────────────────────────────────────────────────────────
@@ -119,114 +129,112 @@ public class ProcessOnMove {
     // A pawn always travels towards ITS OWN finish, so the route is read in the owner's frame of
     // reference — which is not the mover's in team play, where you play a teammate's pawns.
     pawnOwnerId = pawn1.getPlayerId();
-    playerIdOfTile = currentTileId.getPlayerId();
+    sectionId = currentTileId.getPlayerId();
     nrSteps = moveMessage.getStepsPawn1();
-    next = currentTileId.getTileNr() + nrSteps;
+    targetTileNr = currentTileId.getTileNr() + nrSteps;
   }
 
   private boolean isForwardCrossSection() {
-    return next > LAST_TILE
-        && !gs.isPawnOnLastSection(pawnOwnerId, playerIdOfTile)
+    return targetTileNr > LAST_TILE
+        && !gs.isPawnOnLastSection(pawnOwnerId, sectionId)
         && !isPawnOnFinish(pawn1);
   }
 
   private boolean isNormalRouteInSection() {
-    return next > START_TILE && next <= LAST_TILE && !isPawnOnFinish(pawn1);
+    return targetTileNr > START_TILE && targetTileNr <= LAST_TILE && !isPawnOnFinish(pawn1);
   }
 
   private boolean isEnteringFinish() {
-    return next > LAST_TILE && gs.isPawnOnLastSection(pawnOwnerId, playerIdOfTile);
+    return targetTileNr > LAST_TILE && gs.isPawnOnLastSection(pawnOwnerId, sectionId);
   }
 
   // ── Route: forward cross-section ─────────────────────────────────────────
 
   private void routeForwardCrossSection() {
-    Log.info("GameState: OnMove: normal route between 0,15 but could move to next section");
+    Log.info("ProcessOnMove: normal route between 0,15 but could move to next section");
     addLandmarksToSectionEnd();
-    PositionKey nextSectionStart = new PositionKey(gs.nextPlayerId(playerIdOfTile), START_TILE);
+    PositionKey nextSectionStart = new PositionKey(gs.nextPlayerId(sectionId), START_TILE);
     if (board.canPassStartTile(pawn1, nextSectionStart)) {
       enterNextSection();
-    } else {
-      if (!reverseBackInCurrentSection()) return;
+    } else if (!reverseBackInCurrentSection()) {
+      return;
     }
-    finalizeMoveToPosition(new PositionKey(playerIdOfTile, next));
+    finalizeMoveToPosition(new PositionKey(sectionId, targetTileNr));
   }
 
   private void addLandmarksToSectionEnd() {
     int from = currentTileId.getTileNr();
-    trail.addCornersBetween(playerIdOfTile, from, LAST_TILE);
-    if (from < LAST_TILE) trail.add(playerIdOfTile, LAST_TILE);
+    trail.addCornersBetween(sectionId, from, LAST_TILE);
+    if (from < LAST_TILE) trail.add(sectionId, LAST_TILE);
   }
 
   private void enterNextSection() {
-    Log.info("GameState: OnMove: normal route can move to the next section");
-    next = next % SECTION_SIZE;
-    playerIdOfTile = gs.nextPlayerId(playerIdOfTile);
-    trail.addCornersBetween(playerIdOfTile, START_TILE, next);
+    Log.info("ProcessOnMove: normal route can move to the next section");
+    targetTileNr = targetTileNr % SECTION_SIZE;
+    sectionId = gs.nextPlayerId(sectionId);
+    trail.addCornersBetween(sectionId, START_TILE, targetTileNr);
   }
 
   private boolean reverseBackInCurrentSection() {
-    Log.info("GameState: OnMove: normal route is blocked by a start tile, move backwards");
+    Log.info("ProcessOnMove: normal route is blocked by a start tile, move backwards");
     if (gs.isExactMoveRequired()) {
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
-      markBlocker(new PositionKey(gs.nextPlayerId(playerIdOfTile), START_TILE));
+      rejectBlockedBy(new PositionKey(gs.nextPlayerId(sectionId), START_TILE));
       return false;
     }
-    next = LAST_TILE - next % LAST_TILE;
-    trail.add(playerIdOfTile, LAST_TILE);
-    trail.addCornersBetween(playerIdOfTile, LAST_TILE, next);
+    targetTileNr = LAST_TILE - targetTileNr % LAST_TILE;
+    trail.add(sectionId, LAST_TILE);
+    trail.addCornersBetween(sectionId, LAST_TILE, targetTileNr);
     return true;
   }
 
   // ── Route: normal within section ─────────────────────────────────────────
 
   private void routeNormalInSection() {
-    Log.info("GameState: OnMove: normal route between 0,15");
+    Log.info("ProcessOnMove: normal route between 0,15");
     addWaypointsWithinSection();
-    finalizeMoveToPosition(new PositionKey(playerIdOfTile, next));
+    finalizeMoveToPosition(new PositionKey(sectionId, targetTileNr));
   }
 
   private void addWaypointsWithinSection() {
-    trail.addCornersBetween(playerIdOfTile, currentTileId.getTileNr(), next);
+    trail.addCornersBetween(sectionId, currentTileId.getTileNr(), targetTileNr);
   }
 
   // ── Route: backward past section ─────────────────────────────────────────
 
   private void routeBackward() {
-    Log.info("GameState: OnMove: pawn goes backwards");
-    if (currentTileId.getTileNr() > 1) trail.add(playerIdOfTile, 1);
-    PositionKey ownStartTile = new PositionKey(playerIdOfTile, START_TILE);
+    Log.info("ProcessOnMove: pawn goes backwards");
+    if (currentTileId.getTileNr() > FIRST_CORNER) trail.add(sectionId, FIRST_CORNER);
+    PositionKey ownStartTile = new PositionKey(sectionId, START_TILE);
     if (board.canPassStartTile(pawn1, ownStartTile)) {
       crossIntoPreviousSection();
-    } else {
-      if (!reverseForwardFromStartTile()) return;
+    } else if (!reverseForwardFromStartTile()) {
+      return;
     }
-    finalizeMoveToPosition(new PositionKey(playerIdOfTile, next));
+    finalizeMoveToPosition(new PositionKey(sectionId, targetTileNr));
   }
 
   private void crossIntoPreviousSection() {
-    next = SECTION_SIZE + next;
-    playerIdOfTile = gs.previousPlayerId(playerIdOfTile);
-    if (next < 13) trail.add(playerIdOfTile, 13);
+    targetTileNr = SECTION_SIZE + targetTileNr;
+    sectionId = gs.previousPlayerId(sectionId);
+    if (targetTileNr < LAST_CORNER) trail.add(sectionId, LAST_CORNER);
   }
 
   private boolean reverseForwardFromStartTile() {
-    Log.info("GameState: OnMove: pawn wants to go backwards but is blocked by a start tile, goes forwards");
+    Log.info("ProcessOnMove: pawn wants to go backwards but is blocked by a start tile, goes forwards");
     if (gs.isExactMoveRequired()) {
-      reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
-      markBlocker(new PositionKey(playerIdOfTile, START_TILE));
+      rejectBlockedBy(new PositionKey(sectionId, START_TILE));
       return false;
     }
-    next = -next + 2;
+    targetTileNr = -targetTileNr + 2;
     return true;
   }
 
   // ── Route: backward landing exactly on start tile ────────────────────────
 
   private void routeBackwardToStartTile() {
-    Log.info("GameState: OnMove: pawn ends exactly on start tile");
-    if (currentTileId.getTileNr() > 1) trail.add(playerIdOfTile, 1);
-    PositionKey startTile = new PositionKey(playerIdOfTile, START_TILE);
+    Log.info("ProcessOnMove: pawn ends exactly on start tile");
+    if (currentTileId.getTileNr() > FIRST_CORNER) trail.add(sectionId, FIRST_CORNER);
+    PositionKey startTile = new PositionKey(sectionId, START_TILE);
     if (board.canMoveToTile(pawn1, startTile)) {
       landOnTile(startTile);
     } else if (startTileIsBlockedByOwnPawn(startTile)) {
@@ -243,19 +251,18 @@ public class ProcessOnMove {
 
   /** Three steps back, then the blockade turns the pawn around for its last step. */
   private void landBeyondBlockadedStartTile() {
-    PositionKey tile2 = new PositionKey(playerIdOfTile, 2);
+    PositionKey tile2 = new PositionKey(sectionId, 2);
     if (!gs.isExactMoveRequired() && board.canMoveToTile(pawn1, tile2)) {
       landOnTile(tile2);
       return;
     }
-    reject(CANNOT_MAKE_MOVE, MoveRejectionReason.CANNOT_PASS_START_TILE);
-    markBlocker(new PositionKey(playerIdOfTile, START_TILE));
+    rejectBlockedBy(new PositionKey(sectionId, START_TILE));
   }
 
   // ── Route: pawn already on finish ────────────────────────────────────────
 
   private void routeAlreadyOnFinish() {
-    Log.info("GameState: OnMove: pawn is already on the finish");
+    Log.info("ProcessOnMove: pawn is already on the finish");
     if (board.isPawnTightlyClosedIn(pawn1, currentTileId)) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.PAWN_CLOSED_IN_FINISH);
       markBlocker(finishTile(currentTileId.getTileNr() + Integer.signum(nrSteps)));
@@ -317,7 +324,7 @@ public class ProcessOnMove {
 
   /** The tile {@code tileNr} of the finish lane the pawn is in. */
   private PositionKey finishTile(int tileNr) {
-    return new PositionKey(playerIdOfTile, tileNr);
+    return new PositionKey(sectionId, tileNr);
   }
 
   /** The first pawn behind this one in its finish lane, or null when there is none. */
@@ -350,8 +357,8 @@ public class ProcessOnMove {
   }
 
   private void addFinishBounceWaypoint(int highestReachable) {
-    Log.info("GameState: OnMove: pawn moves out of the finish");
-    trail.add(playerIdOfTile, highestReachable);
+    Log.info("ProcessOnMove: pawn moves out of the finish");
+    trail.add(sectionId, highestReachable);
   }
 
   private void addFinishReverseWaypoints(PositionKey targetTile) {
@@ -364,7 +371,7 @@ public class ProcessOnMove {
   // ── Route: entering finish from last section ──────────────────────────────
 
   private void routeEnteringFinish() {
-    Log.info("GameState: OnMove: pawn is on last section and goes into finish");
+    Log.info("ProcessOnMove: pawn is on last section and goes into finish");
     addLandmarksToSectionEnd();
     PositionKey targetTileId = board.moveAndCheckEveryTile(pawn1, currentTileId, nrSteps);
     if (board.moveBouncesOffWall(pawn1, currentTileId, nrSteps)) {
@@ -385,9 +392,9 @@ public class ProcessOnMove {
    * player's own section, which can incorrectly truncate the look-ahead if own pawns sit there.
    */
   private int highestReachableFinishTile() {
-    int stepsIntoFinish = next - LAST_TILE;
+    int stepsIntoFinish = targetTileNr - LAST_TILE;
     return board.checkHighestTileNrYouCanMoveTo(
-        pawn1, new PositionKey(gs.nextPlayerId(playerIdOfTile), LAST_TILE), stepsIntoFinish);
+        pawn1, new PositionKey(gs.nextPlayerId(sectionId), LAST_TILE), stepsIntoFinish);
   }
 
   private boolean addEnteringFinishOvershootWaypoints(
@@ -395,11 +402,11 @@ public class ProcessOnMove {
     if (gs.isExactMoveRequired()) {
       reject(CANNOT_MAKE_MOVE, MoveRejectionReason.MUST_MOVE_EXACT_STEPS,
           highestReachable - currentTileId.getTileNr());
-      markBlocker(new PositionKey(gs.nextPlayerId(playerIdOfTile), highestReachable + 1));
+      markBlocker(new PositionKey(gs.nextPlayerId(sectionId), highestReachable + 1));
       return false;
     }
     if (highestReachable > LAST_TILE) {
-      trail.add(gs.nextPlayerId(playerIdOfTile), highestReachable);
+      trail.add(gs.nextPlayerId(sectionId), highestReachable);
       if (targetTileId.getTileNr() < LAST_TILE) {
         trail.add(targetTileId.getPlayerId(), LAST_TILE);
       }
