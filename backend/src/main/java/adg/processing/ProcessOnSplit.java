@@ -38,10 +38,8 @@ public class ProcessOnSplit {
   private String playerId;
   private int nrStepsPawn1;
   private int nrStepsPawn2;
-  private MoveRequest moveMessagePawn1;
-  private MoveRequest moveMessagePawn2;
-  private MoveResponse moveResponsePawn1;
-  private MoveResponse moveResponsePawn2;
+  private SplitHalf first;
+  private SplitHalf second;
 
   private ProcessOnSplit(GameState gs, MoveRequest moveMessage, MoveResponse response) {
     this.gs = gs;
@@ -135,8 +133,8 @@ public class ProcessOnSplit {
   // ── Move request setup ────────────────────────────────────────────────────
 
   private void buildSplitMoveRequests() {
-    moveMessagePawn1 = buildCheckMoveRequest(moveMessage.getPawn1Id(), nrStepsPawn1);
-    moveMessagePawn2 = buildCheckMoveRequest(moveMessage.getPawn2Id(), nrStepsPawn2);
+    first = SplitHalf.of(buildCheckMoveRequest(moveMessage.getPawn1Id(), nrStepsPawn1));
+    second = SplitHalf.of(buildCheckMoveRequest(moveMessage.getPawn2Id(), nrStepsPawn2));
   }
 
   private MoveRequest buildCheckMoveRequest(PawnId pawnId, int nrSteps) {
@@ -161,39 +159,33 @@ public class ProcessOnSplit {
    * had only borrowed.)
    */
   private boolean bothPawnMovesAreValid() {
-    moveResponsePawn1 = new MoveResponse();
-    ProcessOnMove.process(gs, moveMessagePawn1, moveResponsePawn1);
-    if (!CAN_MAKE_MOVE.equals(moveResponsePawn1.getResult())) {
-      // Surface the reason the first pawn's part of the split could not be made.
-      reject(response, moveResponsePawn1.getResult(),
-          moveResponsePawn1.getRejectionReason(), moveResponsePawn1.getRejectionDetail());
-      response.setBlockedTile(moveResponsePawn1.getBlockedTile());
-      return false;
-    }
+    ProcessOnMove.process(gs, first.request(), first.response());
+    if (!first.canBeMade()) return refuseWith(first);
 
-    Board afterPawn1 =
-        gs.board().withPawnMovedTo(pawn1, moveResponsePawn1.getMovePawn1().getLast());
-    moveResponsePawn2 = new MoveResponse();
-    ProcessOnMove.check(gs, afterPawn1, moveMessagePawn2, moveResponsePawn2);
-    if (!CAN_MAKE_MOVE.equals(moveResponsePawn2.getResult())) {
-      // Surface the reason the second pawn's part of the split could not be made.
-      reject(response, moveResponsePawn2.getResult(),
-          moveResponsePawn2.getRejectionReason(), moveResponsePawn2.getRejectionDetail());
-      response.setBlockedTile(moveResponsePawn2.getBlockedTile());
-      return false;
-    }
+    Board afterFirst = gs.board().withPawnMovedTo(pawn1, first.landsOn());
+    ProcessOnMove.check(gs, afterFirst, second.request(), second.response());
+    if (!second.canBeMade()) return refuseWith(second);
 
     return true;
+  }
+
+  /** Refuse the split for the reason {@code half} was refused, pointing at what blocked it. */
+  private boolean refuseWith(SplitHalf half) {
+    MoveResponse refused = half.response();
+    reject(response, refused.getResult(), refused.getRejectionReason(),
+        refused.getRejectionDetail());
+    response.setBlockedTile(refused.getBlockedTile());
+    return false;
   }
 
   // ── Move execution ────────────────────────────────────────────────────────
 
   /** Move both pawns, then play the Seven: once, for the one turn the split is. */
   private void executeSplitMoves() {
-    moveMessagePawn1.setTempMessageType(MAKE_MOVE);
-    moveMessagePawn2.setTempMessageType(MAKE_MOVE);
-    ProcessOnMove.halfOfASplit(gs, moveMessagePawn1, moveResponsePawn1);
-    ProcessOnMove.halfOfASplit(gs, moveMessagePawn2, moveResponsePawn2);
+    first.request().setTempMessageType(MAKE_MOVE);
+    second.request().setTempMessageType(MAKE_MOVE);
+    ProcessOnMove.halfOfASplit(gs, first.request(), first.response());
+    ProcessOnMove.halfOfASplit(gs, second.request(), second.response());
     gs.finishTurn(playerId, card);
   }
 
@@ -202,16 +194,12 @@ public class ProcessOnSplit {
   private void buildSplitResponse() {
     response.setPawn1(gs.getPawn(moveMessage.getPawn1Id()));
     response.setPawn2(gs.getPawn(moveMessage.getPawn2Id()));
-    response.setMovePawn1(moveResponsePawn1.getMovePawn1());
-    response.setMovePawn2(moveResponsePawn2.getMovePawn1());
-    if (moveResponsePawn1.getMovePawnKilledByPawn1() != null) {
-      response.setPawnKilledByPawn1(moveResponsePawn1.getPawnKilledByPawn1());
-      response.setMovePawnKilledByPawn1(moveResponsePawn1.getMovePawnKilledByPawn1());
-    }
-    if (moveResponsePawn2.getMovePawnKilledByPawn2() != null) {
-      response.setPawnKilledByPawn2(moveResponsePawn2.getPawnKilledByPawn1());
-      response.setMovePawnKilledByPawn2(moveResponsePawn2.getMovePawnKilledByPawn1());
-    }
+    response.setMovePawn1(first.path());
+    response.setMovePawn2(second.path());
+    response.setPawnKilledByPawn1(first.killed());
+    response.setMovePawnKilledByPawn1(first.killPath());
+    response.setPawnKilledByPawn2(second.killed());
+    response.setMovePawnKilledByPawn2(second.killPath());
     response.setResult(CAN_MAKE_MOVE);
     response.setMoveType(SPLIT);
   }
