@@ -1,13 +1,13 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.LegalMoves.LegalMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
@@ -30,7 +30,7 @@ class HandPlanTest {
   void setUp() {
     engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -44,10 +44,10 @@ class HandPlanTest {
   // on player 1's pawn. And it is a move of the real game, not of a copy the plan tried it on.
   @Test
   void withOneCard_thePlanIsTheBestMoveWithIt() {
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 2));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("1", 4));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("2", 7));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 12));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 2));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 4));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("2", 7));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 12));
     List<Card> eight = List.of(new Card().suit(0).value(8).uuid(1));
     engine.getCardsDeck().setHandForTesting("0", eight);
 
@@ -69,9 +69,9 @@ class HandPlanTest {
     gameState.setMustPlayIfPossible(true);
     PawnId mine = new PawnId("0", 0);
     PawnId good = new PawnId("1", 0);
-    placePawnOnBoard(gameState, mine, new PositionKey("3", 6));
-    placePawnOnBoard(gameState, good, new PositionKey("3", 11));
-    placePawnOnBoard(gameState, new PawnId("2", 0), new PositionKey("1", 2));
+    TestPawns.place(gameState, mine, new PositionKey("3", 6));
+    TestPawns.place(gameState, good, new PositionKey("3", 11));
+    TestPawns.place(gameState, new PawnId("2", 0), new PositionKey("1", 2));
     Card jack = new Card().suit(0).value(11).uuid(1);
     Card five = new Card().suit(0).value(5).uuid(2);
     List<Card> hand = List.of(five, jack);
@@ -93,7 +93,7 @@ class HandPlanTest {
   @Test
   void underMustPlay_aPlayableCardIsPlayedEvenIfWorse_andOneThatCannotYetWaitsItsTurn() {
     gameState.setMustPlayIfPossible(true);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("3", 13));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("3", 13));
     Card four = new Card().suit(0).value(4).uuid(1);
     engine.getCardsDeck().setHandForTesting("0", List.of(four));
 
@@ -104,7 +104,7 @@ class HandPlanTest {
     GameSession nestEngine = new GameSession();
     GameState allInNest = nestEngine.getGameState();
     allInNest.setMustPlayIfPossible(true);
-    createGame_With_NPlayers(allInNest, 4);
+    TestGames.withPlayers(allInNest, 4);
     Card five = new Card().suit(0).value(5).uuid(1);
     Card king = new Card().suit(0).value(13).uuid(2);
     List<Card> hand = List.of(five, king);
@@ -125,7 +125,7 @@ class HandPlanTest {
   @Test
   void withoutMustPlay_itForfeits_whenEveryMoveMakesThingsWorse() {
     gameState.setMustPlayIfPossible(false);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("3", 13));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("3", 13));
     List<Card> four = List.of(new Card().suit(0).value(4).uuid(1));
     engine.getCardsDeck().setHandForTesting("0", four);
 
@@ -141,11 +141,11 @@ class HandPlanTest {
   void withoutMustPlay_itWalksAFourBack_whenThatLeavesAPawnOneCardFromItsLastFreeFinishTile() {
     gameState.setMustPlayIfPossible(false);
     gameState.setExactMoveRequired(true);
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 17));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 18));
-    placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("0", 19));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 17));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 18));
+    TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("0", 19));
     PawnId last = new PawnId("0", 0);
-    placePawnOnBoard(gameState, last, new PositionKey("3", 12));
+    TestPawns.place(gameState, last, new PositionKey("3", 12));
     Card four = new Card().suit(0).value(4).uuid(1);
     List<Card> hand = List.of(four, new Card().suit(0).value(13).uuid(2));
     engine.getCardsDeck().setHandForTesting("0", hand);
@@ -164,12 +164,12 @@ class HandPlanTest {
   @Test
   void aFullHandOfFive_isPlannedInUnderASecond() {
     gameState.setMustPlayIfPossible(true);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("1", 8));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("2", 12));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 4));
-    placePawnOnBoard(gameState, new PawnId("2", 0), new PositionKey("3", 2));
-    placePawnOnBoard(gameState, new PawnId("3", 0), new PositionKey("0", 9));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 8));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("2", 12));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 4));
+    TestPawns.place(gameState, new PawnId("2", 0), new PositionKey("3", 2));
+    TestPawns.place(gameState, new PawnId("3", 0), new PositionKey("0", 9));
     List<Card> hand = List.of(card(1, 7), card(2, 11), card(3, 1), card(4, 4), card(5, 13));
     engine.getCardsDeck().setHandForTesting("0", hand);
     HandPlan plan = new HandPlan(BotWeights.DEFAULT);

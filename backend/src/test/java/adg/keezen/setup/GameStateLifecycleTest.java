@@ -1,13 +1,13 @@
 package adg.keezen.setup;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestGames;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
@@ -24,7 +24,7 @@ class GameStateLifecycleTest {
   void setUp() {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach

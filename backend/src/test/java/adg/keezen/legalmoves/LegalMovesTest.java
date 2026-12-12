@@ -1,11 +1,5 @@
 package adg.keezen.legalmoves;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.givePlayerJack;
-import static adg.keezen.GameStateUtil.givePlayerKing;
-import static adg.keezen.GameStateUtil.givePlayerSeven;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.MoveType.MOVE;
 import static com.adg.openapi.model.MoveType.ON_BOARD;
 import static com.adg.openapi.model.MoveType.SPLIT;
@@ -18,10 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
+import adg.processing.LegalMoves.LegalMove;
 import adg.processing.LegalMoves;
 import adg.processing.MoveAvailabilityChecker;
 import adg.processing.MoveDispatch;
-import adg.processing.LegalMoves.LegalMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.MoveResult;
@@ -51,7 +48,7 @@ class LegalMovesTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -64,9 +61,9 @@ class LegalMovesTest {
   // and none for the two still waiting in the nest, which only an Ace or a King brings out.
   @Test
   void aPlainCard_movesEachPawnOnTheTrack_andNoneInTheNest() {
-    Card five = givePlayerCard(cardsDeck, 0, 5);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    Card five = TestCards.add(cardsDeck, 0, 5);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
 
     List<LegalMove> moves = LegalMoves.of(gameState, "0", List.of(five));
 
@@ -79,7 +76,7 @@ class LegalMovesTest {
   // not four the computer player would have to weigh against each other for nothing.
   @Test
   void aKing_bringsOnePawnOut_onceForTheWholeNest() {
-    Card king = givePlayerKing(cardsDeck, 0);
+    Card king = TestCards.replaceFirstWithKing(cardsDeck, 0);
 
     List<LegalMove> moves = LegalMoves.of(gameState, "0", List.of(king));
 
@@ -94,9 +91,9 @@ class LegalMovesTest {
   // in each of the 2 orders.
   @Test
   void aSeven_movesOnePawnAllTheWay_orSplitsEveryWayInBothOrders() {
-    Card seven = givePlayerSeven(cardsDeck, 0);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 2));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("1", 2));
+    Card seven = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 2));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("1", 2));
 
     List<LegalMove> moves = LegalMoves.of(gameState, "0", List.of(seven));
 
@@ -116,10 +113,10 @@ class LegalMovesTest {
   // all wait there. So with two own pawns and one of player 1's out, there are two swaps.
   @Test
   void aJack_swapsAnOwnPawn_onlyWithAnotherColourOnTheTrack() {
-    Card jack = givePlayerJack(cardsDeck, 0);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 5));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 5));
+    Card jack = TestCards.replaceFirstWithJack(cardsDeck, 0);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 5));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 5));
 
     List<LegalMove> moves = LegalMoves.of(gameState, "0", List.of(jack));
 
@@ -135,8 +132,8 @@ class LegalMovesTest {
   // finish tile; the rest wait in the nest.
   @Test
   void aPawnInTheFinishLane_canStillMoveUpIt_thoughNoRuleForcesIt() {
-    Card two = givePlayerCard(cardsDeck, 0, 2);
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 16));
+    Card two = TestCards.add(cardsDeck, 0, 2);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 16));
 
     List<LegalMove> moves = LegalMoves.of(gameState, "0", List.of(two));
 
@@ -155,7 +152,7 @@ class LegalMovesTest {
 
     for (int i = 0; i < count; i++) {
       GameSession fresh = new GameSession();
-      createGame_With_NPlayers(fresh.getGameState(), 4);
+      TestGames.withPlayers(fresh.getGameState(), 4);
       List<Card> hand = busyPosition(fresh.getGameState(), fresh.getCardsDeck());
       LegalMove move = LegalMoves.of(fresh.getGameState(), "0", hand).get(i);
 
@@ -175,11 +172,11 @@ class LegalMovesTest {
    * hand: Ace, Four, Seven, Jack and King. Returns that hand.
    */
   private static List<Card> busyPosition(GameState state, CardsDeckInterface deck) {
-    placePawnOnBoard(state, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(state, new PawnId("0", 1), new PositionKey("0", 16));
-    placePawnOnBoard(state, new PawnId("0", 2), new PositionKey("1", 8));
-    placePawnOnBoard(state, new PawnId("1", 0), new PositionKey("1", 4));
-    placePawnOnBoard(state, new PawnId("2", 0), new PositionKey("2", 10));
+    TestPawns.place(state, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(state, new PawnId("0", 1), new PositionKey("0", 16));
+    TestPawns.place(state, new PawnId("0", 2), new PositionKey("1", 8));
+    TestPawns.place(state, new PawnId("1", 0), new PositionKey("1", 4));
+    TestPawns.place(state, new PawnId("2", 0), new PositionKey("2", 10));
     List<Card> hand = List.of(card(1, 1), card(2, 4), card(3, 7), card(4, 11), card(5, 13));
     deck.setHandForTesting("0", hand);
     return hand;

@@ -1,6 +1,5 @@
 package adg.keezen.moves;
 
-import static adg.keezen.GameStateUtil.*;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.INVALID_SELECTION;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
@@ -30,7 +33,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class StepsMatchCardTest {
 
-  private MoveRequest moveMessage;
   private MoveResponse moveResponse;
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
@@ -40,8 +42,7 @@ class StepsMatchCardTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
+    TestGames.withPlayers(gameState, 8);
     moveResponse = new MoveResponse();
   }
 
@@ -54,11 +55,11 @@ class StepsMatchCardTest {
   @Test
   void aTwoPlayedAsTwelveSteps_IsRefused() {
     // GIVEN a pawn on the board and a two in hand
-    Card two = givePlayerCard(cardsDeck, 0, 2);
-    Pawn pawn = placePawnOnNest(gameState, "0", new PositionKey("0", 3));
+    Card two = TestCards.add(cardsDeck, 0, 2);
+    Pawn pawn = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 3));
 
     // WHEN the request asks for twelve steps with it
-    createMoveRequest(moveMessage, pawn, two);
+    MoveRequest moveMessage = TestMoves.move(pawn, two);
     moveMessage.setStepsPawn1(12);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
@@ -76,11 +77,11 @@ class StepsMatchCardTest {
   @ValueSource(ints = {11, 13})
   void aJackOrKingPlayedAsANormalMove_IsRefused(int jackOrKing) {
     // GIVEN a pawn on the board and a Jack or King in hand
-    Card card = givePlayerCard(cardsDeck, 0, jackOrKing);
-    Pawn pawn = placePawnOnNest(gameState, "0", new PositionKey("0", 1));
+    Card card = TestCards.add(cardsDeck, 0, jackOrKing);
+    Pawn pawn = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 1));
 
     // WHEN the request walks the pawn the card's value in steps
-    createMoveRequest(moveMessage, pawn, card);
+    MoveRequest moveMessage = TestMoves.move(pawn, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN it is refused, and the pawn has not budged
@@ -93,12 +94,12 @@ class StepsMatchCardTest {
   @Test
   void aSplitOfEightAndMinusOne_IsRefused() {
     // GIVEN two pawns on the board and a seven in hand
-    Card seven = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 1));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    Card seven = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 1));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
 
     // WHEN the request splits it as 8 steps forwards and 1 back
-    createSplitMessage(moveMessage, pawn1, 8, pawn2, -1, seven);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 8, pawn2, -1, seven);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN it is refused, and neither pawn has budged
@@ -115,12 +116,12 @@ class StepsMatchCardTest {
   @Test
   void aSplitOfZeroAndSeven_IsAllowed() {
     // GIVEN two pawns on the board and a seven in hand
-    Card seven = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 1));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 3));
+    Card seven = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 1));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 3));
 
     // WHEN the request splits it as 0 steps for the first pawn and 7 for the second
-    createSplitMessage(moveMessage, pawn1, 0, pawn2, 7, seven);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 0, pawn2, 7, seven);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN it is made: the first pawn stays put, the second walks all 7
@@ -133,11 +134,11 @@ class StepsMatchCardTest {
   @Test
   void aMoveWithoutSteps_IsRefused() {
     // GIVEN a pawn on the board and a five in hand
-    Card five = givePlayerCard(cardsDeck, 0, 5);
-    Pawn pawn = placePawnOnNest(gameState, "0", new PositionKey("0", 3));
+    Card five = TestCards.add(cardsDeck, 0, 5);
+    Pawn pawn = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", 3));
 
     // WHEN the request says nothing about how far to walk
-    createMoveRequest(moveMessage, pawn, five);
+    MoveRequest moveMessage = TestMoves.move(pawn, five);
     moveMessage.setStepsPawn1(null);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
@@ -151,12 +152,12 @@ class StepsMatchCardTest {
   @Test
   void aSplitWithoutStepsForOnePawn_IsRefused() {
     // GIVEN two pawns on the board and a seven in hand
-    Card seven = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 1));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    Card seven = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 1));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
 
     // WHEN the request gives the first pawn all 7 steps and the second none at all
-    createSplitMessage(moveMessage, pawn1, 7, pawn2, null, seven);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 7, pawn2, null, seven);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 
     // THEN it is refused, and neither pawn has budged
@@ -170,12 +171,12 @@ class StepsMatchCardTest {
   @Test
   void aSplitWithoutStepsForTheFirstPawn_IsRefused() {
     // GIVEN two pawns on the board and a seven in hand
-    Card seven = givePlayerCard(cardsDeck, 0, 7);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 1));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 9));
+    Card seven = TestCards.add(cardsDeck, 0, 7);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 1));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 9));
 
     // WHEN the request gives the second pawn all 7 steps and the first none at all
-    createSplitMessage(moveMessage, pawn1, 0, pawn2, 7, seven);
+    MoveRequest moveMessage = TestMoves.split(pawn1, 0, pawn2, 7, seven);
     moveMessage.setStepsPawn1(null);
     ProcessOnSplit.process(gameState, moveMessage, moveResponse);
 

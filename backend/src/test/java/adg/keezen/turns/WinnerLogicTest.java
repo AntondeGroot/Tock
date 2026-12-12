@@ -1,11 +1,14 @@
 package adg.keezen.turns;
 
-import static adg.keezen.GameStateUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -15,6 +18,7 @@ import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.PositionKey;
 import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +35,7 @@ class WinnerLogicTest {
     GameSession session = new GameSession();
     gameState = session.getGameState();
     cardsDeck = session.getCardsDeck();
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
   }
 
   @AfterEach
@@ -43,7 +47,7 @@ class WinnerLogicTest {
   @Test
   void testOneWinner() {
     // GIVEN
-    place4PawnsOnFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "0");
 
     // WHEN
     gameState.checkForWinners(winners);
@@ -68,7 +72,7 @@ class WinnerLogicTest {
     gs.start(false);
     assertFalse(gs.isTeamPlay(), "2 players cannot form teams → team play disabled");
 
-    place4PawnsOnFinish(gs, "0");
+    TestPawns.fillFinish(gs, "0");
     ArrayList<String> w = new ArrayList<>();
     gs.checkForWinners(w);
     assertTrue(w.contains("0"), "finishing all pawns must win, even with the team option enabled");
@@ -87,7 +91,7 @@ class WinnerLogicTest {
     gs.start(false);
     gs.processLeaveGame("2");
 
-    place4PawnsOnFinish(gs, "0"); // only the survivor's own four
+    TestPawns.fillFinish(gs, "0"); // only the survivor's own four
 
     ArrayList<String> w = new ArrayList<>();
     gs.checkForWinners(w);
@@ -98,15 +102,14 @@ class WinnerLogicTest {
   @Test
   void whenSomeoneWins_HandGetsEmptied_NextPlayerPLays() {
     // GIVEN 3 pawns already on finish, pawn 3 one step away on the preceding player's section
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 17));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 18));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 19));
-    Pawn pawn3 = placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("2", 15));
-    Card ace = givePlayerCard(cardsDeck, 0, 1);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 17));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 18));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 19));
+    Pawn pawn3 = TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("2", 15));
+    Card ace = TestCards.add(cardsDeck, 0, 1);
 
     // WHEN the last card (Ace) is played to move pawn 3 into the finish lane
-    MoveRequest moveRequest = new MoveRequest();
-    createMoveRequest(moveRequest, pawn3, ace);
+    MoveRequest moveRequest = TestMoves.move(pawn3, ace);
     ProcessOnMove.process(gameState, moveRequest, new MoveResponse());
 
     // THEN player "0" won, hand is emptied, next player plays
@@ -125,15 +128,14 @@ class WinnerLogicTest {
     gameState.processOnForfeit("1");
 
     // GIVEN player 2 has 3 pawns on finish and pawn 3 one step away (preceding section is "1")
-    placePawnOnBoard(gameState, new PawnId("2", 0), new PositionKey("2", 19));
-    placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 18));
-    placePawnOnBoard(gameState, new PawnId("2", 2), new PositionKey("2", 17));
-    Pawn pawn2_3 = placePawnOnBoard(gameState, new PawnId("2", 3), new PositionKey("1", 15));
-    Card ace2 = givePlayerAce(cardsDeck, 2);
+    TestPawns.place(gameState, new PawnId("2", 0), new PositionKey("2", 19));
+    TestPawns.place(gameState, new PawnId("2", 1), new PositionKey("2", 18));
+    TestPawns.place(gameState, new PawnId("2", 2), new PositionKey("2", 17));
+    Pawn pawn2_3 = TestPawns.place(gameState, new PawnId("2", 3), new PositionKey("1", 15));
+    Card ace2 = TestCards.replaceFirstWithAce(cardsDeck, 2);
 
     // WHEN player 2 wins by playing Ace
-    MoveRequest req2 = new MoveRequest();
-    createMoveRequest(req2, pawn2_3, ace2);
+    MoveRequest req2 = TestMoves.move(pawn2_3, ace2);
     ProcessOnMove.process(gameState, req2, new MoveResponse());
 
     // THEN a new round started; player 1 has the turn (next after player 0 who started round 1)
@@ -141,15 +143,14 @@ class WinnerLogicTest {
     assertEquals("1", gameState.getPlayerIdTurn());
 
     // GIVEN player 1 has 3 pawns on finish and pawn 3 one step away (preceding section is "0")
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 19));
-    placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 18));
-    placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 17));
-    Pawn pawn1_3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("0", 15));
-    Card ace1 = givePlayerAce(cardsDeck, 1);
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 19));
+    TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
+    TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 17));
+    Pawn pawn1_3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("0", 15));
+    Card ace1 = TestCards.replaceFirstWithAce(cardsDeck, 1);
 
     // WHEN player 1 wins by playing Ace
-    MoveRequest req1 = new MoveRequest();
-    createMoveRequest(req1, pawn1_3, ace1);
+    MoveRequest req1 = TestMoves.move(pawn1_3, ace1);
     ProcessOnMove.process(gameState, req1, new MoveResponse());
 
     // THEN it's player 0's turn and no winner is shown as playing or active
@@ -167,15 +168,15 @@ class WinnerLogicTest {
   @Test
   void testPlayer2Wins_ThenPlayer1Wins() {
     // GIVEN
-    place4PawnsOnFinish(gameState, "2");
+    TestPawns.fillFinish(gameState, "2");
     gameState.checkForWinners(winners);
 
     // WHEN
-    place4PawnsOnFinish(gameState, "1");
+    TestPawns.fillFinish(gameState, "1");
     gameState.checkForWinners(winners);
 
     // THEN
-    assertEquals(stringsToList(new String[] {"2", "1"}), winners);
+    assertEquals(List.of("2", "1"), winners);
     assertFalse(Boolean.TRUE.equals(
         gameState.getPlayers().stream().filter(p -> p.getId().equals("2")).findFirst().get().getIsActive()),
         "Player 2 should no longer be active after winning");
@@ -187,21 +188,20 @@ class WinnerLogicTest {
   @Test
   void whenPlayer1WinsInTwoPlayerGame_Player1GetsFirstMedal_NotPlayer0() {
     // Re-setup with 2 players: player "0" (red) and player "1" (blue)
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // GIVEN player "0" forfeits this round so player "1" has the turn
     gameState.processOnForfeit("0");
 
     // GIVEN player "1" has 3 pawns on their finish and pawn 3 one step away in player "0"'s section
-    placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 17));
-    placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 18));
-    placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("1", 19));
-    Pawn pawn1_3 = placePawnOnBoard(gameState, new PawnId("1", 3), new PositionKey("0", 15));
-    Card ace = givePlayerAce(cardsDeck, 1);
+    TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 17));
+    TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 18));
+    TestPawns.place(gameState, new PawnId("1", 2), new PositionKey("1", 19));
+    Pawn pawn1_3 = TestPawns.place(gameState, new PawnId("1", 3), new PositionKey("0", 15));
+    Card ace = TestCards.replaceFirstWithAce(cardsDeck, 1);
 
     // WHEN player "1" plays the Ace to move their last pawn into the finish
-    MoveRequest moveRequest = new MoveRequest();
-    createMoveRequest(moveRequest, pawn1_3, ace);
+    MoveRequest moveRequest = TestMoves.move(pawn1_3, ace);
     ProcessOnMove.process(gameState, moveRequest, new MoveResponse());
 
     // THEN player "1" wins with place 1, and player "0" does NOT receive a medal
@@ -220,18 +220,17 @@ class WinnerLogicTest {
   @Test
   void whenPlayer0WinsInTwoPlayerGame_Player0GetsFirstMedal_NotPlayer1() {
     // Re-setup with 2 players: player "0" (red) and player "1" (blue)
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // GIVEN player "0" has 3 pawns on their finish and pawn 3 one step away in player "1"'s section
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 17));
-    placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 18));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 19));
-    Pawn pawn0_3 = placePawnOnBoard(gameState, new PawnId("0", 3), new PositionKey("1", 15));
-    Card ace = givePlayerAce(cardsDeck, 0);
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 17));
+    TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 18));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 19));
+    Pawn pawn0_3 = TestPawns.place(gameState, new PawnId("0", 3), new PositionKey("1", 15));
+    Card ace = TestCards.replaceFirstWithAce(cardsDeck, 0);
 
     // WHEN player "0" plays the Ace to move their last pawn into the finish
-    MoveRequest moveRequest = new MoveRequest();
-    createMoveRequest(moveRequest, pawn0_3, ace);
+    MoveRequest moveRequest = TestMoves.move(pawn0_3, ace);
     ProcessOnMove.process(gameState, moveRequest, new MoveResponse());
 
     // THEN player "0" wins with place 1, and player "1" does NOT receive a medal
@@ -262,15 +261,15 @@ class WinnerLogicTest {
     ArrayList<String> w = new ArrayList<>();
 
     // Team {0,2} finishes: both members must be fully home before the team places.
-    place4PawnsOnFinish(gs, "0");
-    place4PawnsOnFinish(gs, "2");
+    TestPawns.fillFinish(gs, "0");
+    TestPawns.fillFinish(gs, "2");
     gs.checkForWinners(w);
     assertTrue(w.contains("0") && w.contains("2"), "team {0,2} places once both members are home");
     assertFalse(w.contains("1") || w.contains("3"), "team {1,3} has not finished yet");
 
     // Team {1,3} finishes second and must place behind team {0,2}, not tie at place 1.
-    place4PawnsOnFinish(gs, "1");
-    place4PawnsOnFinish(gs, "3");
+    TestPawns.fillFinish(gs, "1");
+    TestPawns.fillFinish(gs, "3");
     gs.checkForWinners(w);
 
     assertEquals(1, placeOf(gs, "0"), "team {0,2} member 0 → place 1");
@@ -290,17 +289,17 @@ class WinnerLogicTest {
   @Test
   void testPlayer2Wins_Player0Wins_ThenPlayer1Wins() {
     // GIVEN
-    place4PawnsOnFinish(gameState, "2");
+    TestPawns.fillFinish(gameState, "2");
     gameState.checkForWinners(winners);
-    place4PawnsOnFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "0");
     gameState.checkForWinners(winners);
 
     // WHEN
-    place4PawnsOnFinish(gameState, "1");
+    TestPawns.fillFinish(gameState, "1");
     gameState.checkForWinners(winners);
 
     // THEN
-    assertEquals(stringsToList(new String[] {"2", "0", "1"}), winners);
+    assertEquals(List.of("2", "0", "1"), winners);
     assertFalse(Boolean.TRUE.equals(
         gameState.getPlayers().stream().filter(p -> p.getId().equals("2")).findFirst().get().getIsActive()),
         "Player 2 should no longer be active after winning");

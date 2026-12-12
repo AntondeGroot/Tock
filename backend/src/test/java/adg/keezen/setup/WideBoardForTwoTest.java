@@ -3,19 +3,20 @@ package adg.keezen.setup;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.*;
 
-import adg.keezen.GameStateUtil;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import adg.util.PlayerStatus;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
+import adg.util.PlayerStatus;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
-import com.adg.openapi.model.PositionKey;
 import com.adg.openapi.model.Player;
+import com.adg.openapi.model.PositionKey;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,7 +34,6 @@ class WideBoardForTwoTest {
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
-  private MoveRequest moveMessage;
   private MoveResponse moveResponse;
 
   @BeforeEach
@@ -41,7 +41,6 @@ class WideBoardForTwoTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    moveMessage = new MoveRequest();
     moveResponse = new MoveResponse();
   }
 
@@ -101,11 +100,11 @@ class WideBoardForTwoTest {
     // GIVEN a pawn of Ann's on the last tile of her own section
     startWidenedGameForTwo();
     Card card = giveCard("A", 2);
-    Pawn pawn = GameStateUtil.placePawnOnBoard(
+    Pawn pawn = TestPawns.place(
         gameState, new PawnId("A", 0), new PositionKey("A", 15));
 
     // WHEN it steps two forward, off the end of that section
-    GameStateUtil.createMoveRequest(moveMessage, pawn, card);
+    MoveRequest moveMessage = TestMoves.move(pawn, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN it carries on onto board belonging to an EMPTY seat, rather than onto Bob's section
@@ -131,11 +130,11 @@ class WideBoardForTwoTest {
         PlayerStatus.isPlaceholder(seatById(lastSection)),
         "the section before Ann's should be an empty seat's on a widened board");
     Card card = giveCard("A", 1);
-    Pawn pawn = GameStateUtil.placePawnOnBoard(
+    Pawn pawn = TestPawns.place(
         gameState, new PawnId("A", 0), new PositionKey(lastSection, 15));
 
     // WHEN it takes the one step off the end of that section
-    GameStateUtil.createMoveRequest(moveMessage, pawn, card);
+    MoveRequest moveMessage = TestMoves.move(pawn, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN it turns into Ann's OWN finish lane
@@ -152,11 +151,11 @@ class WideBoardForTwoTest {
     startWidenedGameForTwo();
     assertEquals("A", gameState.getPlayerIdTurn());
     Card card = giveCard("A", 2);
-    Pawn pawn = GameStateUtil.placePawnOnBoard(
+    Pawn pawn = TestPawns.place(
         gameState, new PawnId("A", 0), new PositionKey("A", 5));
 
     // WHEN she plays it
-    GameStateUtil.createMoveRequest(moveMessage, pawn, card);
+    MoveRequest moveMessage = TestMoves.move(pawn, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
 
     // THEN it is Bob's turn, with no empty-seat beat in between

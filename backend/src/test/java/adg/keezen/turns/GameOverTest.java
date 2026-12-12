@@ -1,13 +1,14 @@
 package adg.keezen.turns;
 
-import static adg.keezen.GameStateUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.Card;
-import com.adg.openapi.model.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,15 +38,15 @@ class GameOverTest {
   @Test
   void whenEveryoneStillPresentHasFinished_theGameIsOver_andNobodyGetsAnotherTurn() {
     // GIVEN a three-player game where player 2 left and player 0 already finished
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.processLeaveGame("2");
-    place4PawnsOnFinish(gameState, "0");
+    TestPawns.fillFinish(gameState, "0");
     gameState.checkForWinners(gameState.getWinners());
     gameState.removeWinnerFromActivePlayerList();
 
     // WHEN player 1 brings their last pawn home and ends the turn
-    place4PawnsOnFinish(gameState, "1");
-    Card card = givePlayerCard(cardsDeck, 1, 5);
+    TestPawns.fillFinish(gameState, "1");
+    Card card = TestCards.add(cardsDeck, 1, 5);
     gameState.finishTurn("1", card, true);
 
     // THEN the game is over: no fresh round, nobody on turn

@@ -1,14 +1,14 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import adg.processing.LegalMoves;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.LegalMoves.LegalMove;
+import adg.processing.LegalMoves;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
@@ -30,7 +30,7 @@ class BestMoveTest {
   void setUp() {
     engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -45,9 +45,9 @@ class BestMoveTest {
   @Test
   void withAPawnJustBroughtOut_andAFourInHand_itWalksThatPawnBackFour() {
     // The 8 and the other pawn come first, so picking the first move found would pick wrongly.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("1", 3));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 3));
     PawnId justOut = new PawnId("0", 1);
-    placePawnOnBoard(gameState, justOut, new PositionKey("0", 0));
+    TestPawns.place(gameState, justOut, new PositionKey("0", 0));
     Card four = card(2, 4);
     List<Card> hand = List.of(card(1, 8), four);
     engine.getCardsDeck().setHandForTesting("0", hand);
@@ -66,10 +66,10 @@ class BestMoveTest {
   @Test
   void givenTheChoice_itSendsAnOpponentHome_ratherThanMakeAQuietMove() {
     // The quiet move comes first, so picking the first move found would pick wrongly.
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("2", 9));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("2", 9));
     PawnId hunter = new PawnId("0", 1);
-    placePawnOnBoard(gameState, hunter, new PositionKey("0", 3));
-    placePawnOnBoard(gameState, new PawnId("3", 0), new PositionKey("0", 8));
+    TestPawns.place(gameState, hunter, new PositionKey("0", 3));
+    TestPawns.place(gameState, new PawnId("3", 0), new PositionKey("0", 8));
     Card five = card(2, 5);
     List<Card> hand = List.of(card(1, 6), five);
     engine.getCardsDeck().setHandForTesting("0", hand);
@@ -89,9 +89,9 @@ class BestMoveTest {
     GameSession teamEngine = new GameSession();
     GameState teamGame = teamEngine.getGameState();
     teamGame.setTeamPlay(true);
-    createGame_With_NPlayers(teamGame, 4);
-    placePawnOnBoard(teamGame, new PawnId("0", 0), new PositionKey("0", 3));
-    placePawnOnBoard(teamGame, new PawnId("2", 0), new PositionKey("0", 8));
+    TestGames.withPlayers(teamGame, 4);
+    TestPawns.place(teamGame, new PawnId("0", 0), new PositionKey("0", 3));
+    TestPawns.place(teamGame, new PawnId("2", 0), new PositionKey("0", 8));
     Card five = card(1, 5);
     Card two = card(2, 2);
     List<Card> hand = List.of(five, two);
@@ -114,9 +114,9 @@ class BestMoveTest {
   void itKeepsABlockerOnItsStartTile_unlessOnlyItsTeammateIsBehindIt() {
     PawnId blocker = new PawnId("0", 0);
     PawnId other = new PawnId("0", 1);
-    placePawnOnBoard(gameState, blocker, new PositionKey("0", 0));
-    placePawnOnBoard(gameState, other, new PositionKey("1", 5));
-    placePawnOnBoard(gameState, new PawnId("3", 0), new PositionKey("3", 11));
+    TestPawns.place(gameState, blocker, new PositionKey("0", 0));
+    TestPawns.place(gameState, other, new PositionKey("1", 5));
+    TestPawns.place(gameState, new PawnId("3", 0), new PositionKey("3", 11));
     List<Card> six = List.of(card(1, 6));
     engine.getCardsDeck().setHandForTesting("0", six);
 
@@ -126,11 +126,11 @@ class BestMoveTest {
     GameSession teamEngine = new GameSession();
     GameState teamGame = teamEngine.getGameState();
     teamGame.setTeamPlay(true);
-    createGame_With_NPlayers(teamGame, 4);
+    TestGames.withPlayers(teamGame, 4);
     PawnId teamBlocker = new PawnId("0", 1);
-    placePawnOnBoard(teamGame, new PawnId("0", 0), new PositionKey("1", 5));
-    placePawnOnBoard(teamGame, teamBlocker, new PositionKey("0", 0));
-    placePawnOnBoard(teamGame, new PawnId("2", 0), new PositionKey("3", 11));
+    TestPawns.place(teamGame, new PawnId("0", 0), new PositionKey("1", 5));
+    TestPawns.place(teamGame, teamBlocker, new PositionKey("0", 0));
+    TestPawns.place(teamGame, new PawnId("2", 0), new PositionKey("3", 11));
     teamEngine.getCardsDeck().setHandForTesting("0", six);
 
     LegalMove inTeam = new BestMove(teamGame, BotWeights.DEFAULT).of("0", six).orElseThrow();
@@ -148,9 +148,9 @@ class BestMoveTest {
   @Test
   void withAJack_itSwapsAnOpponentNearlyHomeBackARound_thoughItsOwnPawnLosesGround() {
     PawnId mine = new PawnId("0", 0);
-    placePawnOnBoard(gameState, mine, new PositionKey("1", 2));
+    TestPawns.place(gameState, mine, new PositionKey("1", 2));
     PawnId nearlyHome = new PawnId("1", 0);
-    placePawnOnBoard(gameState, nearlyHome, new PositionKey("0", 6));
+    TestPawns.place(gameState, nearlyHome, new PositionKey("0", 6));
     Card jack = card(2, 11);
     List<Card> hand = List.of(card(1, 5), jack);
     engine.getCardsDeck().setHandForTesting("0", hand);

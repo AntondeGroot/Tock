@@ -1,9 +1,5 @@
 package adg.keezen.sevensplit;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.createSplitMessage;
-import static adg.keezen.GameStateUtil.givePlayerSeven;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -42,7 +42,7 @@ class SevenSplitCheckTest {
     GameSession session = new GameSession();
     gameState = session.getGameState();
     cardsDeck = session.getCardsDeck();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -58,9 +58,9 @@ class SevenSplitCheckTest {
   @Test
   void checkingASevenSplitFromManyThreadsAtOnce_neverMovesAPawn() throws Exception {
     // GIVEN player 0 holding a 7, with pawns on tiles 3 and 10
-    Card seven = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+    Card seven = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
 
     // WHEN a split of 4 and 3 is checked from many threads at once, many times over
     checkSimultaneously(() -> checkSplit(pawn1, pawn2, seven));
@@ -75,10 +75,10 @@ class SevenSplitCheckTest {
   @Test
   void checkingASevenSplit_stillSeesTheOtherPawnsInTheSecondPawnsWay() {
     // GIVEN player 0 holding a 7, with pawns on tiles 3 and 10 — and a third of theirs on tile 13
-    Card seven = givePlayerSeven(cardsDeck, 0);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 3));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 10));
-    placePawnOnBoard(gameState, new PawnId("0", 2), new PositionKey("0", 13));
+    Card seven = TestCards.replaceFirstWithSeven(cardsDeck, 0);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 3));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("0", 1), new PositionKey("0", 10));
+    TestPawns.place(gameState, new PawnId("0", 2), new PositionKey("0", 13));
 
     // WHEN a split is checked that would put the second pawn on tile 13
     MoveResponse response = checkSplit(pawn1, pawn2, seven);
@@ -96,10 +96,10 @@ class SevenSplitCheckTest {
   @Test
   void checkingASevenSplit_seesTheTileTheFirstPawnTakesFromAnOpponentAsItsOwn() {
     // GIVEN player 1 holding a 7, with pawns on tiles 3 and 4, and an opponent's pawn on tile 7
-    Card seven = givePlayerSeven(cardsDeck, 1);
-    Pawn pawn1 = placePawnOnBoard(gameState, new PawnId("1", 0), new PositionKey("1", 3));
-    Pawn pawn2 = placePawnOnBoard(gameState, new PawnId("1", 1), new PositionKey("1", 4));
-    placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("1", 7));
+    Card seven = TestCards.replaceFirstWithSeven(cardsDeck, 1);
+    Pawn pawn1 = TestPawns.place(gameState, new PawnId("1", 0), new PositionKey("1", 3));
+    Pawn pawn2 = TestPawns.place(gameState, new PawnId("1", 1), new PositionKey("1", 4));
+    TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("1", 7));
 
     // WHEN a split is checked that sends the first pawn onto the opponent, and the second after it
     MoveResponse response = checkSplit(pawn1, pawn2, seven);
@@ -110,8 +110,7 @@ class SevenSplitCheckTest {
 
   /** Checks a split of the 7: 4 steps for {@code pawn1}, 3 for {@code pawn2}. */
   private MoveResponse checkSplit(Pawn pawn1, Pawn pawn2, Card seven) {
-    MoveRequest request = new MoveRequest();
-    createSplitMessage(request, pawn1, 4, pawn2, 3, seven);
+    MoveRequest request = TestMoves.split(pawn1, 4, pawn2, 3, seven);
     request.setTempMessageType(CHECK_MOVE);
     MoveResponse response = new MoveResponse();
     ProcessOnSplit.process(gameState, request, response);

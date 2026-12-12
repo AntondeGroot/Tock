@@ -1,8 +1,5 @@
 package adg.keezen.teams;
 
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.MoveType.MOVE;
@@ -17,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestPawns;
 import adg.processing.MoveAvailabilityChecker;
 import adg.processing.ProcessOnBoard;
 import adg.processing.ProcessOnMove;
@@ -63,7 +62,7 @@ class TeamMatePawnMoveTest {
     }
     gameState.start(false); // no shuffle → seat == insertion order
     // The hand-off rule: the mover may only play a teammate's pawns once their own are all home.
-    place4PawnsOnFinish(gameState, MOVER);
+    TestPawns.fillFinish(gameState, MOVER);
     moveResponse = new MoveResponse();
   }
 
@@ -75,7 +74,7 @@ class TeamMatePawnMoveTest {
 
   /** A card of this value, added to the mover's own hand. */
   private Card cardForMover(int value) {
-    return givePlayerCard(cardsDeck, Integer.parseInt(MOVER), value);
+    return TestCards.add(cardsDeck, Integer.parseInt(MOVER), value);
   }
 
   /** A move of the teammate's pawn, played with a card from the mover's own hand. */
@@ -91,7 +90,7 @@ class TeamMatePawnMoveTest {
   }
 
   private static Pawn teamMatePawnAt(GameState gameState, PositionKey tile) {
-    return placePawnOnBoard(gameState, new PawnId(TEAM_MATE, 0), tile);
+    return TestPawns.place(gameState, new PawnId(TEAM_MATE, 0), tile);
   }
 
   @Test
@@ -149,7 +148,7 @@ class TeamMatePawnMoveTest {
     // section "0") — a different lane entirely, so they must neither block nor divert.
     Card card = cardForMover(3);
     Pawn pawn = teamMatePawnAt(gameState, new PositionKey("1", 15));
-    placePawnOnBoard(gameState, new PawnId(TEAM_MATE, 1), new PositionKey(TEAM_MATE, 18));
+    TestPawns.place(gameState, new PawnId(TEAM_MATE, 1), new PositionKey(TEAM_MATE, 18));
 
     // WHEN the mover plays it three steps, overshooting that wall
     ProcessOnMove.process(gameState, moveByMover(pawn, card), moveResponse);
@@ -168,7 +167,7 @@ class TeamMatePawnMoveTest {
     gameState.setExactMoveRequired(true);
     Card card = cardForMover(3);
     Pawn pawn = teamMatePawnAt(gameState, new PositionKey("1", 15));
-    placePawnOnBoard(gameState, new PawnId(TEAM_MATE, 1), new PositionKey(TEAM_MATE, 18));
+    TestPawns.place(gameState, new PawnId(TEAM_MATE, 1), new PositionKey(TEAM_MATE, 18));
 
     // WHEN the mover plays it three steps, which cannot land cleanly
     ProcessOnMove.process(gameState, moveByMover(pawn, card), moveResponse);
@@ -185,7 +184,7 @@ class TeamMatePawnMoveTest {
     // GIVEN two of the teammate's pawns on the board and a seven in the MOVER's hand
     Card seven = cardForMover(7);
     Pawn first = teamMatePawnAt(gameState, new PositionKey("1", 2));
-    Pawn second = placePawnOnBoard(gameState, new PawnId(TEAM_MATE, 1), new PositionKey("1", 8));
+    Pawn second = TestPawns.place(gameState, new PawnId(TEAM_MATE, 1), new PositionKey("1", 8));
 
     // WHEN the mover splits it three/four over the pair
     MoveRequest request = moveByMover(first, seven);
@@ -218,7 +217,7 @@ class TeamMatePawnMoveTest {
     // second with no wall anywhere near it
     Card seven = cardForMover(7);
     Pawn nearFinish = teamMatePawnAt(gameState, new PositionKey("1", 13));
-    Pawn inTheOpen = placePawnOnBoard(gameState, new PawnId(TEAM_MATE, 1), new PositionKey("3", 5));
+    Pawn inTheOpen = TestPawns.place(gameState, new PawnId(TEAM_MATE, 1), new PositionKey("3", 5));
 
     // WHEN the mover asks how to divide the seven
     MoveRequest request = moveByMover(nearFinish, seven);

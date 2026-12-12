@@ -1,11 +1,13 @@
 package adg.keezen.cards;
 
-import static adg.keezen.GameStateUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestTurns;
 import com.adg.openapi.model.Card;
 import java.util.*;
 import org.junit.Assert;
@@ -36,7 +38,7 @@ class CardsDeckTest {
   @Test
   void fivePlayers_ShuffleDeck_EachHas5Cards() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 5);
+    TestGames.withPlayers(gameState, 5);
 
     int totalCards = 0;
     for (int i = 0; i < 5; i++) {
@@ -49,7 +51,7 @@ class CardsDeckTest {
   @Test
   void onePlayer_ShuffleDeck_TheyHave5Cards() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // THEN
     List<Card> cards = cardsDeck.getCardsForPlayer("0");
@@ -66,7 +68,7 @@ class CardsDeckTest {
   @Test
   void dealCards_5_4_4_CardsPerRound() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // THEN
     Assert.assertEquals(5, cardsDeck.getCardsForPlayer("0").size());
@@ -90,7 +92,7 @@ class CardsDeckTest {
     // The client identifies cards by uuid and derives its hand by subtracting the discard pile, so a
     // reused uuid would let a stale discard shadow a freshly dealt card (hiding it). Uuids must stay
     // unique for the whole session, across every reshuffle.
-    createGame_With_NPlayers(gameState, 1); // deals round 0 (5 cards) from the shuffled deck
+    TestGames.withPlayers(gameState, 1); // deals round 0 (5 cards) from the shuffled deck
 
     Set<Integer> dealtBeforeReshuffle = new HashSet<>();
     // Rounds 0, 1, 2 (5 + 4 + 4) consume the whole one-player deck of 13 cards.
@@ -112,7 +114,7 @@ class CardsDeckTest {
   @Test
   void twoPlayersDoNotHaveTheSameCard() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // WHEN
     List<Card> cards1 = cardsDeck.getCardsForPlayer("0");
@@ -125,7 +127,7 @@ class CardsDeckTest {
   @Test
   void playerHasCard() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // WHEN
     List<Card> cards = cardsDeck.getCardsForPlayer("0");
@@ -140,7 +142,7 @@ class CardsDeckTest {
   @Test
   void playerForfeitsCards() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // WHEN
     cardsDeck.forfeitCardsForPlayer("0");
@@ -166,10 +168,10 @@ class CardsDeckTest {
   @Test
   void getCardsForPlayer() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
 
     // WHEN
-    Card card = givePlayerCard(cardsDeck, 1, -4);
+    Card card = TestCards.add(cardsDeck, 1, -4);
 
     // THEN
     assertTrue(cardsDeck.getCardsForPlayer("1").contains(card));
@@ -178,12 +180,12 @@ class CardsDeckTest {
 
   @Test
   void PlayedCardsDoNotResetDuringFirstRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 4, cardsDeck.getPlayedCards().size());
 
@@ -193,12 +195,12 @@ class CardsDeckTest {
 
   @Test
   void PlayedCardsDoNotResetAfterFirstRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 5; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5, cardsDeck.getPlayedCards().size());
 
@@ -208,12 +210,12 @@ class CardsDeckTest {
 
   @Test
   void PlayedCardsDoNotResetAfterSecondRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 9; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5 + 3 * 4, cardsDeck.getPlayedCards().size());
 
@@ -223,17 +225,17 @@ class CardsDeckTest {
 
   @Test
   void PlayedCardsResetOnTheFirstPlayAfterThirdRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 13; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     // the reshuffle's push still shows the card that ended the round
     assertEquals(3 * 5 + 3 * 4 + 3 * 4, cardsDeck.getPlayedCards().size());
 
-    sendValidMoveRequest(gameState, cardsDeck, "0");
+    TestTurns.playATurn(gameState, cardsDeck, "0");
     assertEquals(1, cardsDeck.getPlayedCards().size());
 
     gameState.tearDown();
@@ -242,7 +244,7 @@ class CardsDeckTest {
 
   @Test
   void playingClosesTheTradeWindow_andANewDealReopensIt() {
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
     assertFalse(cardsDeck.hasPlayedSinceDeal("0"), "fresh deal → trade window open");
 
     Card first = cardsDeck.getCardsForPlayer("0").get(0);

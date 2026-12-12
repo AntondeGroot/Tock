@@ -1,13 +1,13 @@
 package adg.bots;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.placePawnOnBoard;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
 import adg.processing.MoveDispatch;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -31,7 +31,7 @@ class StepsToGoTest {
   void setUp() {
     engine = new GameSession();
     gameState = engine.getGameState();
-    createGame_With_NPlayers(gameState, 4);
+    TestGames.withPlayers(gameState, 4);
   }
 
   @AfterEach
@@ -60,8 +60,8 @@ class StepsToGoTest {
   @Test
   void fourBackFromTheStartTile_leavesFourToGo_andTheFinishLaneCountsOnBelowZero() {
     StepsToGo stepsToGo = new StepsToGo(gameState);
-    Card four = givePlayerCard(engine.getCardsDeck(), 0, 4);
-    Pawn pawn = placePawnOnBoard(gameState, new PawnId("0", 0), new PositionKey("0", 0));
+    Card four = TestCards.add(engine.getCardsDeck(), 0, 4);
+    Pawn pawn = TestPawns.place(gameState, new PawnId("0", 0), new PositionKey("0", 0));
     MoveRequest backFour = new MoveRequest();
     backFour.setPlayerId("0");
     backFour.setCardId(four.getUuid());

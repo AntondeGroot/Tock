@@ -1,10 +1,5 @@
 package adg.keezen.cards;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.place4PawnsOnFinish;
-import static adg.keezen.GameStateUtil.playRemainingCards;
-import static adg.keezen.GameStateUtil.sendValidMoveRequest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,6 +8,10 @@ import adg.keezen.CardsDeckInterface;
 import adg.keezen.CardsDeckMock;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestPawns;
+import adg.keezen.TestTurns;
 import com.adg.openapi.model.Card;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +44,7 @@ class CardsDeckMockTest {
   @Test
   void fivePlayers_ShuffleDeck_EachHas13Cards() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 5);
+    TestGames.withPlayers(gameState, 5);
 
     int totalCards = 0;
     for (int i = 0; i < 5; i++) {
@@ -58,7 +57,7 @@ class CardsDeckMockTest {
   @Test
   void onePlayer_ShuffleDeck_TheyHave5Cards() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // THEN
     List<Card> cards = cardsDeck.getCardsForPlayer("0");
@@ -69,7 +68,7 @@ class CardsDeckMockTest {
   @Test
   void dealCards_13_13_13_CardsPerRound() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // THEN
     Assert.assertEquals(13, cardsDeck.getCardsForPlayer("0").size());
@@ -91,7 +90,7 @@ class CardsDeckMockTest {
   @Test
   void twoPlayersHaveTheSameCard() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // WHEN
     List<Card> cards1 = cardsDeck.getCardsForPlayer("0");
@@ -104,7 +103,7 @@ class CardsDeckMockTest {
   @Test
   void playerHasCard() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 1);
+    TestGames.withPlayers(gameState, 1);
 
     // WHEN
     List<Card> cards = cardsDeck.getCardsForPlayer("0");
@@ -119,7 +118,7 @@ class CardsDeckMockTest {
   @Test
   void playerForfeitsCards() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 2);
+    TestGames.withPlayers(gameState, 2);
 
     // WHEN
     cardsDeck.forfeitCardsForPlayer("0");
@@ -156,10 +155,10 @@ class CardsDeckMockTest {
   @Test
   void getCardsForPlayer() {
     // GIVEN
-    createGame_With_NPlayers(gameState, 8);
+    TestGames.withPlayers(gameState, 8);
 
     // WHEN
-    Card card = givePlayerCard(cardsDeck, 1, -4);
+    Card card = TestCards.add(cardsDeck, 1, -4);
 
     // THEN
     assertTrue(cardsDeck.getCardsForPlayer("1").contains(card));
@@ -169,14 +168,14 @@ class CardsDeckMockTest {
   @Test
   void playerHasCard2() {
     // GIVEN WHEN
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
 
     // WHEN
-    place4PawnsOnFinish(gameState, "1");
+    TestPawns.fillFinish(gameState, "1");
     gameState.checkForWinners(new ArrayList<>());
-    place4PawnsOnFinish(gameState, "2");
+    TestPawns.fillFinish(gameState, "2");
     gameState.checkForWinners(new ArrayList<>());
-    playRemainingCards(gameState, cardsDeck, "0");
+    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
 
     cardsDeck.shuffleIfFirstRound();
     cardsDeck.dealCards();
@@ -190,12 +189,12 @@ class CardsDeckMockTest {
 
   @Test
   void PlayedCardsDoNotResetDuringFirstRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 4; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 4, cardsDeck.getPlayedCards().size());
 
@@ -205,12 +204,12 @@ class CardsDeckMockTest {
 
   @Test
   void PlayedCardsDoNotResetAfterFirstRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 5; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5, cardsDeck.getPlayedCards().size());
 
@@ -220,12 +219,12 @@ class CardsDeckMockTest {
 
   @Test
   void PlayedCardsDoNotResetAfterSecondRound() {
-    createGame_With_NPlayers(gameState, 3);
+    TestGames.withPlayers(gameState, 3);
     gameState.setPlayerIdTurn("0");
     for (int i = 0; i < 9; i++) {
-      sendValidMoveRequest(gameState, cardsDeck, "0");
-      sendValidMoveRequest(gameState, cardsDeck, "1");
-      sendValidMoveRequest(gameState, cardsDeck, "2");
+      TestTurns.playATurn(gameState, cardsDeck, "0");
+      TestTurns.playATurn(gameState, cardsDeck, "1");
+      TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5 + 3 * 4, cardsDeck.getPlayedCards().size());
 

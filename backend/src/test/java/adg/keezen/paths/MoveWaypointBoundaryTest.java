@@ -1,14 +1,14 @@
 package adg.keezen.paths;
 
-import static adg.keezen.GameStateUtil.createGame_With_NPlayers;
-import static adg.keezen.GameStateUtil.createMoveRequest;
-import static adg.keezen.GameStateUtil.givePlayerCard;
-import static adg.keezen.GameStateUtil.placePawnOnNest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestGames;
+import adg.keezen.TestMoves;
+import adg.keezen.TestPawns;
 import adg.processing.ProcessOnMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
@@ -30,7 +30,6 @@ class MoveWaypointBoundaryTest {
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
-  private MoveRequest moveMessage;
   private MoveResponse moveResponse;
 
   @BeforeEach
@@ -38,8 +37,7 @@ class MoveWaypointBoundaryTest {
     GameSession engine = new GameSession();
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    createGame_With_NPlayers(gameState, 8);
-    moveMessage = new MoveRequest();
+    TestGames.withPlayers(gameState, 8);
     moveResponse = new MoveResponse();
   }
 
@@ -50,9 +48,9 @@ class MoveWaypointBoundaryTest {
   }
 
   private List<PositionKey> pathFor(int startTile, int cardValue) {
-    Card card = givePlayerCard(cardsDeck, 0, cardValue);
-    Pawn pawn1 = placePawnOnNest(gameState, "0", new PositionKey("0", startTile));
-    createMoveRequest(moveMessage, pawn1, card);
+    Card card = TestCards.add(cardsDeck, 0, cardValue);
+    Pawn pawn1 = TestPawns.firstPawnOn(gameState, "0", new PositionKey("0", startTile));
+    MoveRequest moveMessage = TestMoves.move(pawn1, card);
     ProcessOnMove.process(gameState, moveMessage, moveResponse);
     return moveResponse.getMovePawn1();
   }
