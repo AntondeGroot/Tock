@@ -68,9 +68,9 @@ public class ProcessOnBoard {
 
   private static boolean targetTileIsFree(
       GameState gs, Pawn pawn1, PositionKey targetTileId, MoveResponse response) {
-    if (!gs.canMoveToTile(pawn1, targetTileId)) {
+    if (!gs.board().canMoveToTile(pawn1, targetTileId)) {
       reject(response, CANNOT_MAKE_MOVE, MoveRejectionReason.START_TILE_OCCUPIED);
-      if (gs.cannotMoveToTileBecauseSamePlayer(pawn1, targetTileId)) {
+      if (gs.board().cannotMoveToTileBecauseSamePlayer(pawn1, targetTileId)) {
         response.setBlockedTile(targetTileId); // the preview marks it as not allowed
       }
       return false;

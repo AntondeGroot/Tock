@@ -191,7 +191,7 @@ public final class SevenSplitRecommender {
     }
     // close enough to reach the next section's start tile, and that tile is a blockade
     return tileNr >= WALL_REACH_TILE
-        && gs.tileIsABlockade(new PositionKey(gs.nextPlayerId(tile.getPlayerId()), 0));
+        && gs.board().tileIsABlockade(new PositionKey(gs.nextPlayerId(tile.getPlayerId()), 0));
   }
 
   /**

@@ -68,7 +68,7 @@ public final class MoveExecutor {
       return;
     }
     if (board.cannotMoveToTileBecauseSamePlayer(pawn0, targetTileId)) {
-      gs.clearResponse(response);
+      MoveResponses.clear(response);
       MoveResponses.rejectOwnPawnOn(response, targetTileId);
       return;
     }
@@ -77,7 +77,7 @@ public final class MoveExecutor {
     handleKillIfPresent(gs, pawnOnTarget, pawn0, targetTileId, moveMessage, response);
 
     response.setPawn1(pawn0);
-    if (gs.isMakeMove(moveMessage)) {
+    if (MoveRequests.isMakeMove(moveMessage)) {
       gs.movePawn(
           new Pawn(pawn0.getPlayerId(), pawn0.getPawnId(), targetTileId, pawn0.getNestTileId()));
       // goToNextPlayer is false only for the first pawn of a SPLIT move; the second call advances
@@ -90,7 +90,7 @@ public final class MoveExecutor {
 
   /** Reject a move: wipe any partially-built move data and report why it can't be made. */
   private static void rejectMove(GameState gs, MoveResponse response, MoveResult result) {
-    gs.clearResponse(response);
+    MoveResponses.clear(response);
     response.setResult(result);
   }
 
@@ -120,7 +120,7 @@ public final class MoveExecutor {
     killMove.add(pawnOnTarget.getNestTileId());
     response.setPawnKilledByPawn1(pawnOnTarget);
     response.setMovePawnKilledByPawn1(killMove);
-    if (gs.isMakeMove(moveMessage)) {
+    if (MoveRequests.isMakeMove(moveMessage)) {
       gs.movePawn(
           new Pawn(
               pawnOnTarget.getPlayerId(),

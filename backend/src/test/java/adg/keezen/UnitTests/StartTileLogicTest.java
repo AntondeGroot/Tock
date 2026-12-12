@@ -41,7 +41,7 @@ class StartTileLogicTest {
     Pawn pawn2 =
         GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 2), new PositionKey("0", 0));
 
-    Assertions.assertTrue(gameState.canPassStartTile(pawn1, startTileId));
+    Assertions.assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
   }
 
   @Test
@@ -51,7 +51,7 @@ class StartTileLogicTest {
     Pawn pawn2 =
         GameStateUtil.placePawnOnBoard(gameState, new PawnId("1", 2), new PositionKey("0", 0));
 
-    assertTrue(gameState.canPassStartTile(pawn1, startTileId));
+    assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
   }
 
   @Test
@@ -61,7 +61,7 @@ class StartTileLogicTest {
     Pawn pawn2 =
         GameStateUtil.placePawnOnBoard(gameState, new PawnId("0", 1), new PositionKey("0", 0));
 
-    assertFalse(gameState.canPassStartTile(pawn1, startTileId));
+    assertFalse(gameState.board().canPassStartTile(pawn1, startTileId));
   }
 
   @Test
@@ -69,6 +69,6 @@ class StartTileLogicTest {
     Pawn pawn1 =
         GameStateUtil.placePawnOnBoard(gameState, new PawnId("2", 1), new PositionKey("2", 12));
 
-    assertTrue(gameState.canPassStartTile(pawn1, startTileId));
+    assertTrue(gameState.board().canPassStartTile(pawn1, startTileId));
   }
 }

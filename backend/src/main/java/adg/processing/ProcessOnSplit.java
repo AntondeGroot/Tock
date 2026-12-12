@@ -77,7 +77,7 @@ public class ProcessOnSplit {
 
     if (!bothPawnMovesAreValid()) return;
 
-    if (gs.isMakeMove(moveMessage)) {
+    if (MoveRequests.isMakeMove(moveMessage)) {
       executeSplitMoves();
     }
 

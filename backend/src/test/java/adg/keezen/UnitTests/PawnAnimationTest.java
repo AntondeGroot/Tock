@@ -441,7 +441,7 @@ public class PawnAnimationTest {
     expectedMovement.add(new PositionKey("1", 18));
 
     ArrayList<PositionKey> actualMovement =
-        gameState.pingpongMove(pawn1, pawn1.getCurrentTileId(), 9);
+        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), 9);
     // THEN
     Log.info(actualMovement.toString());
     assertEquals(expectedMovement, actualMovement);
@@ -466,7 +466,7 @@ public class PawnAnimationTest {
     expectedMovement.add(new PositionKey("1", 19));
 
     ArrayList<PositionKey> actualMovement =
-        gameState.pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
+        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
     // THEN
     Log.info(actualMovement.toString());
     assertEquals(expectedMovement, actualMovement);
@@ -491,7 +491,7 @@ public class PawnAnimationTest {
     expectedMovement.add(new PositionKey("1", 18));
 
     ArrayList<PositionKey> actualMovement =
-        gameState.pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
+        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
     // THEN
     Log.info(actualMovement.toString());
     assertEquals(expectedMovement, actualMovement);
@@ -515,7 +515,7 @@ public class PawnAnimationTest {
     expectedMovement.add(new PositionKey("1", 17));
 
     ArrayList<PositionKey> actualMovement =
-        gameState.pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
+        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
     // THEN
     Log.info(actualMovement.toString());
     assertEquals(expectedMovement, actualMovement);
@@ -542,7 +542,7 @@ public class PawnAnimationTest {
     expectedMovement.add(new PositionKey("1", 17));
 
     ArrayList<PositionKey> actualMovement =
-        gameState.pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
+        gameState.board().pingpongMove(pawn1, pawn1.getCurrentTileId(), nrSteps);
     // THEN
     Log.info(actualMovement.toString());
     assertEquals(expectedMovement, actualMovement);

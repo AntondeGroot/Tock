@@ -7,13 +7,19 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.MoveResult;
 import com.adg.openapi.model.PositionKey;
 
-/**
- * Helpers for marking a {@link MoveResponse} as rejected. Each returns {@code false} so a guard
- * clause reads as {@code if (bad) return reject(response, result, reason);}.
- */
+/** Helpers for filling in a {@link MoveResponse}: clearing it, or marking it as rejected. */
 final class MoveResponses {
 
   private MoveResponses() {}
+
+  /** Forget the pawns and route an earlier attempt filled in. */
+  static void clear(MoveResponse response) {
+    response.setPawn1(null);
+    response.setPawn2(null);
+    response.setMoveType(null);
+    response.setMovePawn1(null);
+    response.setMovePawn2(null);
+  }
 
   static void reject(MoveResponse response, MoveResult result, MoveRejectionReason reason) {
     response.setResult(result);
