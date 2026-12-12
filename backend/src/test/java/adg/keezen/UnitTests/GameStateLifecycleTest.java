@@ -2,24 +2,20 @@ package adg.keezen.UnitTests;
 
 import static adg.keezen.UnitTests.GameStateUtil.createGame_With_NPlayers;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
-import com.adg.openapi.model.MoveResponse;
-import com.adg.openapi.model.MoveType;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Lifecycle bookkeeping: clearResponse, the must-play timeout, and reset. */
+/** Lifecycle bookkeeping: the must-play timeout, and reset. */
 class GameStateLifecycleTest {
 
   private GameState gameState;
@@ -34,24 +30,6 @@ class GameStateLifecycleTest {
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-  }
-
-  @Test
-  void clearResponseNullsEveryField() {
-    MoveResponse r = new MoveResponse();
-    r.setPawn1(new Pawn("0", new PawnId("0", 0), new PositionKey("0", 1), new PositionKey("0", -1)));
-    r.setPawn2(new Pawn("0", new PawnId("0", 1), new PositionKey("0", 2), new PositionKey("0", -2)));
-    r.setMoveType(MoveType.MOVE);
-    r.setMovePawn1(List.of(new PositionKey("0", 1)));
-    r.setMovePawn2(List.of(new PositionKey("0", 2)));
-
-    gameState.clearResponse(r);
-
-    assertNull(r.getPawn1());
-    assertNull(r.getPawn2());
-    assertNull(r.getMoveType());
-    assertNull(r.getMovePawn1());
-    assertNull(r.getMovePawn2());
   }
 
   @Test

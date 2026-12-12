@@ -5,13 +5,10 @@ import static adg.util.CardValueCheck.isKing;
 
 import adg.util.Log;
 import com.adg.openapi.model.Card;
-import com.adg.openapi.model.MoveRequest;
-import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.PositionKey;
-import com.adg.openapi.model.TempMessageType;
 import jakarta.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -329,46 +326,6 @@ public final class GameState {
     return sectionId.equals(previousPlayerId(playerId));
   }
 
-  public boolean isPawnLooselyClosedIn(Pawn pawn, PositionKey tileId) {
-    return board.isPawnLooselyClosedIn(pawn, tileId);
-  }
-
-  public boolean isPawnTightlyClosedIn(Pawn pawn, PositionKey tileId) {
-    return board.isPawnTightlyClosedIn(pawn, tileId);
-  }
-
-  public boolean canMoveToTile(Pawn selectedPawn, PositionKey nextTileId) {
-    return board.canMoveToTile(selectedPawn, nextTileId);
-  }
-
-  public boolean cannotMoveToTileBecauseSamePlayer(Pawn selectedPawn, PositionKey nextTileId) {
-    return board.cannotMoveToTileBecauseSamePlayer(selectedPawn, nextTileId);
-  }
-
-  public boolean canPassStartTile(Pawn selectedPawn, PositionKey tileId) {
-    return board.canPassStartTile(selectedPawn, tileId);
-  }
-
-  public boolean tileIsABlockade(PositionKey selectedStartTile) {
-    return board.tileIsABlockade(selectedStartTile);
-  }
-
-  public int checkHighestTileNrYouCanMoveTo(Pawn pawn, PositionKey tileId, int nrSteps) {
-    return board.checkHighestTileNrYouCanMoveTo(pawn, tileId, nrSteps);
-  }
-
-  public ArrayList<PositionKey> pingpongMove(Pawn pawn, PositionKey tileId, int nrSteps) {
-    return board.pingpongMove(pawn, tileId, nrSteps);
-  }
-
-  public PositionKey moveAndCheckEveryTile(Pawn pawn, PositionKey tileId, int nrSteps) {
-    return board.moveAndCheckEveryTile(pawn, tileId, nrSteps);
-  }
-
-  public boolean moveBouncesOffWall(Pawn pawn, PositionKey tileId, int nrSteps) {
-    return board.moveBouncesOffWall(pawn, tileId, nrSteps);
-  }
-
   // ── Player navigation ─────────────────────────────────────────────────────
 
   public String nextPlayerId(String playerId) {
@@ -443,18 +400,6 @@ public final class GameState {
 
   public void duplicatePlayerCard(String playerId, Card card) {
     cardsDeck.setPlayerCard(playerId, card);
-  }
-
-  public boolean isMakeMove(MoveRequest request) {
-    return TempMessageType.MAKE_MOVE.equals(request.getTempMessageType());
-  }
-
-  public void clearResponse(MoveResponse response) {
-    response.setPawn1(null);
-    response.setPawn2(null);
-    response.setMoveType(null);
-    response.setMovePawn1(null);
-    response.setMovePawn2(null);
   }
 
   public Boolean hasStarted() {

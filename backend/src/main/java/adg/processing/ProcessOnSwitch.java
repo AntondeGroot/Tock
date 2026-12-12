@@ -41,7 +41,7 @@ public class ProcessOnSwitch {
 
     buildSwitchResponse(pawn1, pawn2, moveResponse);
 
-    if (gs.isMakeMove(moveMessage)) {
+    if (MoveRequests.isMakeMove(moveMessage)) {
       executeSwitchMove(gs, pawn1, pawn2, playerId, card);
     }
   }

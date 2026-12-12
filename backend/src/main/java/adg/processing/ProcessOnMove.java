@@ -371,7 +371,7 @@ public class ProcessOnMove {
       if (!addEnteringFinishOvershootWaypoints(targetTileId, highestReachableFinishTile())) return;
     }
     if (board.cannotMoveToTileBecauseSamePlayer(pawn1, targetTileId)) {
-      gs.clearResponse(response);
+      MoveResponses.clear(response);
       MoveResponses.rejectOwnPawnOn(response, targetTileId);
       return;
     }
