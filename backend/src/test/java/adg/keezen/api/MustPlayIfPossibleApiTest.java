@@ -3,7 +3,7 @@ package adg.keezen.api;
 import static org.junit.jupiter.api.Assertions.*;
 
 import adg.keezen.api.support.ApiUtil;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -18,7 +18,7 @@ import org.springframework.web.client.HttpClientErrorException;
  *   <li>Without the option, forfeit always succeeds regardless of board state.
  * </ul>
  */
-class MustPlayIfPossibleApiTest extends BaseUnitTest {
+class MustPlayIfPossibleApiTest extends ApiTestBase {
 
   /**
    * mustPlayIfPossible=true, player has a regular card, pawn is on the board.

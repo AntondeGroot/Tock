@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  * The server, not the client, decides what kind of move a request is: the steps are checked by
  * that kind, so a request cannot pick the looser rule by naming another one.
  */
-class StepsMatchCardApiTest extends BaseUnitTest {
+class StepsMatchCardApiTest extends ApiTestBase {
 
   private static final int SEVEN = 7;
 

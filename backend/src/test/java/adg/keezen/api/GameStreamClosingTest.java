@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * A player's live game-state stream must end once its game is gone. A stream that stays open
  * keeps its sender thread on the server for good, because nothing is ever sent on it again.
  */
-public class GameStreamClosingTest extends BaseUnitTest {
+public class GameStreamClosingTest extends ApiTestBase {
 
   private final ApiCallsHelper apiHelper = new ApiCallsHelper();
 

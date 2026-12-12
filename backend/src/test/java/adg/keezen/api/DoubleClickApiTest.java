@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import adg.keezen.api.support.SimultaneousRequests;
 import com.adg.openapi.model.Player;
 import java.util.Collections;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * Every request that changes a game must take effect once, and leave the game playable. Each test
  * sends COPIES at once rather than two, so that they are sure to overlap.
  */
-class DoubleClickApiTest extends BaseUnitTest {
+class DoubleClickApiTest extends ApiTestBase {
 
   /** With the game lock off, every test sending this many caught it in 10 runs out of 10. */
   private static final int COPIES = 10;

@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** The move check the board previews with: what it answers for a move the server would refuse. */
-class CheckMoveApiTest extends BaseUnitTest {
+class CheckMoveApiTest extends ApiTestBase {
 
   private static final int FIVE = 5;
 

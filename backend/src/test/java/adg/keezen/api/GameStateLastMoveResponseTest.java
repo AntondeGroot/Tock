@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * 2. CardsApiDelegateImpl not clearing lastMoveResponse on forfeit,
  *    causing the last move animation to replay after a forfeit.
  */
-public class GameStateLastMoveResponseTest extends BaseUnitTest {
+public class GameStateLastMoveResponseTest extends ApiTestBase {
 
   private static final int CARD_VALUE = 5;
 

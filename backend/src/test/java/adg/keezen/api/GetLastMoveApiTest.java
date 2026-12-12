@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
-import adg.keezen.api.support.BaseUnitTest;
+import adg.keezen.api.support.ApiTestBase;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +23,7 @@ import org.springframework.web.client.HttpClientErrorException;
  *   <li>200 with the MoveResponse after a move has been made.
  * </ul>
  */
-class GetLastMoveApiTest extends BaseUnitTest {
+class GetLastMoveApiTest extends ApiTestBase {
 
   private static final int CARD_VALUE = 5;
 
