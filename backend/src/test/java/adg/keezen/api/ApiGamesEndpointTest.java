@@ -4,8 +4,8 @@ import static adg.keezen.api.support.ApiModelHelpers.getRandomPlayer;
 import static adg.keezen.api.support.ApiModelHelpers.getRandomRoomName;
 import static com.adg.openapi.model.GameInfo.StatusEnum.IN_PROGRESS;
 import static com.adg.openapi.model.GameInfo.StatusEnum.WAITING;
-import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.api.support.ApiCallsHelper;

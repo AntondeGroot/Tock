@@ -1,8 +1,8 @@
 package adg.keezen.moves;
 
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;

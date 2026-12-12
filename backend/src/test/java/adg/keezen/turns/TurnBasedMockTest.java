@@ -1,8 +1,8 @@
 package adg.keezen.turns;
 
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.CardsDeckMock;
@@ -27,9 +27,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
-import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -70,8 +68,8 @@ public class TurnBasedMockTest {
 
     // THEN
     activePlayers.remove("0");
-    Assertions.assertEquals(activePlayers, gameState.getActivePlayers());
-    Assertions.assertEquals(2, gameState.getActivePlayers().size());
+    assertEquals(activePlayers, gameState.getActivePlayers());
+    assertEquals(2, gameState.getActivePlayers().size());
   }
 
   @Test
@@ -132,8 +130,8 @@ public class TurnBasedMockTest {
     gameState.processOnForfeit("2");
 
     // THEN
-    Assert.assertEquals(activePlayers, gameState.getActivePlayers());
-    Assert.assertEquals(3, gameState.getActivePlayers().size());
+    assertEquals(activePlayers, gameState.getActivePlayers());
+    assertEquals(3, gameState.getActivePlayers().size());
   }
 
   @Test
@@ -211,9 +209,9 @@ public class TurnBasedMockTest {
       TestTurns.playATurn(gameState, cardsDeck, "2");
 
       // THEN
-      Assert.assertEquals("playerId turn NOT last round", "2", gameState.getPlayerIdTurn());
-      Assert.assertEquals(
-          "cards remaining for player 2", 13, cardsDeck.getCardsForPlayer("2").size());
+      assertEquals("2", gameState.getPlayerIdTurn(), "playerId turn NOT last round");
+      assertEquals(
+          13, cardsDeck.getCardsForPlayer("2").size(), "cards remaining for player 2");
     }
   }
 
@@ -304,7 +302,7 @@ public class TurnBasedMockTest {
     TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // THEN
-    Assertions.assertEquals("2", gameState.getPlayerIdTurn());
+    assertEquals("2", gameState.getPlayerIdTurn());
   }
 
   @Test
@@ -321,7 +319,7 @@ public class TurnBasedMockTest {
     TestTurns.playATurn(gameState, cardsDeck, "2");
 
     // THEN
-    Assertions.assertEquals("0", gameState.getPlayerIdTurn());
+    assertEquals("0", gameState.getPlayerIdTurn());
   }
 
   @Test
@@ -339,7 +337,7 @@ public class TurnBasedMockTest {
     gameState.processOnForfeit("0");
 
     // THEN
-    Assertions.assertEquals("1", gameState.getPlayerIdTurn());
+    assertEquals("1", gameState.getPlayerIdTurn());
   }
 
   @Test
@@ -358,7 +356,7 @@ public class TurnBasedMockTest {
     TestTurns.playATurn(gameState, cardsDeck, "1");
 
     // THEN
-    Assertions.assertEquals("1", gameState.getPlayerIdTurn());
+    assertEquals("1", gameState.getPlayerIdTurn());
   }
 
   @Test

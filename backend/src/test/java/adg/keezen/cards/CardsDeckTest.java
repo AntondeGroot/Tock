@@ -10,7 +10,6 @@ import adg.keezen.TestGames;
 import adg.keezen.TestTurns;
 import com.adg.openapi.model.Card;
 import java.util.*;
-import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,20 +70,20 @@ class CardsDeckTest {
     TestGames.withPlayers(gameState, 1);
 
     // THEN
-    Assert.assertEquals(5, cardsDeck.getCardsForPlayer("0").size());
+    assertEquals(5, cardsDeck.getCardsForPlayer("0").size());
     cardsDeck.forfeitCardsForPlayer("0");
     cardsDeck.dealCards();
 
-    Assert.assertEquals(4, cardsDeck.getCardsForPlayer("0").size());
+    assertEquals(4, cardsDeck.getCardsForPlayer("0").size());
     cardsDeck.forfeitCardsForPlayer("0");
     cardsDeck.dealCards();
 
-    Assert.assertEquals(4, cardsDeck.getCardsForPlayer("0").size());
+    assertEquals(4, cardsDeck.getCardsForPlayer("0").size());
     cardsDeck.forfeitCardsForPlayer("0");
     cardsDeck.shuffleIfFirstRound();
     cardsDeck.dealCards();
 
-    Assert.assertEquals(5, cardsDeck.getCardsForPlayer("0").size());
+    assertEquals(5, cardsDeck.getCardsForPlayer("0").size());
   }
 
   @Test
