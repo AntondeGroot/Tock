@@ -120,6 +120,6 @@ public class ProcessOnSwitch {
 
     gs.movePawn(new Pawn(pawn1.getPlayerId(), pawn1.getPawnId(), tileId2, pawn1.getNestTileId()));
     gs.movePawn(new Pawn(pawn2.getPlayerId(), pawn2.getPawnId(), tileId1, pawn2.getNestTileId()));
-    gs.finishTurn(playerId, card, true);
+    gs.finishTurn(playerId, card);
   }
 }

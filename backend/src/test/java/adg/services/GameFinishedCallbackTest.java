@@ -51,7 +51,7 @@ class GameFinishedCallbackTest {
     TestPawns.fillFinish(gameState, "0");
     TestPawns.fillFinish(gameState, "1");
     Card card = TestCards.add(cardsDeck, 0, 5);
-    gameState.finishTurn("0", card, true);
+    gameState.finishTurn("0", card);
 
     callback.afterChange("session-1", session);
     callback.afterChange("session-1", session);
@@ -68,7 +68,7 @@ class GameFinishedCallbackTest {
     TestGames.withPlayers(gameState, 2);
     TestPawns.fillFinish(gameState, "0");
     TestPawns.fillFinish(gameState, "1");
-    gameState.finishTurn("0", TestCards.add(cardsDeck, 0, 5), true);
+    gameState.finishTurn("0", TestCards.add(cardsDeck, 0, 5));
 
     GameFinishedCallback noRoom = new GameFinishedCallback(called::add);
     noRoom.register("session-1", null);

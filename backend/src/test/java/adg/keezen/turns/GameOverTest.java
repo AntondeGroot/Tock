@@ -47,7 +47,7 @@ class GameOverTest {
     // WHEN player 1 brings their last pawn home and ends the turn
     TestPawns.fillFinish(gameState, "1");
     Card card = TestCards.add(cardsDeck, 1, 5);
-    gameState.finishTurn("1", card, true);
+    gameState.finishTurn("1", card);
 
     // THEN the game is over: no fresh round, nobody on turn
     assertTrue(gameState.isGameOver(), "everyone still at the table has finished");
