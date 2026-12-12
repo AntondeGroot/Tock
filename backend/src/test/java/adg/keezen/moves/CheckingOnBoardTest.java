@@ -1,6 +1,7 @@
 package adg.keezen.moves;
 
 import static com.adg.openapi.model.MoveResult.CANNOT_MAKE_MOVE;
+import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import adg.keezen.CardsDeckInterface;
@@ -44,7 +45,7 @@ public class CheckingOnBoardTest {
   }
 
   @Test
-  void checkOnBoard_DoesNotRemoveCardFromHand() {
+  void checkingAPawnComingOut_keepsTheCardInTheHand() {
     // GIVEN
     Card card = TestCards.replaceFirstWithAce(cardsDeck, 0);
     int nrCards = cardsDeck.getCardsForPlayer("0").size();
@@ -52,26 +53,28 @@ public class CheckingOnBoardTest {
         new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", -1));
 
     // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
+    MoveRequest moveMessage = TestMoves.onBoard(pawn1, card);
     moveMessage.setTempMessageType(TempMessageType.CHECK_MOVE);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
-    // THEN response message is correct
+    // THEN the check says yes, and plays nothing
+    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
     assertEquals(nrCards, cardsDeck.getCardsForPlayer("0").size());
   }
 
   @Test
-  void checkOnBoard_WrongCard_DoesNotShow() {
+  void checkingAPawnComingOut_withAThree_isRefused() {
     // GIVEN
     Card card = TestCards.add(cardsDeck, 0, 3);
     Pawn pawn1 =
         new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", -1));
 
     // WHEN
-    MoveRequest moveMessage = TestMoves.move(pawn1, card);
+    MoveRequest moveMessage = TestMoves.onBoard(pawn1, card);
     moveMessage.setTempMessageType(TempMessageType.CHECK_MOVE);
     ProcessOnBoard.process(gameState, moveMessage, moveResponse);
 
+    // THEN
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
   }
 }
