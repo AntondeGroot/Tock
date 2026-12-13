@@ -1,15 +1,13 @@
+# Test games
 
-# For selenium testing purposes
+`Application` starts without any game. To have a game "123" with three players ready to play,
+start it with one of these profiles:
 
-- ApplicationAutomatedTest
-Does not have a main method. This is necessary to run the Selenium tests.
-- Application
-However does have a main method so that it can be run manually.
+- `realCardDeck`: a normal game (`TestGameInitializer_RealCards`).
+- `mockedCardDeck`: every player always holds all 13 cards, which can be played any number of
+  times (`TestGameInitializer_MockedCards`).
 
-The GameInitializer initializes the game with either a real CardDeck or a mocked CardDeck.
-The mocked CardDeck gives each player always all 13 cards which can be played an unlimited number
-of times.
+For example: `java -jar backend/target/tock-exec.war --spring.profiles.active=mockedCardDeck`
 
-# Failing tests
-- try running the server Application manually
-- let the front-end application compile
+The Playwright tests and the Lighthouse audit use the `test` profile instead, which enables the
+`/test` hooks they seed their own games with.
