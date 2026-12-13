@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.1](https://github.com/AntondeGroot/Tock/compare/v3.0.0...v3.0.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* the roster shows a finisher's medal only once the banner announc… ([77f25f8](https://github.com/AntondeGroot/Tock/commit/77f25f808f608b8b431c5853fae839fa2d1821a6))
+* the roster shows a finisher's medal only once the banner announces them ([da47844](https://github.com/AntondeGroot/Tock/commit/da478447855b9c26257c668b1679877ceb6aed86))
+
 ## [3.0.0](https://github.com/AntondeGroot/Tock/compare/v2.0.0...v3.0.0) (2026-12-13)
 
 
