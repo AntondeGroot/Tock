@@ -70,6 +70,8 @@ export class PlayerList {
       .players()
       .filter((p) => p.placeholder !== true)
       .sort((a, b) => (a.playerInt ?? 0) - (b.playerInt ?? 0));
+    // A medal waits for the winner's banner, which waits for the winning pawn to walk home.
+    const announced = new Set(this.store.announcedWinners());
     const chips: Chip[] = players.map((p, i) => ({
       id: p.id ?? String(i),
       teamId: teamOf(p),
@@ -77,7 +79,7 @@ export class PlayerList {
       color: seatColor(p.playerInt),
       isPlaying: p.isPlaying === true,
       isActive: p.isActive !== false,
-      medal: MEDALS[p.place ?? -1] ?? '',
+      medal: announced.has(p.id ?? '') ? (MEDALS[p.place ?? -1] ?? '') : '',
       // Profile pics are served by GameRoom at the site ROOT (nginx `location /` → :4100),
       // not by the Keezen backend — so this is a root-absolute URL, NOT basePath-prefixed
       // (a /keezen/… URL would hit the Keezen backend, which has no profile-pic endpoint).

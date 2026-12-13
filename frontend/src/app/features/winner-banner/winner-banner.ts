@@ -9,6 +9,7 @@ const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 export const WINNER_BANNER_MS = 4500;
 
 interface WinnerView {
+  ids: string[];
   name: string;
   medal: string;
   color: string;
@@ -17,7 +18,7 @@ interface WinnerView {
 /**
  * A celebratory banner that pops when a player finishes (all pawns home). It
  * watches the store's `winners` list and announces each new finisher with their
- * medal, then auto-dismisses. Their standing also shows as a medal in the roster.
+ * medal, then auto-dismisses. Only then does their standing show as a medal in the roster.
  */
 @Component({
   selector: 'app-winner-banner',
@@ -43,7 +44,10 @@ export class WinnerBanner {
       // whatever winners already exist silently — joining a game mid-way must not
       // replay a banner for someone who finished before you connected.
       if (this.seen < 0) {
-        if (players.length > 0) this.seen = winners.length;
+        if (players.length > 0) {
+          this.seen = winners.length;
+          this.store.announcedWinners.set(winners);
+        }
         return;
       }
 
@@ -57,6 +61,7 @@ export class WinnerBanner {
           .filter((p) => p !== undefined);
         const place = finishers[0]?.place ?? winners.length; // `place` is optional in the API
         const view = {
+          ids: finishers.map((p) => p.id ?? ''),
           name: finishers.map((p) => p.name ?? '').join(' + '),
           // Only the top three are medalled; the rest are still announced, just bare — the same
           // rule the roster's medal column follows, so a standing reads the same in both places.
@@ -80,6 +85,7 @@ export class WinnerBanner {
 
   private announce(w: WinnerView): void {
     this.current.set(w);
+    this.store.announcedWinners.update((announced) => [...announced, ...w.ids]);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.current.set(null), WINNER_BANNER_MS);
   }

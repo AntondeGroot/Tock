@@ -27,6 +27,12 @@ export class GameStore {
   readonly winners = signal<string[]>([]);
 
   /**
+   * The winners the banner has announced. A finish arrives while the winning pawn still walks, so
+   * the roster shows a medal only from here: after the banner, never ahead of it.
+   */
+  readonly announcedWinners = signal<string[]>([]);
+
+  /**
    * How long the pawns of the latest push still have to walk. A finish arrives in the same push
    * as the winning move, so anything that celebrates it waits this long to match the board.
    */
