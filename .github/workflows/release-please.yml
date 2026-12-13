@@ -19,5 +19,13 @@ jobs:
       # A PR opened with GITHUB_TOKEN starts no workflows, so the required "ci" check would
       # never report on it. RELEASE_PLEASE_TOKEN (a personal access token) lets CI run.
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+      # Puts the release PR under "Review requests" on github.com/pulls.
+      - name: Request a review of the release PR
+        if: steps.release.outputs.pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+        run: gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-reviewer AntondeGroot
