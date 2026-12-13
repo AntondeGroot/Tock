@@ -110,6 +110,31 @@ class CardsDeckTest {
     }
   }
 
+  // Once a bug dealt too few kings and aces: the three rounds before a reshuffle (5 + 4 + 4 cards)
+  // must hand three players 39 cards with no card dealt twice.
+  @Test
+  void theThreeRoundsBeforeAReshuffle_dealNoCardTwice() {
+    // GIVEN
+    TestGames.withPlayers(gameState, 3);
+
+    // WHEN
+    ArrayList<Card> cards = new ArrayList<>();
+    for (int i = 0; i < 3; i++) {
+      gameState.setPlayerIdTurn("0");
+      cards.addAll(cardsDeck.getCardsForPlayer("0"));
+      gameState.processOnForfeit("0");
+      cards.addAll(cardsDeck.getCardsForPlayer("1"));
+      gameState.processOnForfeit("1");
+      cards.addAll(cardsDeck.getCardsForPlayer("2"));
+      gameState.processOnForfeit("2");
+    }
+
+    // THEN
+    HashSet<Card> cardSet = new HashSet<>(cards);
+    assertEquals(13 * 3, cards.size());
+    assertEquals(13 * 3, cardSet.size());
+  }
+
   @Test
   void twoPlayersDoNotHaveTheSameCard() {
     // GIVEN WHEN

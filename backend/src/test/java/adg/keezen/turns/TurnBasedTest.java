@@ -9,9 +9,7 @@ import adg.keezen.GameState;
 import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
 import adg.keezen.TestTurns;
-import com.adg.openapi.model.Card;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -246,28 +244,6 @@ class TurnBasedTest {
 
     // THEN
     assertEquals(startsTheNextRound, gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void ThreeRoundsArePlayed_NumberOfUniqueCards_39_bugfix() {
-    // I discovered that not enough kings and aces were given
-
-    // GIVEN, WHEN
-    ArrayList<Card> cards = new ArrayList<>();
-    for (int i = 0; i < 3; i++) {
-      gameState.setPlayerIdTurn("0");
-      cards.addAll(cardsDeck.getCardsForPlayer("0"));
-      gameState.processOnForfeit("0");
-      cards.addAll(cardsDeck.getCardsForPlayer("1"));
-      gameState.processOnForfeit("1");
-      cards.addAll(cardsDeck.getCardsForPlayer("2"));
-      gameState.processOnForfeit("2");
-    }
-
-    // THEN
-    HashSet<Card> cardSet = new HashSet<>(cards);
-    assertEquals(13 * 3, cards.size());
-    assertEquals(13 * 3, cardSet.size());
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
