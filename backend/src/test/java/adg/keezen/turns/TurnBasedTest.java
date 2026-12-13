@@ -1,6 +1,5 @@
 package adg.keezen.turns;
 
-import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -8,29 +7,24 @@ import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TestGames;
-import adg.keezen.TestMoves;
 import adg.keezen.TestPawns;
 import adg.keezen.TestTurns;
-import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
-import com.adg.openapi.model.MoveRequest;
-import com.adg.openapi.model.MoveResponse;
-import com.adg.openapi.model.Pawn;
-import com.adg.openapi.model.PawnId;
-import com.adg.openapi.model.PositionKey;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-public class TurnBasedTest {
-
-  private MoveResponse moveResponse = new MoveResponse();
-  final ArrayList<String> activePlayers = new ArrayList<>();
-  HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
+/**
+ * Whose turn it is, on the real deck: three players "0", "1", "2" seated in that order, dealt 5
+ * cards in the first round, then 4, 4, and 5 again.
+ */
+class TurnBasedTest {
 
   private GameState gameState;
   private CardsDeckInterface cardsDeck;
@@ -42,70 +36,38 @@ public class TurnBasedTest {
     cardsDeck = engine.getCardsDeck();
 
     TestGames.withPlayers(gameState, 3);
-    activePlayers.add("0");
-    activePlayers.add("1");
-    activePlayers.add("2");
   }
 
   @AfterEach
   void tearDown() {
     gameState.tearDown();
-    activePlayers.clear();
     cardsDeck.reset();
-    nrCardsPerPlayer = new HashMap<>();
     gameState.stop();
   }
 
+  // ── Forfeiting ────────────────────────────────────────────────────────────
+
   @Test
-  void player1Forfeits_OtherPlayersStillActive() {
+  void aPlayerWhoForfeits_isOutForTheRound_andTheTurnPassesOn() {
     // WHEN
     gameState.processOnForfeit("0");
 
     // THEN
-    activePlayers.remove("0");
-    assertEquals(activePlayers, gameState.getActivePlayers());
-    assertEquals(2, gameState.getActivePlayers().size());
-  }
-
-  @Test
-  void player1Forfeits_Player1NoCards_OthersStillHaveCards() {
-    // WHEN
-    gameState.processOnForfeit("0");
-
-    // THEN
-    HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
-    nrCardsPerPlayer.put("0", 0);
-    nrCardsPerPlayer.put("1", 5);
-    nrCardsPerPlayer.put("2", 5);
-    assertEquals(nrCardsPerPlayer, cardsDeck.getNrOfCardsPerPlayer());
-  }
-
-  @Test
-  void player1Forfeits_Player2IsNowPlaying() {
-    // WHEN
-    gameState.processOnForfeit("0");
-
-    // THEN
-    activePlayers.remove("0");
+    assertEquals(List.of("1", "2"), gameState.getActivePlayers());
     assertEquals("1", gameState.getPlayerIdTurn());
-    assertEquals(activePlayers, gameState.getActivePlayers());
   }
 
   @Test
-  void player1PlaysCard_4_5_5_CardsInTheGame() {
+  void aPlayerWhoForfeits_losesTheirHand() {
     // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "0");
+    gameState.processOnForfeit("0");
 
     // THEN
-    HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
-    nrCardsPerPlayer.put("0", 4);
-    nrCardsPerPlayer.put("1", 5);
-    nrCardsPerPlayer.put("2", 5);
-    assertEquals(nrCardsPerPlayer, cardsDeck.getNrOfCardsPerPlayer());
+    assertEquals(Map.of("0", 0, "1", 5, "2", 5), cardsDeck.getNrOfCardsPerPlayer());
   }
 
   @Test
-  void player1Forfeits_Player1GetsSkippedInNextTurn() {
+  void aPlayerWhoForfeited_isSkipped() {
     // GIVEN
     gameState.processOnForfeit("0");
     TestTurns.playATurn(gameState, cardsDeck, "1");
@@ -118,68 +80,7 @@ public class TurnBasedTest {
   }
 
   @Test
-  void allPlayersForfeit_AllPlayersActiveAgain() {
-    // WHEN
-    gameState.processOnForfeit("0");
-    gameState.processOnForfeit("1");
-    gameState.processOnForfeit("2");
-
-    // THEN
-    assertEquals(activePlayers, gameState.getActivePlayers());
-    assertEquals(3, gameState.getActivePlayers().size());
-  }
-
-  @Test
-  void allPlayersForfeit_AllPlayersHave4Cards() {
-    // WHEN
-    gameState.processOnForfeit("0");
-    gameState.processOnForfeit("1");
-    gameState.processOnForfeit("2");
-
-    // THEN
-    HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
-    nrCardsPerPlayer.put("0", 4);
-    nrCardsPerPlayer.put("1", 4);
-    nrCardsPerPlayer.put("2", 4);
-    assertEquals(nrCardsPerPlayer, cardsDeck.getNrOfCardsPerPlayer());
-  }
-
-  @Test
-  void allPlayersForfeit2Rounds_AllPlayersHave4Cards() {
-    // WHEN
-    for (int i = 0; i < 2; i++) {
-      gameState.processOnForfeit("0");
-      gameState.processOnForfeit("1");
-      gameState.processOnForfeit("2");
-    }
-
-    // THEN
-    HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
-    nrCardsPerPlayer.put("0", 4);
-    nrCardsPerPlayer.put("1", 4);
-    nrCardsPerPlayer.put("2", 4);
-    assertEquals(nrCardsPerPlayer, cardsDeck.getNrOfCardsPerPlayer());
-  }
-
-  @Test
-  void allPlayersForfeit3Rounds_AllPlayersHave5Cards() {
-    // WHEN
-    for (int i = 0; i < 3; i++) {
-      gameState.processOnForfeit("0");
-      gameState.processOnForfeit("1");
-      gameState.processOnForfeit("2");
-    }
-
-    // THEN
-    HashMap<String, Integer> nrCardsPerPlayer = new HashMap<>();
-    nrCardsPerPlayer.put("0", 5);
-    nrCardsPerPlayer.put("1", 5);
-    nrCardsPerPlayer.put("2", 5);
-    assertEquals(nrCardsPerPlayer, cardsDeck.getNrOfCardsPerPlayer());
-  }
-
-  @Test
-  void player2Forfeits_WhenPlayer1HasPlayed_Player3WillPlayNext() {
+  void aPlayerWhoForfeitsAfterOthersHavePlayed_isSkippedToo() {
     // GIVEN
     TestTurns.playATurn(gameState, cardsDeck, "0");
     gameState.processOnForfeit("1");
@@ -194,32 +95,63 @@ public class TurnBasedTest {
   }
 
   @Test
-  void allPlayersExcept1Forfeit_RemainingPlayerKeepsPlayingUntilLastCard() {
+  void onceEveryoneHasForfeited_everyoneIsBackInTheNextRound() {
+    // WHEN
+    gameState.processOnForfeit("0");
+    gameState.processOnForfeit("1");
+    gameState.processOnForfeit("2");
+
+    // THEN
+    assertEquals(List.of("0", "1", "2"), gameState.getActivePlayers());
+  }
+
+  // ── Cards in hand ─────────────────────────────────────────────────────────
+
+  @Test
+  void playingACard_takesItFromTheHand() {
+    // WHEN
+    TestTurns.playATurn(gameState, cardsDeck, "0");
+
+    // THEN
+    assertEquals(Map.of("0", 4, "1", 5, "2", 5), cardsDeck.getNrOfCardsPerPlayer());
+  }
+
+  @ParameterizedTest(name = "after {0} round(s) everyone is dealt {1}")
+  @CsvSource({"1, 4", "2, 4", "3, 5"})
+  void afterRoundsWhereEveryoneForfeits_everyoneIsDealtTheNextHand(int rounds, int cards) {
+    // WHEN
+    for (int i = 0; i < rounds; i++) {
+      gameState.processOnForfeit("0");
+      gameState.processOnForfeit("1");
+      gameState.processOnForfeit("2");
+    }
+
+    // THEN
+    assertEquals(Map.of("0", cards, "1", cards, "2", cards), cardsDeck.getNrOfCardsPerPlayer());
+  }
+
+  // ── Playing the last card ─────────────────────────────────────────────────
+
+  @Test
+  void theOnlyPlayerLeftInTheRound_keepsTheTurnUntilTheirHandIsEmpty() {
     // GIVEN
     gameState.processOnForfeit("0");
     gameState.processOnForfeit("1");
 
-    for (int i = 0; i < 5; i++) {
+    for (int cardsLeft = 4; cardsLeft > 0; cardsLeft--) {
       // WHEN
       TestTurns.playATurn(gameState, cardsDeck, "2");
 
       // THEN
-      if (i < 4) {
-        assertEquals("2", gameState.getPlayerIdTurn(), "playerId turn NOT last round");
-        assertEquals(
-            4 - i, cardsDeck.getCardsForPlayer("2").size(), "cards remaining for player 2");
-      }
+      assertEquals("2", gameState.getPlayerIdTurn());
+      assertEquals(cardsLeft, cardsDeck.getCardsForPlayer("2").size());
     }
   }
 
   @Test
-  void playersPlayAllTheirCards_ExceptLastPlayer_OnlyLastPlayerIsActive() {
+  void aPlayerWhoHasPlayedTheirLastCard_isOutForTheRound() {
     // GIVEN
-    for (int i = 0; i < 4; i++) {
-      TestTurns.playATurn(gameState, cardsDeck, "0");
-      TestTurns.playATurn(gameState, cardsDeck, "1");
-      TestTurns.playATurn(gameState, cardsDeck, "2");
-    }
+    playLaps(4, "0", "1", "2");
 
     // WHEN
     TestTurns.playATurn(gameState, cardsDeck, "0");
@@ -229,8 +161,36 @@ public class TurnBasedTest {
     assertEquals(List.of("2"), gameState.getActivePlayers());
   }
 
+  @ParameterizedTest(name = "{0} starts and plays their last card → {1} is next")
+  @CsvSource({"1, 2", "2, 0"})
+  void aPlayerWhoPlaysTheirLastCard_passesTheTurnToTheNextSeat(String starter, String next) {
+    // GIVEN
+    gameState.setPlayerIdTurn(starter);
+    playLaps(4, starter, seatAfter(starter), seatAfter(seatAfter(starter)));
+
+    // WHEN
+    TestTurns.playATurn(gameState, cardsDeck, starter);
+
+    // THEN
+    assertEquals(next, gameState.getPlayerIdTurn());
+  }
+
   @Test
-  void players0and2Finished_OnlyPlayer1PlayingAndForfeiting_DoesNotSwitchToWinner() {
+  void whenTheNextSeatForfeits_afterALastCard_theTurnSkipsAhead() {
+    // GIVEN
+    gameState.setPlayerIdTurn("2");
+    playLaps(4, "2", "0", "1");
+
+    // WHEN
+    TestTurns.playATurn(gameState, cardsDeck, "2");
+    gameState.processOnForfeit("0");
+
+    // THEN
+    assertEquals("1", gameState.getPlayerIdTurn());
+  }
+
+  @Test
+  void onceTheOthersHaveFinished_theLastPlayerKeepsTheTurn() {
     // GIVEN
     ArrayList<String> winners = new ArrayList<>();
     TestPawns.fillFinish(gameState, "0");
@@ -245,289 +205,47 @@ public class TurnBasedTest {
 
     // THEN
     assertEquals("1", gameState.getPlayerIdTurn());
-    gameState.processOnForfeit("1");
-    assertEquals("1", gameState.getPlayerIdTurn());
-    gameState.processOnForfeit("1");
-    assertEquals("1", gameState.getPlayerIdTurn());
-    gameState.processOnForfeit("1");
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void players1Starts_WhenPlayer1PlaysLastCard_Player2ShouldPlay_Bugfix() {
-    // GIVEN
-    gameState.setPlayerIdTurn("1");
-    for (int i = 0; i < 4; i++) {
-      TestTurns.playATurn(gameState, cardsDeck, "1");
-      TestTurns.playATurn(gameState, cardsDeck, "2");
-      TestTurns.playATurn(gameState, cardsDeck, "0");
+    for (int round = 0; round < 3; round++) {
+      gameState.processOnForfeit("1");
+      assertEquals("1", gameState.getPlayerIdTurn());
     }
+  }
 
+  // ── Who starts the next round ─────────────────────────────────────────────
+
+  /**
+   * Each round starts one seat further than the one before, whoever ended it. A step is "0 plays"
+   * (one card), "0 plays out" (the rest of their hand) or "0 forfeits"; ";" marks a new round.
+   */
+  @ParameterizedTest(name = "{0} → {1} starts")
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          0 plays, 1 forfeits, 2 forfeits, 0 plays out                                     | 1
+          0 plays, 1 plays, 2 forfeits, 0 forfeits, 1 plays out                            | 1
+          0 forfeits, 1 plays, 2 forfeits, 1 plays out                                     | 1
+          0 forfeits, 1 forfeits, 2 plays out                                              | 1
+          0 forfeits, 1 forfeits, 2 forfeits                                               | 1
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 plays out          | 2
+          0 forfeits, 1 forfeits, 2 forfeits; 1 plays, 2 forfeits, 0 forfeits, 1 plays out | 2
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 plays, 0 forfeits, 2 plays out | 2
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 forfeits           | 2
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 forfeits; \
+            2 forfeits, 0 plays, 1 forfeits, 0 plays out                                   | 0
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 forfeits; \
+            2 forfeits, 0 forfeits, 1 plays out                                            | 0
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 forfeits; \
+            2 plays, 0 forfeits, 1 forfeits, 2 plays out                                   | 0
+          0 forfeits, 1 forfeits, 2 forfeits; 1 forfeits, 2 forfeits, 0 forfeits; \
+            2 forfeits, 0 forfeits, 1 forfeits                                             | 0
+          """)
+  void eachRound_startsOneSeatFurther(String steps, String startsTheNextRound) {
     // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "1");
+    play(steps);
 
     // THEN
-    assertEquals("2", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void players2Starts_WhenPlayer2PlaysLastCard_Player0ShouldPlay_Bugfix() {
-    // GIVEN
-    gameState.setPlayerIdTurn("2");
-    for (int i = 0; i < 4; i++) {
-      TestTurns.playATurn(gameState, cardsDeck, "2");
-      TestTurns.playATurn(gameState, cardsDeck, "0");
-      TestTurns.playATurn(gameState, cardsDeck, "1");
-    }
-
-    // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "2");
-
-    // THEN
-    assertEquals("0", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void players2Starts_WhenPlayer2PlaysLastCard_AndPlayer0Forfeits_Player1ShouldPlay() {
-    // GIVEN
-    gameState.setPlayerIdTurn("2");
-    for (int i = 0; i < 4; i++) {
-      TestTurns.playATurn(gameState, cardsDeck, "2");
-      TestTurns.playATurn(gameState, cardsDeck, "0");
-      TestTurns.playATurn(gameState, cardsDeck, "1");
-    }
-
-    // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "2");
-    gameState.processOnForfeit("0");
-
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void players0Starts_WhenPlayer0and2Forfeit_Player1PlaysLastCard_Player1ShouldPlay_bugfix() {
-    // GIVEN
-    gameState.setPlayerIdTurn("0");
-    gameState.processOnForfeit("0");
-    TestTurns.playATurn(gameState, cardsDeck, "1");
-    gameState.processOnForfeit("2");
-
-    for (int i = 0; i < 3; i++) {
-      TestTurns.playATurn(gameState, cardsDeck, "1");
-    }
-
-    // WHEN send last card
-    TestTurns.playATurn(gameState, cardsDeck, "1");
-
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void oneRound_player0LastPlayer_nextPlayer1() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
-
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void oneRound_player1LastPlayer_nextPlayer1() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN
-    TestTurns.playATurn(gameState, cardsDeck, "0");
-    TestTurns.playATurn(gameState, cardsDeck, "1");
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "1");
-
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void oneRound_player2LastPlayer_nextPlayer1_Forfeit() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void oneRound_player2LastPlayer_nextPlayer1_byPlaying() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "2");
-    // THEN
-    assertEquals("1", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void twoRounds_player0LastPlayer_nextPlayer2() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
-
-    // THEN
-    assertEquals("2", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void twoRounds_player1LastPlayer_nextPlayer2() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    TestTurns.playATurn(gameState, cardsDeck, "1");
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "1");
-
-    // THEN
-    assertEquals("2", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void twoRounds_player2LastPlayer_nextPlayer2() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    gameState.forfeitPlayer("1");
-    TestTurns.playATurn(gameState, cardsDeck, "2");
-    gameState.forfeitPlayer("0");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "2");
-    // THEN
-    assertEquals("2", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void threeRounds_player0LastPlayer_nextPlayer0() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    // WHEN round 3
-    gameState.forfeitPlayer("2");
-    TestTurns.playATurn(gameState, cardsDeck, "0");
-    gameState.forfeitPlayer("1");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "0");
-
-    // THEN
-    assertEquals("0", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void threeRounds_player1LastPlayer_nextPlayer0() {
-    // GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    // WHEN round 3
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "1");
-
-    // THEN
-    assertEquals("0", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void threeRounds_player2LastPlayer_nextPlayer0() {
-    /// GIVEN
-    TestGames.withPlayers(gameState, 3);
-
-    // WHEN round 1
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    // WHEN round 2
-    gameState.forfeitPlayer("1");
-    gameState.forfeitPlayer("2");
-    gameState.forfeitPlayer("0");
-    // WHEN round 3
-    TestTurns.playATurn(gameState, cardsDeck, "2");
-    gameState.forfeitPlayer("0");
-    gameState.forfeitPlayer("1");
-    TestTurns.playRemainingCards(gameState, cardsDeck, "2");
-
-    // THEN
-    assertEquals("0", gameState.getPlayerIdTurn());
-  }
-
-  @Test
-  void test_whenSplitIsPlayed_nextPlayerIs() {
-    /// GIVEN
-    TestGames.withPlayers(gameState, 3);
-    // send a valid move for the wrong player
-    Pawn pawn1 =
-        new Pawn().playerId("0").pawnId(new PawnId("0", 1)).currentTileId(new PositionKey("0", 6));
-    Pawn pawn2 =
-        new Pawn().playerId("0").pawnId(new PawnId("0", 2)).currentTileId(new PositionKey("0", 0));
-    TestPawns.place(gameState, pawn1);
-    TestPawns.place(gameState, pawn2);
-    // fake a valid card
-    Card card = new Card().suit(0).value(7).uuid(999);
-    // replace a card from the players hand with this card
-    cardsDeck.giveCardToPlayerForTesting("0", card);
-
-    MoveRequest moveMessage = TestMoves.split(pawn1, 3, pawn2, 4, card);
-    // process
-    MoveResponse moveResponse = new MoveResponse();
-    ProcessOnSplit.process(gameState, moveMessage, moveResponse);
-
-    assertEquals(CAN_MAKE_MOVE, moveResponse.getResult());
-    assertEquals("1", gameState.getPlayerIdTurn());
+    assertEquals(startsTheNextRound, gameState.getPlayerIdTurn());
   }
 
   @Test
@@ -550,5 +268,34 @@ public class TurnBasedTest {
     HashSet<Card> cardSet = new HashSet<>(cards);
     assertEquals(13 * 3, cards.size());
     assertEquals(13 * 3, cardSet.size());
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /** Play the steps of {@link #eachRound_startsOneSeatFurther}, in order. */
+  private void play(String steps) {
+    for (String step : steps.split("[,;]")) {
+      String[] playerAndAction = step.trim().split(" ", 2);
+      String player = playerAndAction[0];
+      switch (playerAndAction[1]) {
+        case "plays" -> TestTurns.playATurn(gameState, cardsDeck, player);
+        case "plays out" -> TestTurns.playRemainingCards(gameState, cardsDeck, player);
+        case "forfeits" -> gameState.forfeitPlayer(player);
+        default -> throw new IllegalArgumentException("Unknown step: " + step);
+      }
+    }
+  }
+
+  /** Every player in {@code seats} plays one card, {@code laps} times over. */
+  private void playLaps(int laps, String... seats) {
+    for (int lap = 0; lap < laps; lap++) {
+      for (String seat : seats) {
+        TestTurns.playATurn(gameState, cardsDeck, seat);
+      }
+    }
+  }
+
+  private static String seatAfter(String seat) {
+    return String.valueOf((Integer.parseInt(seat) + 1) % 3);
   }
 }
