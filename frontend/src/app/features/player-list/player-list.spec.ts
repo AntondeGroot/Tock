@@ -56,10 +56,27 @@ describe('PlayerList (scoreboard)', () => {
 
   it('shows a medal for finished players instead of the dot', () => {
     store.players.set([player({ id: 'a', name: 'won', place: 1 })]);
+    store.announcedWinners.set(['a']);
     fixture.detectChanges();
 
     expect(chips()[0].querySelector('.chip__medal')?.textContent).toBe('🥇');
     expect(chips()[0].querySelector('.chip__dot')).toBeNull();
+  });
+
+  // The server sends the place in the same push as the winning move, while that pawn still has to
+  // walk home. The roster must not give the result away before the banner announces it.
+  it('holds a medal back until the banner has announced the finisher', () => {
+    // GIVEN Aria has just finished first, and her banner has not popped yet
+    store.players.set([player({ id: 'a', name: 'Aria', place: 1 })]);
+    fixture.detectChanges();
+    expect(chips()[0].querySelector('.chip__medal'), 'shown before the banner').toBeNull();
+
+    // WHEN the banner announces her
+    store.announcedWinners.set(['a']);
+    fixture.detectChanges();
+
+    // THEN her medal shows in the roster
+    expect(chips()[0].querySelector('.chip__medal')?.textContent).toBe('🥇');
   });
 
   it('dims and strikes through a player who has left', () => {

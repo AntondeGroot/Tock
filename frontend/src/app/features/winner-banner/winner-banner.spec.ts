@@ -58,6 +58,45 @@ describe('WinnerBanner', () => {
     }
   });
 
+  // The roster shows a finisher's medal only once they are announced, so the banner must not mark
+  // them announced before it pops: that would hand the roster the result while the pawn still walks.
+  it('marks the finisher as announced only when the banner pops', () => {
+    vi.useFakeTimers();
+    try {
+      // GIVEN a game in which nobody has finished yet
+      store.players.set([{ id: 'p0', name: 'Aria' } as Player]);
+      fixture.detectChanges();
+
+      // WHEN Aria wins with a move whose pawns are still 1200ms from landing
+      store.pawnsSettleMs.set(1200);
+      store.winners.set(['p0']);
+      fixture.detectChanges();
+
+      // THEN she counts as announced once the banner pops, not before
+      expect(store.announcedWinners(), 'announced while the pawn is still walking').toEqual([]);
+      vi.advanceTimersByTime(1200);
+      expect(store.announcedWinners()).toEqual(['p0']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Joining a game mid-way replays no banner for those who finished earlier, so nothing would ever
+  // announce them: they must count as announced from the first push, or the roster never shows
+  // their medals.
+  it('counts the players who finished before you joined as announced, without a banner', () => {
+    // GIVEN a game in which Aria finished before you connected
+    store.players.set([{ id: 'p0', name: 'Aria' } as Player, { id: 'p1', name: 'Bram' } as Player]);
+    store.winners.set(['p0']);
+
+    // WHEN the first push arrives
+    fixture.detectChanges();
+
+    // THEN she counts as announced at once, and no banner replays her finish
+    expect(store.announcedWinners()).toEqual(['p0']);
+    expect(banner()).toBeNull();
+  });
+
   it('gives the second finisher the silver medal', () => {
     store.players.set([{ id: 'p0', name: 'Aria' } as Player, { id: 'p1', name: 'Bram' } as Player]);
     fixture.detectChanges();
