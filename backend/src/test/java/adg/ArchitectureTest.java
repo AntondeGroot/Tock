@@ -57,6 +57,24 @@ class ArchitectureTest {
   static final ArchRule featurePackagesAreFreeOfCycles =
       slices().matching("adg.(*)..").should().beFreeOfCycles();
 
+  /** The same within the web layer: api, sse and bots depend on each other one way only. */
+  @ArchTest
+  static final ArchRule servicesPackagesAreFreeOfCycles =
+      slices().matching("adg.services.(*)..").should().beFreeOfCycles();
+
+  /**
+   * What sits directly in adg.services is shared by its subpackages, so it must not depend back on
+   * any of them. Like the root rule below, this closes the gap the slice rule cannot see.
+   */
+  @ArchTest
+  static final ArchRule sharedServicesDoNotDependOnTheirSubpackages =
+      noClasses()
+          .that()
+          .resideInAPackage("adg.services")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("adg.services.*..");
+
   /**
    * The root package composes the application (entry point, servlet filters); feature packages
    * must never depend back up onto it. Shared helpers belong in adg.util, not in the root.
