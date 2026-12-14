@@ -42,8 +42,6 @@ public class GameStateVersionTest {
 
   @AfterEach
   void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
     gameState.stop();
   }
 

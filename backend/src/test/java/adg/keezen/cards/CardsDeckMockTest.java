@@ -16,7 +16,6 @@ import com.adg.openapi.model.Card;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,15 +29,8 @@ class CardsDeckMockTest {
     GameSession engine = new GameSession(new CardsDeckMock());
     gameState = engine.getGameState();
     cardsDeck = engine.getCardsDeck();
-    cardsDeck.reset();
-    gameState.tearDown();
   }
 
-  @AfterEach
-  void tearDown() {
-    cardsDeck.reset();
-    gameState.tearDown();
-  }
 
   @Test
   void fivePlayers_ShuffleDeck_EachHas13Cards() {
@@ -196,9 +188,6 @@ class CardsDeckMockTest {
       TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 4, cardsDeck.getPlayedCards().size());
-
-    gameState.tearDown();
-    cardsDeck.reset();
   }
 
   @Test
@@ -211,9 +200,6 @@ class CardsDeckMockTest {
       TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5, cardsDeck.getPlayedCards().size());
-
-    gameState.tearDown();
-    cardsDeck.reset();
   }
 
   @Test
@@ -226,8 +212,5 @@ class CardsDeckMockTest {
       TestTurns.playATurn(gameState, cardsDeck, "2");
     }
     assertEquals(3 * 5 + 3 * 4, cardsDeck.getPlayedCards().size());
-
-    gameState.tearDown();
-    cardsDeck.reset();
   }
 }

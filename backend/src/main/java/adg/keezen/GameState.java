@@ -105,13 +105,6 @@ public final class GameState {
     tradeManager.clearPending();
   }
 
-  public void tearDown() {
-    pawns = new ArrayList<>();
-    players.clear();
-    winners.clear();
-    turnOrder.tearDownTo("0");
-  }
-
   // ── Start helpers ─────────────────────────────────────────────────────────
 
 

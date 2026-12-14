@@ -13,7 +13,6 @@ import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,11 +32,6 @@ class BestMoveTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // A pawn just brought out onto its start tile, and a 4 in hand: walking it 4 back lands it 4
   // short of its finish lane, nearly a whole round saved. The bot plays exactly that — not the 8
@@ -101,8 +95,6 @@ class BestMoveTest {
 
     assertTrue(LegalMoves.of(teamGame, "0", hand).stream().anyMatch(m -> m.card() == five));
     assertEquals(two, chosen.card());
-    teamGame.tearDown();
-    teamEngine.getCardsDeck().reset();
   }
 
   // A pawn resting on its own start tile holds up whoever comes behind it, so with player 3's pawn
@@ -135,8 +127,6 @@ class BestMoveTest {
 
     LegalMove inTeam = new BestMove(teamGame, BotWeights.DEFAULT).of("0", six).orElseThrow();
     assertEquals(teamBlocker, inTeam.pawn1().getPawnId());
-    teamGame.tearDown();
-    teamEngine.getCardsDeck().reset();
   }
 
   // Player 1's pawn on player 0's tile 6 is 10 steps from its finish lane: one card and it is in,

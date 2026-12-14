@@ -15,7 +15,6 @@ import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,11 +31,6 @@ class SevenSplitRecommenderTest {
     TestGames.withPlayers(gameState, 8); // player 0's finish is reached from its own section
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   private MoveRequest baseRequest(Pawn pawn1, Pawn pawn2, Card card) {
     MoveRequest req = new MoveRequest();

@@ -10,7 +10,6 @@ import adg.keezen.TestPawns;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,10 +28,6 @@ class StartTileLogicTest {
     mover = TestPawns.place(gameState, new PawnId("2", 1), new PositionKey("2", 12));
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-  }
 
   @Test
   void aStartTile_canBePassed_whenItIsEmpty() {

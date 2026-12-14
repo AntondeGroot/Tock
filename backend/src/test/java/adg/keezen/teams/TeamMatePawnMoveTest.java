@@ -30,7 +30,6 @@ import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,11 +65,6 @@ class TeamMatePawnMoveTest {
     moveResponse = new MoveResponse();
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   /** A card of this value, added to the mover's own hand. */
   private Card cardForMover(int value) {

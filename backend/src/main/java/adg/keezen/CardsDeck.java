@@ -158,14 +158,6 @@ public class CardsDeck implements CardsDeckInterface {
     return !playerHasCard(playerId, card);
   }
 
-  public void reset() {
-    roundNr = 0;
-    cardsDeque.clear();
-    hands.reset();
-    playedSinceDeal.clear();
-    tradedSinceDeal.clear();
-  }
-
   public ArrayList<Card> getPlayedCards() {
     return hands.playedCards();
   }

@@ -9,7 +9,6 @@ import adg.keezen.TestCards;
 import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
 import com.adg.openapi.model.Card;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,11 +28,6 @@ class GameOverTest {
     cardsDeck = session.getCardsDeck();
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   @Test
   void whenEveryoneStillPresentHasFinished_theGameIsOver_andNobodyGetsAnotherTurn() {

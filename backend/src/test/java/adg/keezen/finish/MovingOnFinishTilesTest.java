@@ -22,7 +22,6 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,11 +43,6 @@ class MovingOnFinishTilesTest {
     TestGames.withPlayers(gameState, 8);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   /**
    * Where a move into, in or out of player 1's finish lane (1/16 to 1/19) ends. A pawn that runs
@@ -166,7 +160,6 @@ class MovingOnFinishTilesTest {
 
   @Test
   void aPawnWalksIntoItsFinish_pastAnOwnPawnFurtherOnTheBoard() {
-    gameState.tearDown();
     TestGames.withPlayers(gameState, 3);
 
     Card card = TestCards.add(cardsDeck, 2, 10);

@@ -13,7 +13,6 @@ import com.adg.openapi.model.PositionKey;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,11 +34,6 @@ class TradeAnswerTest {
     gameState.start(false);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // A bot gives a King or Ace it can spare. Holding both, it keeps one for its own pawns waiting
   // in the nest, and gives the other. Holding only a King but with no pawn left in its nest, it

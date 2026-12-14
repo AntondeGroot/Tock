@@ -126,12 +126,6 @@ class PlayerHands {
     return new ArrayList<>(playedCards);
   }
 
-  void reset() {
-    hands.clear();
-    playedCards.clear();
-    pileStale = false;
-  }
-
   private ArrayList<Card> handOf(String playerId) {
     return hands.get(playerId).getHand();
   }

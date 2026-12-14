@@ -12,7 +12,6 @@ import adg.keezen.TestPawns;
 import com.adg.openapi.model.Card;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,11 +28,6 @@ class GameFinishedCallbackTest {
   private final CardsDeckInterface cardsDeck = session.getCardsDeck();
   private final List<String> called = new ArrayList<>();
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   // Every change to a game is followed by a check. While someone is still playing, the room hears
   // nothing. When the last player brings their last pawn home, the room is called — once: the

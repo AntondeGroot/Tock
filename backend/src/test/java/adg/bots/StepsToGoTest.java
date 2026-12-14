@@ -14,7 +14,6 @@ import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,11 +33,6 @@ class StepsToGoTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // A pawn of player 0 on its start tile has the whole round ahead of it, and every step along
   // the track takes one off — also past the end of its own section into player 1's. A pawn still

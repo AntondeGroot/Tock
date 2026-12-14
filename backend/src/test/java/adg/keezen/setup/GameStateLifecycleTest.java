@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TestGames;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,10 +23,6 @@ class GameStateLifecycleTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-  }
 
   @Test
   void mustPlayTimeoutIsNotElapsedWhenNotBlocked() {

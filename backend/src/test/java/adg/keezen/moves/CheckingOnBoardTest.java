@@ -18,7 +18,6 @@ import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import com.adg.openapi.model.TempMessageType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,11 +37,6 @@ public class CheckingOnBoardTest {
     TestGames.withPlayers(gameState, 8);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   @Test
   void checkingAPawnComingOut_keepsTheCardInTheHand() {

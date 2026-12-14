@@ -10,7 +10,6 @@ import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,10 +26,6 @@ class LeaveGameTest {
     TestGames.withPlayers(gameState, 3);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-  }
 
   @Test
   void whenPlayerLeaves_theirPawnsAreRemovedFromTheBoard() {

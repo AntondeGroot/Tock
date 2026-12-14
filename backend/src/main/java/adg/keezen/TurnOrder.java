@@ -156,12 +156,6 @@ class TurnOrder {
   }
 
   /** Reset the turn pointers to a default seat id and clear the active list (used by tearDown). */
-  void tearDownTo(String defaultId) {
-    playerIdTurn = defaultId;
-    playerIdStartingRound = defaultId;
-    activePlayers.clear();
-  }
-
   private void setPlayingPlayer(String playerId) {
     clearMustPlayBlocked.run();
     for (Player player : players) {

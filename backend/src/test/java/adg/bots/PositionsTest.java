@@ -17,7 +17,6 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,11 +33,6 @@ class PositionsTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // To weigh a move, the bot needs where it would leave the pawns without making it. Checking the
   // move tells: player 0's 5 takes its pawn from tile 3 onto tile 8, where player 1's pawn

@@ -40,7 +40,6 @@ class WinnerLogicTest {
 
   @AfterEach
   void tearDown() {
-    gameState.tearDown();
     winners.clear();
   }
 
