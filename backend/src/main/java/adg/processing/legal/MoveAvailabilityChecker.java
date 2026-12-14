@@ -1,4 +1,4 @@
-package adg.processing;
+package adg.processing.legal;
 
 import static adg.util.BoardLogic.isPawnOnNest;
 import static adg.util.BoardLogic.pawnIsOnNormalBoard;
@@ -9,6 +9,9 @@ import static com.adg.openapi.model.MoveType.SWITCH;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 
 import adg.keezen.GameState;
+import adg.processing.ProcessOnBoard;
+import adg.processing.ProcessOnSplit;
+import adg.processing.ProcessOnSwitch;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;

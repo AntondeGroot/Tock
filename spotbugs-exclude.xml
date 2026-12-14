@@ -128,11 +128,11 @@
   <!-- A LegalMove names the game's own Card and Pawns (generated models with no copy
        constructor) so that it can be played on that game: shared by reference, like TradeRequest -->
   <Match>
-    <Class name="adg.processing.LegalMoves$LegalMove"/>
+    <Class name="adg.processing.legal.LegalMoves$LegalMove"/>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
-    <Class name="adg.processing.LegalMoves$LegalMove"/>
+    <Class name="adg.processing.legal.LegalMoves$LegalMove"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <!-- The bots read the live GameState they score, like GameSession holds it: copying it for

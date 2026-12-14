@@ -1,4 +1,4 @@
-package adg.processing;
+package adg.processing.legal;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;

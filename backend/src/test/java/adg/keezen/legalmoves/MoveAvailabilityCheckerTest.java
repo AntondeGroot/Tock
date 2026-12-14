@@ -8,7 +8,7 @@ import adg.keezen.GameState;
 import adg.keezen.TestCards;
 import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
-import adg.processing.MoveAvailabilityChecker;
+import adg.processing.legal.MoveAvailabilityChecker;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;

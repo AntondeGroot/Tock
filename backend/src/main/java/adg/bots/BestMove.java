@@ -2,8 +2,8 @@ package adg.bots;
 
 
 import adg.keezen.GameState;
-import adg.processing.LegalMoves;
-import adg.processing.LegalMoves.LegalMove;
+import adg.processing.legal.LegalMoves.LegalMove;
+import adg.processing.legal.LegalMoves;
 import com.adg.openapi.model.Card;
 import java.util.List;
 import java.util.Optional;

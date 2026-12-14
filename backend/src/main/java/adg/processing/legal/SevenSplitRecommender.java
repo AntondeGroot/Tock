@@ -1,4 +1,4 @@
-package adg.processing;
+package adg.processing.legal;
 
 import static adg.util.CardValueCheck.isSeven;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
@@ -6,6 +6,7 @@ import static com.adg.openapi.model.MoveType.SPLIT;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 
 import adg.keezen.GameState;
+import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;

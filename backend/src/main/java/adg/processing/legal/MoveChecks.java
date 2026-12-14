@@ -1,8 +1,9 @@
-package adg.processing;
+package adg.processing.legal;
 
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 
 import adg.keezen.GameState;
+import adg.processing.ProcessOnMove;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.MoveType;

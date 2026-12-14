@@ -8,7 +8,7 @@ import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
-import adg.processing.LegalMoves.LegalMove;
+import adg.processing.legal.LegalMoves.LegalMove;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
