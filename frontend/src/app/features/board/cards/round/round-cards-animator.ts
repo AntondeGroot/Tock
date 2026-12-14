@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { Card as CardModel } from '../../../api';
+import { Card as CardModel } from '../../../../api';
 import { CardTable } from 'ng-card-table';
 import { allEmpty, HandCounts, hasLeftovers, isRoundDeal } from './round-counts';
 import { LeftoverHand } from './leftover-hand';

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { RoundCardsAnimator } from './round-cards-animator';
 import { CardTable } from 'ng-card-table';
-import { Card as CardModel } from '../../../api';
+import { Card as CardModel } from '../../../../api';
 
 const card = (uuid: number, value = 5): CardModel => ({ uuid, suit: 0, value });
 
