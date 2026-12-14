@@ -63,10 +63,6 @@ public class ApiUtil {
     return result.stream().map(map -> (String) map.get("id")).toList();
   }
 
-  public static void setCardForPlayer(String playerId, int cardValue) {
-    apiHelper.setCardForPlayer(playerId, cardValue);
-  }
-
   public static void setCardForPlayer(String sessionId, String playerId, int cardValue) {
     apiHelper.setCardForPlayer(sessionId, playerId, cardValue);
   }

@@ -113,10 +113,6 @@ public class ApiCallsHelper {
     return restClient.delete().uri(url).retrieve().toBodilessEntity().getStatusCode().value();
   }
 
-  public void setCardForPlayer(String playerId, int cardValue) {
-    post(baseUrl + "/test/set-card/" + playerId + "/" + cardValue);
-  }
-
   public void setCardForPlayer(String sessionId, String playerId, int cardValue) {
     post(baseUrl + "/test/set-card/" + sessionId + "/" + playerId + "/" + cardValue);
   }
