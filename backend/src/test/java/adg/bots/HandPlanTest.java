@@ -13,7 +13,6 @@ import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,11 +32,6 @@ class HandPlanTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // With a single card there is no order to plan: the plan is just the best move with it, the
   // same one BestMove picks — here which of three pawns to take 8 steps, one of which would land
@@ -114,8 +108,6 @@ class HandPlanTest {
         .map(m -> m.card().getValue())
         .toList();
     assertEquals(List.of(13, 5), order);
-    allInNest.tearDown();
-    nestEngine.getCardsDeck().reset();
   }
 
   // Without "must play if possible" a player may forfeit instead of moving, and when every move

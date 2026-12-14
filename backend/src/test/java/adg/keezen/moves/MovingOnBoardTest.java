@@ -20,7 +20,6 @@ import com.adg.openapi.model.MoveResult;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,11 +39,6 @@ class MovingOnBoardTest {
     TestGames.withPlayers(gameState, 3);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   @Test
   void anAce_bringsAPawnOutOfTheNest_ontoItsStartTile() {

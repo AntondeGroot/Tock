@@ -30,7 +30,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -51,11 +50,6 @@ class LegalMovesTest {
     TestGames.withPlayers(gameState, 4);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   // A plain card moves one pawn its number of steps: one move for each pawn out on the track,
   // and none for the two still waiting in the nest, which only an Ace or a King brings out.
@@ -161,8 +155,6 @@ class LegalMovesTest {
 
       assertEquals(MoveResult.CAN_MAKE_MOVE, response == null ? null : response.getResult(),
           "move " + i + ": " + described(move));
-      fresh.getGameState().tearDown();
-      fresh.getCardsDeck().reset();
     }
   }
 

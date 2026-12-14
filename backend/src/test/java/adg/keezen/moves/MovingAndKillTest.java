@@ -19,7 +19,6 @@ import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,10 +40,6 @@ class MovingAndKillTest {
     TestGames.withPlayers(gameState, 8);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-  }
 
   /**
    * The pawn lands exactly where an opponent's pawn stands: that pawn goes back to its nest, and

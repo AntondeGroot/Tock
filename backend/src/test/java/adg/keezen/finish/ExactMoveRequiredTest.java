@@ -19,7 +19,6 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,11 +49,6 @@ class ExactMoveRequiredTest {
     moveResponse = new MoveResponse();
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   // ── Case 1: forward move blocked by occupied start tile ───────────────────
   // Without exactMoveRequired: pawn hits the blockade and reverses backward.

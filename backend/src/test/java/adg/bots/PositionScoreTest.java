@@ -7,7 +7,6 @@ import adg.keezen.GameState;
 import adg.keezen.TestGames;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,11 +28,6 @@ class PositionScoreTest {
     score = scoreFor(gameState);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    engine.getCardsDeck().reset();
-  }
 
   // Getting pawns home is the game, so a pawn further along is better than the same pawn further
   // back: here one of player 0's pawns stands on tile 9 rather than tile 3 of its own section.
@@ -107,8 +101,6 @@ class PositionScoreTest {
     PawnId teammates = new PawnId("2", 0);
     assertTrue(drop(teamScore, teamGame, onOwnStart, teammates, behindTheStart)
         > drop(teamScore, teamGame, farAway, teammates, behindTheStart));
-    teamGame.tearDown();
-    teamEngine.getCardsDeck().reset();
   }
 
   // Everyone else's progress counts too: an opponent's gain is the bot's loss, and in a team game
@@ -130,8 +122,6 @@ class PositionScoreTest {
     Positions teammateOut = Positions.of(teamGame).with(teammates, new PositionKey("2", 8));
     Positions teammateHome = teammateOut.with(teammates, new PositionKey("2", -1));
     assertTrue(teamScore.of(teammateHome, "0") < teamScore.of(teammateOut, "0"));
-    teamGame.tearDown();
-    teamEngine.getCardsDeck().reset();
   }
 
   // An opponent's pawn within one card of its finish lane may be in next turn, and out of reach

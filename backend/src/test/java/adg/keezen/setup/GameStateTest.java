@@ -8,7 +8,6 @@ import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.Player;
 import java.util.HashSet;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -25,13 +24,8 @@ public class GameStateTest {
     gameState = engine.getGameState();
 
     gameState.stop();
-    gameState.tearDown();
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-  }
 
   @ParameterizedTest
   @ValueSource(ints = {2, 8})

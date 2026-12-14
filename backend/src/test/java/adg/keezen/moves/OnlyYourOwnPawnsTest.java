@@ -16,7 +16,6 @@ import com.adg.openapi.model.MoveRejectionReason;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +36,6 @@ class OnlyYourOwnPawnsTest {
     TestGames.withPlayers(gameState, 3);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   @Test
   void movingAnotherPlayersPawn_isRefused() {

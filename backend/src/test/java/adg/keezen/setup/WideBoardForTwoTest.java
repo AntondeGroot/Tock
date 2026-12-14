@@ -20,7 +20,6 @@ import com.adg.openapi.model.PositionKey;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,11 +43,6 @@ class WideBoardForTwoTest {
     moveResponse = new MoveResponse();
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   /** Seat two players and start, with the option on. No shuffle, so seating order is Ann, Bob. */
   private void startWidenedGameForTwo() {

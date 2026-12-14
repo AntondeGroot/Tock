@@ -20,7 +20,6 @@ import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,11 +41,6 @@ class MovingOnBoardSamePlayerBlockingTest {
     TestGames.withPlayers(gameState, 8);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   /** Nothing moves, and the response shows no walk: a player's own pawns never share a tile. */
   @ParameterizedTest(name = "{0}")

@@ -107,13 +107,6 @@ public class CardsDeckMock implements CardsDeckInterface {
     hands.moveCard(fromPlayerId, toPlayerId, card);
   }
 
-  public void reset() {
-    roundNr = 0;
-    hands.reset();
-    playedSinceDeal.clear();
-    tradedSinceDeal.clear();
-  }
-
   public ArrayList<Card> getPlayedCards() {
     return hands.playedCards();
   }

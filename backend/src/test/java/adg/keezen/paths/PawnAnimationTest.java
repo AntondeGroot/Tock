@@ -22,7 +22,6 @@ import com.adg.openapi.model.Pawn;
 import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.PositionKey;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,11 +48,6 @@ public class PawnAnimationTest {
     TestGames.withPlayers(gameState, 8);
   }
 
-  @AfterEach
-  void tearDown() {
-    gameState.tearDown();
-    cardsDeck.reset();
-  }
 
   /** One pawn alone on an eight-player board. */
   @ParameterizedTest(name = "{0}")
@@ -142,7 +136,6 @@ public class PawnAnimationTest {
   }
 
   private void onAThreePlayerBoard() {
-    gameState.tearDown();
     TestGames.withPlayers(gameState, 3);
   }
 

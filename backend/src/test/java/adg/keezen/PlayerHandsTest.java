@@ -117,15 +117,6 @@ class PlayerHandsTest {
     assertTrue(hands.cardsOf("0").isEmpty(), "player still known, just no cards");
   }
 
-  @Test
-  void reset_clearsEveryHandAndThePile() {
-    hands.giveCard("0", card(1));
-    hands.discard(card(2));
-    hands.reset();
-    assertTrue(hands.cardsOf("0").isEmpty(), "hands cleared");
-    assertTrue(hands.playedCards().isEmpty(), "pile cleared");
-  }
-
   // ── pile across a reshuffle ───────────────────────────────────────────────
   // A reshuffle is dealt in the very request that plays the round's last card. The push it sends
   // is how the other players learn which card that was, so the pile must still list it.
