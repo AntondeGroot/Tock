@@ -25,6 +25,20 @@ public final class TestPawns {
     return place(gameState, new Pawn(playerId, pawnId, tile, nestTile));
   }
 
+  /**
+   * "0#0 0/12; 1#0 1/0": put each pawn on its tile, in {@link BoardNotation}. Empty (null) places
+   * nothing.
+   */
+  public static void place(GameState gameState, String pawnsOnTiles) {
+    if (pawnsOnTiles == null) {
+      return;
+    }
+    for (String pawnOnTile : pawnsOnTiles.split(";")) {
+      String[] parts = pawnOnTile.trim().split(" ");
+      place(gameState, BoardNotation.pawnId(parts[0]), BoardNotation.tile(parts[1]));
+    }
+  }
+
   /** Put {@code pawn} on its current tile. */
   public static Pawn place(GameState gameState, Pawn pawn) {
     gameState.movePawn(pawn);
