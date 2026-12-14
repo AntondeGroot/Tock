@@ -170,10 +170,6 @@ public final class GameState {
     departure.leaveGame(playerId);
   }
 
-  public void forfeitPlayer(String playerId) {
-    departure.forfeit(playerId);
-  }
-
   public void processOnForfeit(String playerId) {
     departure.forfeitAndDiscardHand(playerId);
   }

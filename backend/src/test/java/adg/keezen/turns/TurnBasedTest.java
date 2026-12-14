@@ -254,7 +254,7 @@ class TurnBasedTest {
       switch (playerAndAction[1]) {
         case "plays" -> TestTurns.playATurn(gameState, cardsDeck, player);
         case "plays out" -> TestTurns.playRemainingCards(gameState, cardsDeck, player);
-        case "forfeits" -> gameState.forfeitPlayer(player);
+        case "forfeits" -> gameState.processOnForfeit(player);
         default -> throw new IllegalArgumentException("Unknown step: " + step);
       }
     }
