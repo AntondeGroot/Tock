@@ -29,23 +29,6 @@ public class TestResetController {
     this.botTurnDriver = botTurnDriver;
   }
 
-  @PostMapping("/reset")
-  public void resetGameState() {
-    GameSession gameSession = GameRegistry.getGameOrThrow("123");
-    gameSession.reset();
-  }
-
-  @PostMapping("/set-card/{playerId}/{cardValue}")
-  public void setCardForPlayer(
-      @PathVariable("playerId") String playerId,
-      @PathVariable("cardValue") int cardValue) {
-    GameSession gameSession = GameRegistry.getGameOrThrow("123");
-    // Use cardValue as the UUID so the client can reliably round-trip it back in MoveRequest.
-    // Works for both the real and mock card decks.
-    Card card = new Card().value(cardValue).suit(0).uuid(cardValue);
-    gameSession.getCardsDeck().giveCardToPlayerForTesting(playerId, card);
-  }
-
   @PostMapping("/set-card/{sessionId}/{playerId}/{cardValue}")
   public void setCardForPlayer(
       @PathVariable("sessionId") String sessionId,

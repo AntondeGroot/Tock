@@ -5,10 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
-/**
- * Starts Keezen: with {@code main} on its own, or from Tomcat as a WAR. A test game to play right
- * away comes from a profile, see adg/testing/README.MD.
- */
+/** Starts Keezen: with {@code main} on its own, or from Tomcat as a WAR. */
 @SpringBootApplication(
     scanBasePackages = {
       "adg",

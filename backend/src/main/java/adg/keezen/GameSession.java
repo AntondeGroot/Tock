@@ -74,9 +74,4 @@ public class GameSession {
   public void setLastMoveResponse(MoveResponse lastMoveResponse) {
     this.lastMoveResponse = lastMoveResponse;
   }
-
-  public void reset() {
-    this.gameState.reset();
-    this.lastMoveResponse = null;
-  }
 }
