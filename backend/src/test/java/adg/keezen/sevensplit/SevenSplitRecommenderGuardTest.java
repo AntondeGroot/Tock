@@ -5,7 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import adg.keezen.GameState;
-import adg.processing.SevenSplitRecommender;
+import adg.processing.legal.SevenSplitRecommender;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.Pawn;

@@ -72,6 +72,14 @@ class ArchitectureTest {
       coreDoesNotDependOnItsSubpackages("adg.services");
 
   @ArchTest
+  static final ArchRule processingSubpackagesAreFreeOfCycles =
+      subpackagesAreFreeOfCycles("adg.processing");
+
+  @ArchTest
+  static final ArchRule processingCoreDoesNotDependOnItsSubpackages =
+      coreDoesNotDependOnItsSubpackages("adg.processing");
+
+  @ArchTest
   static final ArchRule trainingSubpackagesAreFreeOfCycles =
       subpackagesAreFreeOfCycles("adg.bots.training");
 

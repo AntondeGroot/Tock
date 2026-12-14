@@ -3,9 +3,9 @@ package adg.bots;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 
 import adg.keezen.GameState;
-import adg.processing.LegalMoves;
-import adg.processing.LegalMoves.LegalMove;
 import adg.processing.MoveDispatch;
+import adg.processing.legal.LegalMoves.LegalMove;
+import adg.processing.legal.LegalMoves;
 import com.adg.openapi.model.Card;
 import java.util.ArrayList;
 import java.util.List;

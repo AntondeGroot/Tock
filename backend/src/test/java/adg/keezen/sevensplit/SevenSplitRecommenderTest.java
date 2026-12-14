@@ -9,7 +9,7 @@ import adg.keezen.GameState;
 import adg.keezen.TestCards;
 import adg.keezen.TestGames;
 import adg.keezen.TestPawns;
-import adg.processing.SevenSplitRecommender;
+import adg.processing.legal.SevenSplitRecommender;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.Pawn;
