@@ -103,9 +103,9 @@ class CardsDeckTest {
   }
 
   // Once a bug dealt too few kings and aces: the three rounds before a reshuffle (5 + 4 + 4 cards)
-  // must hand three players 39 cards with no card dealt twice.
+  // must hand three players every card of their three-suit deck, each exactly once.
   @Test
-  void theThreeRoundsBeforeAReshuffle_dealNoCardTwice() {
+  void theThreeRoundsBeforeAReshuffle_dealEveryCardOfTheDeckOnce() {
     // GIVEN
     TestGames.withPlayers(gameState, 3);
 
@@ -122,9 +122,15 @@ class CardsDeckTest {
     }
 
     // THEN
-    HashSet<Card> cardSet = new HashSet<>(cards);
-    assertEquals(13 * 3, cards.size());
-    assertEquals(13 * 3, cardSet.size());
+    List<String> dealt =
+        cards.stream().map(card -> card.getSuit() + "/" + card.getValue()).sorted().toList();
+    List<String> threeFullSuits = new ArrayList<>();
+    for (int suit = 0; suit < 3; suit++) {
+      for (int value = 1; value <= 13; value++) {
+        threeFullSuits.add(suit + "/" + value);
+      }
+    }
+    assertEquals(threeFullSuits.stream().sorted().toList(), dealt);
   }
 
   @Test
