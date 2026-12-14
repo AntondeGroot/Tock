@@ -1,10 +1,11 @@
-package adg.services;
+package adg.services.sse;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
+import adg.services.api.MovesApiDelegateImpl;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;

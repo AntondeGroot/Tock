@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.api;
 
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
@@ -7,6 +7,8 @@ import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.processing.MoveDispatch;
 import adg.processing.SevenSplitRecommender;
+import adg.services.bots.BotTurnDriver;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.api.MovesApiDelegate;
 import com.adg.openapi.model.MoveRejectionReason;
 import com.adg.openapi.model.MoveRequest;

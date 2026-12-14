@@ -69,7 +69,7 @@
 
   <!-- Spring injects the SseEmitterService singleton by constructor; holding it by reference is the DI pattern, not an exposure -->
   <Match>
-    <Class name="adg.services.TradeApiDelegateImpl"/>
+    <Class name="adg.services.api.TradeApiDelegateImpl"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <!-- PlayerHand.getHand() returns the live list so callers can add/remove cards directly -->
@@ -105,17 +105,17 @@
   </Match>
   <!-- GameStatePush is a serialisation-only DTO; it holds live domain collections by reference intentionally -->
   <Match>
-    <Class name="adg.services.GameStatePush"/>
+    <Class name="adg.services.sse.GameStatePush"/>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
-    <Class name="adg.services.GameStatePush"/>
+    <Class name="adg.services.sse.GameStatePush"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 
   <!-- card/pawn nulls are validated by PawnAndCardSelectionValidation before use -->
   <Match>
-    <Class name="adg.services.MovesApiDelegateImpl"/>
+    <Class name="adg.services.api.MovesApiDelegateImpl"/>
     <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
   </Match>
 
@@ -146,7 +146,7 @@
   </Match>
   <!-- Spring injects the SseEmitterService singleton by constructor, as in TradeApiDelegateImpl -->
   <Match>
-    <Class name="adg.services.BotTurnDriver"/>
+    <Class name="adg.services.bots.BotTurnDriver"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 </FindBugsFilter>

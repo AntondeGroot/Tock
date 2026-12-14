@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.api;
 
 import java.io.Serial;
 import org.springframework.http.HttpStatus;

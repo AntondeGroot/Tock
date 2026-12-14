@@ -263,7 +263,7 @@
         <configuration>
           <excludes>
             <exclude>adg/Application.class</exclude>
-            <exclude>adg/services/TestResetController.class</exclude>
+            <exclude>adg/services/api/TestResetController.class</exclude>
             <exclude>com/adg/openapi/**</exclude>
           </excludes>
         </configuration>

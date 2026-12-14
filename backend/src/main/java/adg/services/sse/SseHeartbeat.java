@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.sse;
 
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;

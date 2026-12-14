@@ -373,7 +373,7 @@ paths:
         `EventSource` ignores; it lets the server notice clients that have gone away.
       operationId: streamGameState
       # x-internal makes openapi-generator SKIP this operation: it is hand-implemented
-      # by adg.services.SseController (returns an SseEmitter, which the generator cannot
+      # by adg.services.sse.SseController (returns an SseEmitter, which the generator cannot
       # model), and generating a controller for it would collide with that route. The
       # operation stays here purely as the documented contract for the realtime stream.
       x-internal: true

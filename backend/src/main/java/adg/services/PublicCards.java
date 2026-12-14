@@ -5,7 +5,7 @@ import com.adg.openapi.model.Card;
 import java.util.List;
 
 /** Public (client-visible) representations of cards, shared by the SSE push and the cards API. */
-final class PublicCards {
+public final class PublicCards {
 
   private PublicCards() {}
 
@@ -15,7 +15,7 @@ final class PublicCards {
   }
 
   /** The public ids of every card played so far, in play order. */
-  static List<String> playedIds(CardsDeckInterface deck) {
+  public static List<String> playedIds(CardsDeckInterface deck) {
     return deck.getPlayedCards().stream().map(PublicCards::id).toList();
   }
 }

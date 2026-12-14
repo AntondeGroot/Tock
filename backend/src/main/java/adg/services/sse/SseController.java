@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.sse;
 
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;

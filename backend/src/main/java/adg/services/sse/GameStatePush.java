@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.sse;
 
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
