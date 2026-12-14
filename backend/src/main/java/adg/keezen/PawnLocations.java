@@ -75,13 +75,6 @@ class PawnLocations {
     return created;
   }
 
-  /** Send every pawn back to its nest, keeping the same pawn objects (used by a round reset). */
-  void resetAllToNest() {
-    for (Pawn pawn : pawns.get()) {
-      pawn.setCurrentTileId(pawn.getNestTileId());
-    }
-  }
-
   /** Take every one of this player's pawns off the board — they have left the game for good. */
   void removeAllFor(String playerId) {
     pawns.get().removeIf(pawn -> playerId.equals(pawn.getPlayerId()));

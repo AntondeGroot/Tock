@@ -105,17 +105,6 @@ public final class GameState {
     tradeManager.clearPending();
   }
 
-  public void reset() {
-    winners.clear();
-    roster.clearPlaces();
-    pawnLocations.resetAllToNest();
-    resetActivePlayers();
-    resetCards();
-    turnOrder.resetToFirstPlayer();
-    tradeManager.clearPending();
-    version.incrementAndGet();
-  }
-
   public void tearDown() {
     pawns = new ArrayList<>();
     players.clear();
@@ -146,11 +135,6 @@ public final class GameState {
   // ── Reset helpers ─────────────────────────────────────────────────────────
 
 
-
-  private void resetCards() {
-    cardsDeck.reset();
-    initializeCards();
-  }
 
   // ── Player management ─────────────────────────────────────────────────────
 
@@ -199,10 +183,6 @@ public final class GameState {
 
   public void processOnForfeit(String playerId) {
     departure.forfeitAndDiscardHand(playerId);
-  }
-
-  public void resetActivePlayers() {
-    turnOrder.resetActivePlayers();
   }
 
   /** Whether every person at the table has left: bots never leave, and do not count. */
