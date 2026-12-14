@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * The players' hands plus the shared discard pile — the card storage both the real
- * {@link CardsDeck} and the {@link CardsDeckMock} keep. The decks differ only in how they build
+ * {@link CardsDeck} and the tests' CardsDeckMock keep. The decks differ only in how they build
  * and deal a deck; everything about holding, playing, trading and forfeiting cards lives here.
  */
 class PlayerHands {

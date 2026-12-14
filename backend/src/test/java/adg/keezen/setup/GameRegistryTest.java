@@ -28,36 +28,6 @@ class GameRegistryTest {
     created.clear();
   }
 
-  // ── createNewGame() ───────────────────────────────────────────────────────
-
-  @Test
-  void createNewGame_returnsNonNullId() {
-    String id = track(GameRegistry.createNewGame());
-    assertNotNull(id);
-    assertFalse(id.isBlank());
-  }
-
-  @Test
-  void createNewGame_createdGameIsRetrievable() {
-    String id = track(GameRegistry.createNewGame());
-    assertNotNull(GameRegistry.getGame(id));
-  }
-
-  // ── createNewGame(sessionId) ──────────────────────────────────────────────
-
-  @Test
-  void createNewGame_withSessionId_storesUnderThatId() {
-    String id = track(UUID.randomUUID().toString());
-    GameRegistry.createNewGame(id);
-    assertNotNull(GameRegistry.getGame(id));
-  }
-
-  @Test
-  void createNewGame_withSessionId_returnsProvidedId() {
-    String id = UUID.randomUUID().toString();
-    assertEquals(id, track(GameRegistry.createNewGame(id)));
-  }
-
   // ── createNewGame(sessionId, roomName, maxPlayers) ────────────────────────
 
   @Test
@@ -81,21 +51,6 @@ class GameRegistryTest {
     boolean found = GameRegistry.getAllGames().stream()
         .anyMatch(g -> id.equals(g.getId()) && "MyRoom".equals(g.getRoomName()));
     assertTrue(found, "Newly created game should appear in getAllGames with the correct room name");
-  }
-
-  // ── createTestGame ────────────────────────────────────────────────────────
-
-  @Test
-  void createTestGame_storesGame() {
-    String id = track(UUID.randomUUID().toString());
-    GameRegistry.createTestGame(id);
-    assertNotNull(GameRegistry.getGame(id));
-  }
-
-  @Test
-  void createTestGame_returnsProvidedId() {
-    String id = UUID.randomUUID().toString();
-    assertEquals(id, track(GameRegistry.createTestGame(id)));
   }
 
   // ── getGame ───────────────────────────────────────────────────────────────
@@ -152,7 +107,7 @@ class GameRegistryTest {
   @Test
   void removeGame_gameIsNoLongerAccessible() {
     String id = UUID.randomUUID().toString();
-    GameRegistry.createNewGame(id);
+    GameRegistry.createNewGame(id, "ToDelete", 3);
     GameRegistry.removeGame(id);
     assertNull(GameRegistry.getGame(id));
   }
