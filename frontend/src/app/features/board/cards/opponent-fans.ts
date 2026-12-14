@@ -7,7 +7,7 @@ import {
   opponentsClockwise,
 } from '../geometry/board-geometry';
 import { countBadgeSpot } from '../geometry/count-badge';
-import { parseCard } from './played-card';
+import { parseCard } from './face/played-card';
 import { Player } from '../../../api';
 import { CountBadgeVM, projectCountBadges } from '../board-view';
 

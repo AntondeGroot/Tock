@@ -50,7 +50,7 @@ import { postTradeAction } from './trade/trade-actions';
 import { MoveSelection } from './selection/move-selection';
 import { teammateCaptureTiles } from './selection/teammate-capture';
 import { pawnKey } from './pawn/pawn-key';
-import { SpecialCards } from './cards/special-cards';
+import { SpecialCards } from './cards/face/special-cards';
 import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
 import { CardHints } from '../card-hints/card-hints.service';
@@ -62,9 +62,9 @@ import { TeamHandoff } from '../team-handoff/team-handoff.service';
 import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
 import { allPawnsHome, teammateOf } from './selection/team-control';
 import { TransitionSounds } from './feedback/transition-sounds';
-import { RoundCardsAnimator } from './cards/round-cards-animator';
-import { parseCard } from './cards/played-card';
-import { compactFace } from './cards/compact-face';
+import { RoundCardsAnimator } from './cards/round/round-cards-animator';
+import { parseCard } from './cards/face/played-card';
+import { compactFace } from './cards/face/compact-face';
 
 @Component({
   selector: 'app-board',

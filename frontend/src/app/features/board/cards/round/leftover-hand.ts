@@ -1,5 +1,5 @@
 import { WritableSignal } from '@angular/core';
-import { Card as CardModel } from '../../../api';
+import { Card as CardModel } from '../../../../api';
 
 /**
  * The viewer's hand right after they win. The push empties it at once — the card played, and the

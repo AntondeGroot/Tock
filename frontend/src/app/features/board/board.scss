@@ -538,7 +538,7 @@
 }
 
 // Large board: the compact card face, drawn over the card's own front. Only what the card does,
-// large, in its middle: a number, or an icon for the Jack and the King (cards/compact-face.ts).
+// large, in its middle: a number, or an icon for the Jack and the King (cards/face/compact-face.ts).
 // Sized to the card (cqw: the card is its own container).
 .compact-card {
   position: absolute;
