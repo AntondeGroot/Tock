@@ -1,8 +1,8 @@
-package adg.bots.training;
+package adg.bots.training.page;
 
-import static adg.bots.training.ChartFrame.format;
+import static adg.bots.training.page.ChartFrame.format;
 
-import adg.bots.training.TrainingStats.Measurement;
+import adg.bots.training.page.TrainingStats.Measurement;
 import java.nio.file.Path;
 import java.util.List;
 

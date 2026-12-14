@@ -1,5 +1,6 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
+import adg.bots.training.BotTrainer;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.InstantSource;

@@ -1,7 +1,9 @@
-package adg.bots.training;
+package adg.bots.training.page;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import adg.bots.training.ProgressLog;
+import adg.bots.training.Yardstick;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

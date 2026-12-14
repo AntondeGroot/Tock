@@ -1,8 +1,12 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import adg.bots.BotWeights;
 import adg.bots.TrainedWeights;
 import adg.bots.training.BotTrainer.Generation;
+import adg.bots.training.BotTrainer;
+import adg.bots.training.ProgressLog;
+import adg.bots.training.TrainingState;
+import adg.bots.training.Yardstick;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;

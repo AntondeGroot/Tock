@@ -1,4 +1,4 @@
-package adg.bots.training;
+package adg.bots.training.page;
 
 import java.util.ArrayList;
 import java.util.List;

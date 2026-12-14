@@ -1,6 +1,7 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import adg.bots.BotWeights;
+import adg.bots.training.BotTrainer;
 import java.util.SplittableRandom;
 
 /**

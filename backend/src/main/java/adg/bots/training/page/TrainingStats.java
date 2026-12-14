@@ -1,5 +1,8 @@
-package adg.bots.training;
+package adg.bots.training.page;
 
+import adg.bots.training.CsvFile;
+import adg.bots.training.ProgressLog;
+import adg.bots.training.Yardstick;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;

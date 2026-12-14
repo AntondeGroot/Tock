@@ -57,23 +57,27 @@ class ArchitectureTest {
   static final ArchRule featurePackagesAreFreeOfCycles =
       slices().matching("adg.(*)..").should().beFreeOfCycles();
 
-  /** The same within the web layer: api, sse and bots depend on each other one way only. */
-  @ArchTest
-  static final ArchRule servicesPackagesAreFreeOfCycles =
-      slices().matching("adg.services.(*)..").should().beFreeOfCycles();
-
   /**
-   * What sits directly in adg.services is shared by its subpackages, so it must not depend back on
-   * any of them. Like the root rule below, this closes the gap the slice rule cannot see.
+   * The same inside a package that is split into subpackages around a shared core: the
+   * subpackages depend on each other one way only, and the classes directly in the package are
+   * shared by the subpackages, so they must not depend back on any of them. The slice rule cannot
+   * see those core classes (like the root rule below), hence the second rule.
    */
   @ArchTest
-  static final ArchRule sharedServicesDoNotDependOnTheirSubpackages =
-      noClasses()
-          .that()
-          .resideInAPackage("adg.services")
-          .should()
-          .dependOnClassesThat()
-          .resideInAPackage("adg.services.*..");
+  static final ArchRule servicesSubpackagesAreFreeOfCycles =
+      subpackagesAreFreeOfCycles("adg.services");
+
+  @ArchTest
+  static final ArchRule servicesCoreDoesNotDependOnItsSubpackages =
+      coreDoesNotDependOnItsSubpackages("adg.services");
+
+  @ArchTest
+  static final ArchRule trainingSubpackagesAreFreeOfCycles =
+      subpackagesAreFreeOfCycles("adg.bots.training");
+
+  @ArchTest
+  static final ArchRule trainingCoreDoesNotDependOnItsSubpackages =
+      coreDoesNotDependOnItsSubpackages("adg.bots.training");
 
   /**
    * The root package composes the application (entry point, servlet filters); feature packages
@@ -91,4 +95,17 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAPackage("adg");
+
+  private static ArchRule subpackagesAreFreeOfCycles(String pkg) {
+    return slices().matching(pkg + ".(*)..").should().beFreeOfCycles();
+  }
+
+  private static ArchRule coreDoesNotDependOnItsSubpackages(String pkg) {
+    return noClasses()
+        .that()
+        .resideInAPackage(pkg)
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage(pkg + ".*..");
+  }
 }

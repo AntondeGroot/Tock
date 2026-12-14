@@ -1,6 +1,6 @@
 package adg.services.preview;
 
-import adg.bots.training.TrainingPage;
+import adg.bots.training.page.TrainingPage;
 import java.nio.file.Path;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;

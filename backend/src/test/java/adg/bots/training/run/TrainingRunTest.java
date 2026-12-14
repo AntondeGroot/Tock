@@ -1,4 +1,4 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.bots.BotWeights;
 import adg.bots.TrainedWeights;
 import adg.bots.training.BotTrainer.Outcome;
+import adg.bots.training.BotTrainer;
+import adg.bots.training.TrainingState;
 import java.io.IOException;
 import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
