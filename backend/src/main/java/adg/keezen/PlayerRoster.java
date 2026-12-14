@@ -103,13 +103,6 @@ class PlayerRoster {
     return players.stream().filter(p -> !PlayerStatus.isPlaceholder(p)).toList();
   }
 
-  /** Clear every player's finishing place, so a new round starts with nobody home. */
-  void clearPlaces() {
-    for (Player player : players) {
-      player.setPlace(-1);
-    }
-  }
-
   ArrayList<String> activePlayerIds() {
     return players.stream()
         .filter(Player::getIsActive)

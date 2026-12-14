@@ -8,9 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TestGames;
-import com.adg.openapi.model.Pawn;
-import com.adg.openapi.model.PawnId;
-import com.adg.openapi.model.PositionKey;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,11 +48,8 @@ class GameStateLifecycleTest {
   }
 
   @Test
-  void startAndReset_putTheFirstSeatOnTurnAsTheSolePlayerToMove() {
+  void start_putsTheFirstSeatOnTurnAsTheSolePlayerToMove() {
     // setUp already started the game — verify start() left the first seat on turn and playing.
-    assertFirstSeatIsSolePlayerToMove();
-
-    gameState.reset();
     assertFirstSeatIsSolePlayerToMove();
   }
 
@@ -88,24 +82,5 @@ class GameStateLifecycleTest {
         .orElseThrow()
         .getIsPlaying();
     return playing != null && playing;
-  }
-
-  @Test
-  void resetReturnsPawnsToTheirNestAndBumpsTheVersion() {
-    gameState.start();
-    Pawn onBoard = gameState.getPawns().getFirst();
-    PawnId id = onBoard.getPawnId();
-    PositionKey nest = onBoard.getNestTileId();
-
-    // move the pawn off its nest, then reset
-    gameState.movePawn(new Pawn(onBoard.getPlayerId(), id, new PositionKey(onBoard.getPlayerId(), 5), nest));
-    assertNotEquals(nest, gameState.getPawn(id).getCurrentTileId());
-    long versionBefore = gameState.getVersion();
-
-    gameState.reset();
-
-    assertEquals(nest, gameState.getPawn(id).getCurrentTileId()); // resetPawnPositions ran
-    assertTrue(gameState.getVersion() > versionBefore); // version bumped
-    assertFalse(gameState.getActivePlayers().isEmpty()); // active players rebuilt
   }
 }
