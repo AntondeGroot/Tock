@@ -12,7 +12,6 @@ import adg.keezen.TestTurns;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,11 +33,6 @@ class TurnBasedTest {
     cardsDeck = engine.getCardsDeck();
 
     TestGames.withPlayers(gameState, 3);
-  }
-
-  @AfterEach
-  void tearDown() {
-    gameState.stop();
   }
 
   // ── Forfeiting ────────────────────────────────────────────────────────────
