@@ -1,13 +1,11 @@
 # Test games
 
 `Application` starts without any game. To have a game "123" with three players ready to play,
-start it with one of these profiles:
+start it with the profile `realCardDeck` (`TestGameInitializer_RealCards`):
 
-- `realCardDeck`: a normal game (`TestGameInitializer_RealCards`).
-- `mockedCardDeck`: every player always holds all 13 cards, which can be played any number of
-  times (`TestGameInitializer_MockedCards`).
+`java -jar backend/target/tock-exec.war --spring.profiles.active=realCardDeck`
 
-For example: `java -jar backend/target/tock-exec.war --spring.profiles.active=mockedCardDeck`
+The API tests start it that way too: before each test, `/test/reset` resets that game.
 
 The Playwright tests and the Lighthouse audit use the `test` profile instead, which enables the
 `/test` hooks they seed their own games with.
