@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.api;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;

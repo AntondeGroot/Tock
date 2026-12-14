@@ -1,8 +1,11 @@
-package adg.services;
+package adg.services.api;
 
 import adg.keezen.CardsDeckInterface;
 import adg.keezen.GameSession;
 import adg.processing.ForfeitDispatch;
+import adg.services.PublicCards;
+import adg.services.bots.BotTurnDriver;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.api.CardsApiDelegate;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.CardResponse;

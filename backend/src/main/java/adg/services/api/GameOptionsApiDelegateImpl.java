@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.api;
 
 import adg.keezen.GameOptionTranslations;
 import adg.keezen.KeezenGameOptions;

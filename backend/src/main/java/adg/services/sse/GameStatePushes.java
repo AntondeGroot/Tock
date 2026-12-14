@@ -1,9 +1,10 @@
-package adg.services;
+package adg.services.sse;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TradeRequest;
 import adg.processing.MoveAvailabilityChecker;
+import adg.services.PublicCards;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.Trade;
 import java.util.List;

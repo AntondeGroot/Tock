@@ -1,19 +1,22 @@
-package adg.services;
+package adg.services.api;
 
-import java.util.UUID;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.KeezenGameOptions;
+import adg.services.GameFinishedCallback;
+import adg.services.bots.BotTurnDriver;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.api.GamesApiDelegate;
 import com.adg.openapi.model.GameCreatedResponse;
 import com.adg.openapi.model.GameInfo;
 import com.adg.openapi.model.NewGameRequest;
 import com.adg.openapi.model.Player;
-import com.adg.openapi.model.StartGameRequest;
 import com.adg.openapi.model.PlayerAddedResponse;
+import com.adg.openapi.model.StartGameRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

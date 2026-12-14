@@ -2,7 +2,7 @@ package adg;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import adg.services.CardsApiDelegateImpl;
+import adg.services.api.CardsApiDelegateImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;

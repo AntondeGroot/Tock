@@ -1,6 +1,7 @@
-package adg.services;
+package adg.services.sse;
 
 import adg.keezen.GameSession;
+import adg.services.GameFinishedCallback;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.util.Map;

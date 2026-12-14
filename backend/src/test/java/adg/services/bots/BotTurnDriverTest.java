@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.bots;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +17,7 @@ import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.KeezenGameOptions;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResult;
 import com.adg.openapi.model.Pawn;

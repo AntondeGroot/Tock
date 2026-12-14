@@ -1,7 +1,9 @@
-package adg.services;
+package adg.services.api;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.services.bots.BotTurnDriver;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.api.TradeApiDelegate;
 import com.adg.openapi.model.TradeAction;
 import org.springframework.http.ResponseEntity;

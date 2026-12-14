@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.bots;
 
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
@@ -14,6 +14,7 @@ import adg.keezen.GameState;
 import adg.processing.ForfeitDispatch;
 import adg.processing.LegalMoves.LegalMove;
 import adg.processing.MoveDispatch;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
 import jakarta.annotation.PreDestroy;

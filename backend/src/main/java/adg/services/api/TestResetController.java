@@ -1,7 +1,8 @@
-package adg.services;
+package adg.services.api;
 
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
+import adg.services.bots.BotTurnDriver;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.PositionKey;
 import java.util.ArrayList;

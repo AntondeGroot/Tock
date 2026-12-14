@@ -1,4 +1,4 @@
-package adg.services;
+package adg.services.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.services.bots.BotTurnDriver;
+import adg.services.sse.SseEmitterService;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.TradeAction;
@@ -54,13 +56,13 @@ class TradeApiTest {
     var response = delegate.teamTrade("trade-req", action(TradeAction.ActionEnum.REQUEST, "0", null));
     assertEquals(HttpStatus.OK, response.getStatusCode());
 
-    var push = GameStatePushes.forPlayer(session, "2", false);
+    var push = pushes.buildPush(session, "2", false);
     assertNotNull(push.getTrade(), "the teammate's snapshot shows the pending trade");
     assertEquals("0", push.getTrade().getRequesterId());
     assertEquals("2", push.getTrade().getTeammateId());
 
     // The other team (players 1 & 3) neither sees this trade nor is blocked from opening their own.
-    var otherTeamPush = GameStatePushes.forPlayer(session, "1", false);
+    var otherTeamPush = pushes.buildPush(session, "1", false);
     assertNull(otherTeamPush.getTrade(), "the other team does not see team A's trade");
     assertTrue(otherTeamPush.isCanRequestTrade(), "the other team is not blocked from trading");
     GameRegistry.removeGame("trade-req");
