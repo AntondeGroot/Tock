@@ -14,7 +14,7 @@ import java.util.Map;
  * A CSV file that a training run adds lines to. The header is written only when the file is new,
  * so a run resumed after a restart carries on in the same file. Read back by {@link #rows}.
  */
-final class CsvFile {
+public final class CsvFile {
 
   private final Path file;
   private final String header;
@@ -42,7 +42,7 @@ final class CsvFile {
    * The lines of a CSV file, each as column name to value; none while there is no file yet. A line
    * the trainer is still writing — fewer values than the header has names — is left out.
    */
-  static List<Map<String, String>> rows(Path file) {
+  public static List<Map<String, String>> rows(Path file) {
     if (!Files.exists(file)) return List.of();
     List<String> lines;
     try {

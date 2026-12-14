@@ -1,9 +1,10 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.bots.BotWeights;
+import adg.bots.training.BotTrainer;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 

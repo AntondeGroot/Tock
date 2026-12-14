@@ -1,4 +1,4 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

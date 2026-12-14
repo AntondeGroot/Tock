@@ -1,8 +1,8 @@
-package adg.bots.training;
+package adg.bots.training.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import adg.bots.training.TrainBots.Options;
+import adg.bots.training.run.TrainBots.Options;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
