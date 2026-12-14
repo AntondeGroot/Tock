@@ -81,7 +81,7 @@ class ExactMoveRequiredTest {
     PawnId moverId = pawnId(mover);
     Card card = TestCards.add(cardsDeck, Integer.parseInt(moverId.getPlayerId()), steps);
     Pawn pawn = TestPawns.place(gameState, moverId, tile(from));
-    placeOthers(others);
+    TestPawns.place(gameState, others);
 
     // WHEN
     ProcessOnMove.process(gameState, TestMoves.move(pawn, card), moveResponse);
@@ -109,7 +109,7 @@ class ExactMoveRequiredTest {
     PawnId moverId = pawnId(mover);
     Card card = TestCards.add(cardsDeck, Integer.parseInt(moverId.getPlayerId()), steps);
     Pawn pawn = TestPawns.place(gameState, moverId, tile(from));
-    placeOthers(others);
+    TestPawns.place(gameState, others);
 
     // WHEN
     ProcessOnMove.process(gameState, TestMoves.move(pawn, card), moveResponse);
@@ -200,14 +200,5 @@ class ExactMoveRequiredTest {
     assertEquals(CANNOT_MAKE_MOVE, moveResponse.getResult());
     assertEquals(new PositionKey("1", 17), gameState.getPawn(pawn1).getCurrentTileId());
     assertEquals(new PositionKey("0", 4), gameState.getPawn(pawn2).getCurrentTileId());
-  }
-
-  /** "1#1 1/16; 1#2 1/15": put each pawn on its tile. Empty means no other pawns. */
-  private void placeOthers(String others) {
-    if (others == null) return;
-    for (String pawnOnTile : others.split(";")) {
-      String[] parts = pawnOnTile.trim().split(" ");
-      TestPawns.place(gameState, pawnId(parts[0]), tile(parts[1]));
-    }
   }
 }
