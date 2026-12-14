@@ -20,7 +20,7 @@ public class SpringAppSuiteExtension implements BeforeAllCallback {
     private boolean started = false;
 
     private SpringAppResource() {
-      SpringAppTestHelper.startRealApp(); // or startRealApp()
+      SpringAppTestHelper.startApp();
       started = true;
     }
 
