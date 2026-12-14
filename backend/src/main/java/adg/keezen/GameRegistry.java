@@ -18,27 +18,11 @@ public class GameRegistry {
   /** Held while a game is created under a free room name; private, so no other code can take it. */
   private static final Object CREATE_BY_NAME_LOCK = new Object();
 
-  // Create a new game, returns the new game ID
-  public static String createNewGame() {
-    String sessionId = java.util.UUID.randomUUID().toString();
-    games.put(sessionId, new GameSession());
-    return sessionId;
-  }
-
-  /***
-   * For testing purposes
-   * @param sessionID
-   * @return
-   */
-  public static String createNewGame(String sessionID) {
-    games.put(sessionID, new GameSession(sessionID));
-    return sessionID;
-  }
-
-  /***
-   * For testing purposes
-   * @param sessionID
-   * @return
+  /**
+   * Create a game under {@code sessionID}, whatever its room name: the preview scenarios use it, and
+   * tests. Players create games through {@link #createIfNameFree}, which keeps room names apart.
+   *
+   * @return {@code sessionID}
    */
   public static String createNewGame(String sessionID, String roomName, Integer maxPlayers) {
     games.put(sessionID, new GameSession(sessionID, roomName, maxPlayers));
@@ -66,13 +50,6 @@ public class GameRegistry {
 
   private static boolean isWaitingUnder(GameSession game, String roomName) {
     return roomName.equals(game.getRoomName()) && !game.getGameState().hasStarted();
-  }
-
-  public static String createTestGame(String sessionID) {
-    int animationSpeed = 100;
-    GameSession session = new GameSession(new CardsDeckMock(), animationSpeed);
-    games.put(sessionID, session);
-    return sessionID;
   }
 
   // Get an existing game by ID

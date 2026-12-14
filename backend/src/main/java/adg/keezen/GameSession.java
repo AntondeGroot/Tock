@@ -42,11 +42,6 @@ public class GameSession {
     this(UUID.randomUUID().toString(), "", DEFAULT_MAX_PLAYERS, cardsDeck);
   }
 
-  public GameSession(CardsDeckInterface cardsDeck, int animationSpeed) {
-    this(UUID.randomUUID().toString(), "", DEFAULT_MAX_PLAYERS, cardsDeck);
-    this.gameState.setAnimationSpeed(animationSpeed);
-  }
-
   public GameState getGameState() {
     return gameState;
   }

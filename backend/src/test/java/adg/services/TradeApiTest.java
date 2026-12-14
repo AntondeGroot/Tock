@@ -30,7 +30,7 @@ class TradeApiTest {
 
   /** A started 4-player team+trade game where player 0 holds OFFERED and its teammate 2 holds a King. */
   private GameSession teamTradeGame(String sessionId) {
-    GameRegistry.createTestGame(sessionId);
+    GameRegistry.createNewGame(sessionId, "trade", 4);
     GameSession session = GameRegistry.getGame(sessionId);
     GameState gs = session.getGameState();
     gs.setTeamPlay(true);

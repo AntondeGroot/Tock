@@ -31,6 +31,8 @@ class GameLockFilterTest {
 
   private static final String GAME = "game-lock-filter-test";
   private static final String OTHER_GAME = "game-lock-filter-test-other";
+  private static final String ROOM = "lock filter";
+  private static final int MAX_PLAYERS = 2;
 
   private final GameLockFilter filter = new GameLockFilter();
 
@@ -66,7 +68,7 @@ class GameLockFilterTest {
   // for a game must not reach the handler until the first has left it.
   @Test
   void aSecondRequestForTheSameGame_waitsUntilTheFirstIsDone() throws Exception {
-    GameRegistry.createNewGame(GAME);
+    GameRegistry.createNewGame(GAME, ROOM, MAX_PLAYERS);
     CountDownLatch firstInside = new CountDownLatch(1);
     CountDownLatch releaseFirst = new CountDownLatch(1);
     CountDownLatch secondInside = new CountDownLatch(1);
@@ -90,8 +92,8 @@ class GameLockFilterTest {
   // The lock is per game: a slow move in one game must not hold up the players of another.
   @Test
   void requestsForDifferentGames_runSideBySide() throws Exception {
-    GameRegistry.createNewGame(GAME);
-    GameRegistry.createNewGame(OTHER_GAME);
+    GameRegistry.createNewGame(GAME, ROOM, MAX_PLAYERS);
+    GameRegistry.createNewGame(OTHER_GAME, ROOM, MAX_PLAYERS);
     CountDownLatch firstInside = new CountDownLatch(1);
     CountDownLatch releaseFirst = new CountDownLatch(1);
     CountDownLatch otherInside = new CountDownLatch(1);
@@ -130,7 +132,7 @@ class GameLockFilterTest {
   // request for that game would hang, and the game would freeze for everyone.
   @Test
   void theGameIsFreedAgain_whenARequestFails() throws Exception {
-    GameRegistry.createNewGame(GAME);
+    GameRegistry.createNewGame(GAME, ROOM, MAX_PLAYERS);
     CountDownLatch nextInside = new CountDownLatch(1);
 
     // GIVEN a request whose handler throws
@@ -153,7 +155,7 @@ class GameLockFilterTest {
   @ParameterizedTest
   @MethodSource("specPathsNamingAGame")
   void everyEndpointNamingAGame_waitsForThatGamesLock(String specPath) throws Exception {
-    GameRegistry.createNewGame(GAME);
+    GameRegistry.createNewGame(GAME, ROOM, MAX_PLAYERS);
     GameSession game = GameRegistry.getGameOrThrow(GAME);
     String path = specPath.replace("{sessionId}", GAME).replaceAll("\\{[^}]+}", "p1");
     CountDownLatch inside = new CountDownLatch(1);
