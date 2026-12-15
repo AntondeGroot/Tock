@@ -16,7 +16,6 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class SimultaneousRequests {
 
-  private static final String BASE_URL = "http://localhost:4200";
   private static final HttpClient CLIENT =
       HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
 
@@ -44,7 +43,7 @@ public final class SimultaneousRequests {
    * leaves that many connections open, for the real requests to go out on side by side.
    */
   private static void openConnections(int count) {
-    HttpRequest listGames = HttpRequest.newBuilder(URI.create(BASE_URL + "/games")).build();
+    HttpRequest listGames = HttpRequest.newBuilder(URI.create(SpringAppTestHelper.baseUrl() + "/games")).build();
     statuses(Collections.nCopies(count, listGames));
   }
 
@@ -55,13 +54,13 @@ public final class SimultaneousRequests {
   }
 
   public static HttpRequest postRequest(String path, String json) {
-    return HttpRequest.newBuilder(URI.create(BASE_URL + path))
+    return HttpRequest.newBuilder(URI.create(SpringAppTestHelper.baseUrl() + path))
         .header("Content-Type", "application/json")
         .POST(BodyPublishers.ofString(json))
         .build();
   }
 
   public static HttpRequest deleteRequest(String path) {
-    return HttpRequest.newBuilder(URI.create(BASE_URL + path)).DELETE().build();
+    return HttpRequest.newBuilder(URI.create(SpringAppTestHelper.baseUrl() + path)).DELETE().build();
   }
 }

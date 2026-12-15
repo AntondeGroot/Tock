@@ -3,9 +3,10 @@ package adg.keezen.api;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import adg.keezen.api.support.ApiUtil;
 import adg.keezen.api.support.ApiCallsHelper;
 import adg.keezen.api.support.ApiTestBase;
+import adg.keezen.api.support.ApiUtil;
+import adg.keezen.api.support.SpringAppTestHelper;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -128,7 +129,7 @@ public class GameStreamClosingTest extends ApiTestBase {
    */
   private static CompletableFuture<List<String>> readStreamUntilItEnds(
       String sessionId, String playerId, CountDownLatch firstStateReceived) {
-    String url = "http://localhost:4200/gamestates/" + sessionId + "/" + playerId + "/stream";
+    String url = SpringAppTestHelper.baseUrl() + "/gamestates/" + sessionId + "/" + playerId + "/stream";
     return CompletableFuture.supplyAsync(() -> {
       List<String> lines = new ArrayList<>();
       try {
