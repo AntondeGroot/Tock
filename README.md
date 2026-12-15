@@ -137,6 +137,44 @@ location /keezen/ {
 Locally (`java -jar`, `mvn spring-boot:run`) the backend still serves at the root on port 4200, and
 local dev/tests run at the root too (default base-href `/` → `basePath()` returns `''`).
 
+## Spring Boot vs Quarkus, JVM vs native
+
+In December 2026 the backend was ported to Quarkus 3.40 as a proof of concept, to see what it would take
+and what it would gain. The port works, with all of its 693 tests green, but was not merged. Both versions
+were also compiled to a native executable with GraalVM CE 25.
+
+| | Spring JVM | Spring native | Quarkus JVM | Quarkus native |
+|---|---|---|---|---|
+| Cold start, to first response | 1.62 s | 0.18 s | 0.87 s | **0.11 s** |
+| Memory at rest | 270 MB | 77 MB | 143 MB | **31 MB** |
+| Memory after load | 405 MB | 82 MB | 423 MB | **61 MB** |
+| Memory after load, 256 MB heap | 310 MB | 82 MB | 273 MB | **61 MB** |
+| Requests/s, game state | 29k | 6.9k | **55k** | 45k |
+| Requests/s, player cards | 34k | 14k | **66k** | 61k |
+| Requests/s, check a move | 24k | 8.7k | **39k** | 35k |
+| p99 latency, game state | 0.6 ms | 2.1 ms | **0.3 ms** | **0.3 ms** |
+| On disk | 22.5 MB + Java (294 MB) | 68.3 MB | 25.4 MB + Java (294 MB) | **54.6 MB** |
+| Build (`clean package`) | **6.0 s** | 95 s | 11.1 s | 81 s |
+| Build + all tests (`clean verify`) | **41.6 s** | – | 50.7 s | – |
+| Runs in the Pi's shared Tomcat | yes | no | no | no |
+
+Medians on one Mac (M-series, 12 cores), runs alternating between the variants: 15 cold starts and
+5 load rounds each (`hey`, 8 connections, 30 s per endpoint after a 15 s warm-up, then 1,000 new games);
+JVM builds 5 times, native builds 3 times. Every response was a 200. A native executable needs no Java
+installed; the JVM versions share one installed Java.
+
+**What the Quarkus port took** (about 60 files, all in the web layer, build and tests; the game itself is
+untouched):
+- the OpenAPI generator from `spring` to `jaxrs-spec`, and `ResponseEntity` → `Response` in every endpoint;
+- the live game stream from Spring's `SseEmitter` to Quarkus's `SseEventSink`;
+- the per-game lock from a servlet filter around every request to an interceptor that each endpoint has
+  to opt into with `@GameLocked` — the one change that makes the code easier to get wrong;
+- the API tests from a self-started Spring app to `@QuarkusTest`.
+
+**What native took on top:** for Quarkus, `@RegisterForReflection` on the generated models (two lines of
+generator config). For Spring, a jar instead of a WAR, Tomcat bundled, the GraalVM native plugin, and
+reflection metadata recorded by running the app once with GraalVM's tracing agent.
+
 ## Built with
 - Angular (TypeScript) — the frontend UI
 - Spring Boot — the backend and game engine
