@@ -8,6 +8,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 public class SpringAppTestHelper {
 
   private static ConfigurableApplicationContext context;
+  private static int port;
 
   /** Start the app once for the whole run; later calls find it already running. */
   public static synchronized void startApp() {
@@ -20,8 +21,18 @@ public class SpringAppTestHelper {
     // so the hooks don't exist there.
     app.setAdditionalProfiles("test");
     // Bots play at once in tests: no pause for people to follow.
-    app.setDefaultProperties(Map.of("server.port", "4200", "keezen.bots.pause-ms", "0"));
-    context = app.run();
+    app.setDefaultProperties(Map.of("keezen.bots.pause-ms", "0"));
+    // Port 0: the system picks a free port, so a test run never clashes with a deploy or e2e
+    // backend on 4200, nor with a second test run. A command-line argument, because a default
+    // property would lose to the port in application.yaml.
+    context = app.run("--server.port=0");
+    port = Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
+  }
+
+  /** Where the test app answers, e.g. "http://localhost:54321"; starts it if it is not running. */
+  public static synchronized String baseUrl() {
+    startApp();
+    return "http://localhost:" + port;
   }
 
   public static synchronized void stopApp() {

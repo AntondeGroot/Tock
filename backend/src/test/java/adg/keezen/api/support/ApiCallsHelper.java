@@ -16,7 +16,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class ApiCallsHelper {
 
   private final RestClient restClient;
-  private final String baseUrl = "http://localhost:4200";
+  private final String baseUrl = SpringAppTestHelper.baseUrl();
 
   private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE =
       new ParameterizedTypeReference<>() {};

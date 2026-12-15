@@ -42,8 +42,12 @@ mvn -pl backend -am -Penv-angular -DskipTests clean package
 # Angular E2E (Playwright) gate. Playwright serves the UI itself (ng serve on :4300) but
 # needs a backend with the API + /test seeding hooks on :4200 — so run the WAR we just
 # built there, run the suite against it, then shut it down. A failure aborts the deploy
-# (set -e) before anything is uploaded. (`mvn clean verify` above already needs :4200 free,
-# so it is free here too.)
+# (set -e) before anything is uploaded.
+# Something else on :4200 would answer instead of this backend, so stop if the port is taken.
+if lsof -nP -iTCP:4200 -sTCP:LISTEN > /dev/null; then
+  echo "❌ Port 4200 is in use; stop what runs there and deploy again."
+  exit 1
+fi
 echo "🎭 Starting the E2E backend for the README images and Angular E2E (Playwright)..."
 E2E_WAR=backend/target/tock-exec.war
 java -jar "$E2E_WAR" --server.port=4200 --spring.profiles.active=test > /tmp/keezen-e2e-backend.log 2>&1 &

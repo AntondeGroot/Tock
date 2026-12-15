@@ -21,20 +21,6 @@
     <maven.compiler.release>21</maven.compiler.release>
   </properties>
 
-  <dependencyManagement>
-    <dependencies>
-      <!-- Gatling 3.16 needs Netty 4.2, the Spring Boot BOM pins 4.1. Only Gatling uses Netty here
-           (test scope), so this changes nothing for the app itself. -->
-      <dependency>
-        <groupId>io.netty</groupId>
-        <artifactId>netty-bom</artifactId>
-        <version>4.2.21.Final</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
-
   <dependencies>
     <!-- Spring Boot backend -->
     <dependency>
@@ -172,6 +158,20 @@
           <!-- Keep the plain WAR as the main artifact; the runnable, deployable
                WAR is attached with the 'exec' classifier. -->
           <classifier>exec</classifier>
+          <!-- See the maven-war-plugin below: no Netty in the WAR. -->
+          <excludeGroupIds>io.netty</excludeGroupIds>
+        </configuration>
+      </plugin>
+
+      <!-- Netty is only here for the Gatling load tests (test scope), but the netty-bom that
+           Spring Boot imports gives part of it runtime scope, which would ship 23 jars (9 MB) in
+           the WAR. The app runs on Tomcat and needs none of them. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.5.1</version>
+        <configuration>
+          <packagingExcludes>WEB-INF/lib/netty-*.jar</packagingExcludes>
         </configuration>
       </plugin>
 
