@@ -12,16 +12,16 @@ cd "$(dirname "$0")"
 
 source ./pi-target.sh
 SCP="$SCP -q"
-DIR=/opt/keezen-trainer
+DIR=/opt/tock-trainer
 LOCAL=runs/latest
 
 
-STATE=$($SSH "systemctl is-active keezen-trainer" || true)
+STATE=$($SSH "systemctl is-active tock-trainer" || true)
 case "$STATE" in
   active) echo "⏳ Training is running." ;;
   activating) echo "🔁 The trainer stopped unexpectedly and restarts within a minute (it carries on where it was)." ;;
   failed) echo "❌ The trainer failed. Its last log lines:"
-          $SSH "journalctl -u keezen-trainer -n 30 --no-pager" ;;
+          $SSH "journalctl -u tock-trainer -n 30 --no-pager" ;;
   *) if $SSH "test -f $DIR/report.txt"; then echo "🏁 Training has finished."
      else echo "💤 No training is running."; fi ;;
 esac

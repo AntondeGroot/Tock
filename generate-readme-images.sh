@@ -66,7 +66,7 @@ trap cleanup EXIT
 if curl -sf "$BACKEND_URL/game-options" >/dev/null 2>&1; then
   echo "♻️  Reusing the backend already running on $BACKEND_URL"
 else
-  LOG="$(mktemp -t keezen-backend)"
+  LOG="$(mktemp -t tock-backend)"
   echo "🚀 Booting the backend on $BACKEND_URL (profile: test) — log: $LOG"
   # -Denv=dev skips the env-prod app unpack: the browser loads Angular from ng serve, not from the
   # backend's static resources. Same invocation the e2e CI job uses, plus fork=false so the app runs

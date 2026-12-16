@@ -82,7 +82,7 @@ export class PlayerList {
       medal: announced.has(p.id ?? '') ? (MEDALS[p.place ?? -1] ?? '') : '',
       // Profile pics are served by GameRoom at the site ROOT (nginx `location /` → :4100),
       // not by the Keezen backend — so this is a root-absolute URL, NOT basePath-prefixed
-      // (a /keezen/… URL would hit the Keezen backend, which has no profile-pic endpoint).
+      // (a /tock/… URL would hit the Tock backend, which has no profile-pic endpoint).
       avatar: p.profilePic ? `/profile-pic/${p.profilePic}` : null,
       initial: (p.name?.trim()?.[0] ?? '?').toUpperCase(),
     }));

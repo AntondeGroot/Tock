@@ -119,15 +119,16 @@ API to the backend on 4200.
 ## Deploying to Raspberry Pi
 
 Run `./deploy.sh` to build the Angular app, package it into the server WAR (`env-angular`),
-and deploy it as `keezen.war` into the shared Tomcat on the Pi. Tomcat is installed by the
+and deploy it as `tock.war` into the shared Tomcat on the Pi. Tomcat is installed by the
 GameRoom project (`setup-tomcat.sh`); this repo drops the WAR in and installs its own nginx route,
-`ops/nginx-route.conf`, as `/etc/nginx/app-routes/keezen.conf`, which GameRoom's site includes.
+`ops/nginx-route.conf`, as `/etc/nginx/app-routes/tock.conf`, which GameRoom's site includes.
 
-**The app is reached at `/keezen` end to end.** The Angular build sets `base-href=/keezen/`, and
+**The app is reached at `/tock` end to end.** The Angular build sets `base-href=/tock/`, and
 the app derives the prefix from `<base href>` at runtime (`basePath()` in `src/app/base-path.ts`)
-so the browser requests `/keezen/games`, `/keezen/gamestates/…/stream`, `/keezen/study-icon.svg`,
-etc. Tomcat serves `keezen.war` at context path `/keezen`, so the route forwards the prefix unchanged
-(`proxy_pass http://127.0.0.1:8090/keezen/`).
+so the browser requests `/tock/games`, `/tock/gamestates/…/stream`, `/tock/study-icon.svg`,
+etc. Tomcat serves `tock.war` at context path `/tock`, so the route forwards the prefix unchanged
+(`proxy_pass http://127.0.0.1:8090/tock/`).
+It used to be served at `/keezen`; the route sends old links there to the same page under `/tock`.
 
 Locally (`java -jar`, `mvn spring-boot:run`) the backend still serves at the root on port 4200, and
 local dev/tests run at the root too (default base-href `/` → `basePath()` returns `''`).

@@ -12,7 +12,7 @@
   </parent>
 
   <artifactId>backend</artifactId>
-  <!-- Deployed into the shared Tomcat on the Pi (provisioned by the GameRoom project) as keezen.war.
+  <!-- Deployed into the shared Tomcat on the Pi (provisioned by the GameRoom project) as tock.war.
        The 'exec' WAR below is what ships: Tomcat ignores its WEB-INF/lib-provided, and unlike the
        plain WAR it leaves out devtools. It still runs with java -jar for local use and the E2E gate. -->
   <packaging>war</packaging>

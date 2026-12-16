@@ -7,9 +7,9 @@
 #
 # A new run starts from the previous run's best measured weights (play-weights.json, what games
 # play with), or else from the weights it ended with, so the runs add up. The previous run's files
-# are kept on the Pi in /opt/keezen-trainer/runs/<date>/. play-weights.json also stays where it is,
+# are kept on the Pi in /opt/tock-trainer/runs/<date>/. play-weights.json also stays where it is,
 # so games keep playing with it until the new run measures better.
-# Follow it with bot-training/check.sh, or live: ssh my-pi journalctl -u keezen-trainer -f
+# Follow it with bot-training/check.sh, or live: ssh my-pi journalctl -u tock-trainer -f
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,19 +37,19 @@ YARDSTICK_DEALS=200
 # about half the quick matches between nearly equal bots are won by luck alone.
 CONFIRM_DEALS=200
 
-DIR=/opt/keezen-trainer
+DIR=/opt/tock-trainer
 
 echo "🔌 Checking SSH to the Pi..."
 source bot-training/pi-target.sh
 
-if $SSH "systemctl is-active --quiet keezen-trainer"; then
+if $SSH "systemctl is-active --quiet tock-trainer"; then
   if ! $REPLACE; then
     echo "⏳ A training run is still going. Check it with bot-training/check.sh,"
     echo "   or stop it and start anew with: $0 $DURATION --replace"
     exit 1
   fi
   echo "🛑 Stopping the run that is still going (its progress so far is kept)..."
-  $SSH "sudo systemctl stop keezen-trainer"
+  $SSH "sudo systemctl stop tock-trainer"
 fi
 
 echo "🔨 Building the trainer (no tests: run them with mvn verify first if the code changed)..."
@@ -60,7 +60,7 @@ trap 'rm -rf "$WORK"' EXIT
   && tar czf trainer.tgz WEB-INF )
 
 echo "📦 Copying it to the Pi..."
-$SCP "$WORK/trainer.tgz" bot-training/keezen-trainer.service "$TARGET:/home/ubuntu/"
+$SCP "$WORK/trainer.tgz" bot-training/tock-trainer.service "$TARGET:/home/ubuntu/"
 
 echo "🗂️  Putting the previous run aside and installing..."
 $SSH "set -e
@@ -83,17 +83,17 @@ $SSH "set -e
   rm -rf app && mkdir app && tar xzf /home/ubuntu/trainer.tgz -C app && rm /home/ubuntu/trainer.tgz
   printf 'DURATION=%s\nDEALS=%s\nTHREADS=%s\nYARDSTICK_EVERY=%s\nYARDSTICK_DEALS=%s\nCONFIRM_DEALS=%s\nSTART_FROM=%s\n' \
     $DURATION $DEALS $THREADS $YARDSTICK_EVERY $YARDSTICK_DEALS $CONFIRM_DEALS \"\$START_FROM\" > run.env
-  sed \"s|@JAVA@|\$(command -v java)|\" /home/ubuntu/keezen-trainer.service \
-    | sudo tee /etc/systemd/system/keezen-trainer.service > /dev/null
-  rm /home/ubuntu/keezen-trainer.service
+  sed \"s|@JAVA@|\$(command -v java)|\" /home/ubuntu/tock-trainer.service \
+    | sudo tee /etc/systemd/system/tock-trainer.service > /dev/null
+  rm /home/ubuntu/tock-trainer.service
   sudo systemctl daemon-reload
-  sudo systemctl enable --now keezen-trainer"
+  sudo systemctl enable --now tock-trainer"
 
 sleep 5
-if $SSH "systemctl is-active --quiet keezen-trainer"; then
+if $SSH "systemctl is-active --quiet tock-trainer"; then
   echo "✅ Training for $DURATION. Check on it with: bot-training/check.sh"
 else
   echo "❌ The trainer did not stay up. Its last log lines:"
-  $SSH "journalctl -u keezen-trainer -n 30 --no-pager"
+  $SSH "journalctl -u tock-trainer -n 30 --no-pager"
   exit 1
 fi
