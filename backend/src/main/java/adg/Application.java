@@ -4,8 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.context.annotation.ImportRuntimeHints;
 
 /** Starts Keezen: with {@code main} on its own, or from Tomcat as a WAR. */
+@ImportRuntimeHints(NativeImageHints.class)
 @SpringBootApplication(
     scanBasePackages = {
       "adg",

@@ -5,11 +5,13 @@
 id: tock
 # Only a fallback: the game room asks the game for its name in the player's language (/game-name).
 name: Tock
-# Where the game room calls the game itself: Tomcat directly, at the WAR's context path.
-baseUrl: http://localhost:8090/tock
+# Where the game room calls the game itself, not through nginx: in Tomcat or on its own port, as
+# the Pi runs it; deploy.sh fills it in.
+baseUrl: "@UPSTREAM@/tock"
 # Through nginx, so the game is only offered when its route works too.
 healthUrl: http://localhost:80/tock/
-# The Tomcat the WAR runs in, whose journal the admin logs page reads; deploy.sh fills it in.
-unit: "@TOMCAT_UNIT@"
+# The systemd unit whose journal the admin logs page reads: the Tomcat the WAR runs in, or Tock's
+# own; deploy.sh fills it in.
+unit: "@UNIT@"
 minPlayers: 1
 maxPlayers: 8

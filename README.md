@@ -119,17 +119,26 @@ API to the backend on 4200.
 ## Deploying to Raspberry Pi
 
 Run `./deploy.sh` to build the Angular app, package it into the server WAR (`env-angular`),
-and deploy it as `tock.war` into the shared Tomcat on the Pi. Tomcat is installed by the
-GameRoom project (`setup-tomcat.sh`); this repo drops the WAR in and installs its own nginx route,
-`ops/nginx-route.conf`, as `/etc/nginx/app-routes/tock.conf`, which GameRoom's site includes.
+and deploy it to the Pi, in one of two ways. The Pi says which in `/opt/gameroom/runtime`, chosen
+with the GameRoom project's `choose-runtime.sh` (`ops/runtime/`):
+
+- **`jvm`:** as `tock.war` into the shared Tomcat. Tomcat is installed by the GameRoom project
+  (`setup-tomcat.sh`); this repo drops the WAR in.
+- **`native`:** as a native image, a program that needs no Java and far less memory, so the games
+  fit on a Pi with 1 GB of RAM. It runs as `tock.service` on port 4200. The image is built on this
+  computer, in a Linux container (`ops/native-build/`, needs Docker), never on the Pi: building one
+  takes several GB of RAM.
+
+Either way it installs its own nginx route, `ops/nginx-route.conf`, as
+`/etc/nginx/app-routes/tock.conf`, which GameRoom's site includes.
 It also lists the game in the game room: `ops/gameroom-entry.yaml` goes to
 `/opt/gameroom/games.d/tock.yaml`, which the game room reads without a restart.
 
 **The app is reached at `/tock` end to end.** The Angular build sets `base-href=/tock/`, and
 the app derives the prefix from `<base href>` at runtime (`basePath()` in `src/app/base-path.ts`)
 so the browser requests `/tock/games`, `/tock/gamestates/…/stream`, `/tock/study-icon.svg`,
-etc. Tomcat serves `tock.war` at context path `/tock`, so the route forwards the prefix unchanged
-(`proxy_pass http://127.0.0.1:8090/tock/`).
+etc. Tomcat serves `tock.war` at context path `/tock`, and the native image serves at `/tock` too,
+so the route forwards the prefix unchanged (`proxy_pass http://127.0.0.1:8090/tock/` in Tomcat).
 It used to be served at `/keezen`; the route sends old links there to the same page under `/tock`.
 
 Locally (`java -jar`, `mvn spring-boot:run`) the backend still serves at the root on port 4200, and
