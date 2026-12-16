@@ -1,0 +1,15 @@
+# Tock's entry in the game room's list of games, installed by deploy.sh as
+# /opt/gameroom/games.d/tock.yaml. The game room (GWT_GameRoom) reads that folder again whenever a
+# file in it changes, so listing, moving or renaming the game needs no change to the game room.
+# The fields are those of an entry in the game room's games.yaml.
+id: tock
+# Only a fallback: the game room asks the game for its name in the player's language (/game-name).
+name: Tock
+# Where the game room calls the game itself: Tomcat directly, at the WAR's context path.
+baseUrl: http://localhost:8090/tock
+# Through nginx, so the game is only offered when its route works too.
+healthUrl: http://localhost:80/tock/
+# The Tomcat the WAR runs in, whose journal the admin logs page reads; deploy.sh fills it in.
+unit: "@TOMCAT_UNIT@"
+minPlayers: 1
+maxPlayers: 8

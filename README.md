@@ -122,6 +122,8 @@ Run `./deploy.sh` to build the Angular app, package it into the server WAR (`env
 and deploy it as `tock.war` into the shared Tomcat on the Pi. Tomcat is installed by the
 GameRoom project (`setup-tomcat.sh`); this repo drops the WAR in and installs its own nginx route,
 `ops/nginx-route.conf`, as `/etc/nginx/app-routes/tock.conf`, which GameRoom's site includes.
+It also lists the game in the game room: `ops/gameroom-entry.yaml` goes to
+`/opt/gameroom/games.d/tock.yaml`, which the game room reads without a restart.
 
 **The app is reached at `/tock` end to end.** The Angular build sets `base-href=/tock/`, and
 the app derives the prefix from `<base href>` at runtime (`basePath()` in `src/app/base-path.ts`)
