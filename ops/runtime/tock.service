@@ -1,0 +1,17 @@
+# Tock as a native image on the Pi, installed by deploy.sh as /etc/systemd/system/tock.service when
+# the Pi runs its games as native images (/opt/gameroom/runtime says native; see
+# GWT_GameRoom/choose-runtime.sh). Then the game needs no Java and no Tomcat: /opt/tock/tock-native
+# is the whole of it, served at /tock on its own port, as the WAR is in Tomcat. It reads the same
+# /opt/tock/application-override.yaml, and logs to the journal (journalctl -u tock).
+[Unit]
+Description=Tock
+After=network.target
+
+[Service]
+User=ubuntu
+ExecStart=/opt/tock/tock-native -Xmx@HEAP@ --server.port=@PORT@ --server.servlet.context-path=/tock
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

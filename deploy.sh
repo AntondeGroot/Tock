@@ -20,6 +20,28 @@ if ! ssh -i ~/.ssh/pi_deploy_key -o ConnectTimeout=10 -o BatchMode=yes "$TARGET"
   exit 1
 fi
 
+# How the Pi runs its games, chosen with GWT_GameRoom/choose-runtime.sh: jvm puts the WAR in the
+# shared Tomcat, native runs Tock as a native image of its own (ops/runtime/). Checked now, so a
+# missing Docker for the native build stops the deploy before the long build and test run.
+source ops/runtime/tomcat.sh
+source ops/runtime/native.sh
+RUNTIME=$($SSH "cat /opt/gameroom/runtime 2>/dev/null || echo jvm")
+case "$RUNTIME" in
+  jvm)
+    echo "☕ The Pi runs its games on Java: Tock goes into Tomcat."
+    UPSTREAM=$TOMCAT_URL UNIT=$TOMCAT_UNIT ;;
+  native)
+    echo "🪶 The Pi runs its games as native images: Tock is built as one."
+    if ! docker info > /dev/null 2>&1; then
+      echo "❌ The native image is built in Docker, which isn't running. Start Docker Desktop and deploy again."
+      exit 1
+    fi
+    UPSTREAM=$NATIVE_URL UNIT=$NATIVE_UNIT ;;
+  *)
+    echo "❌ /opt/gameroom/runtime on $TARGET says '$RUNTIME', not jvm or native. Run GWT_GameRoom/choose-runtime.sh."
+    exit 1 ;;
+esac
+
 echo "🔨 Building and running all backend tests..."
 mvn clean verify
 
@@ -85,18 +107,15 @@ echo "🎭 Running the full Angular E2E suite..."
 ( cd frontend && npm run e2e )
 kill "$E2E_BACKEND_PID" 2>/dev/null; E2E_BACKEND_PID=""; trap - EXIT
 
-# Tomcat itself is provisioned by the GameRoom project (setup-tomcat.sh); this script only drops
-# the WAR in. tock.war is served at /tock, the prefix the Angular app is built for.
-# The Tomcat that setup-tomcat.sh installs: its unit name is also the name of its folders. Keep it
-# in step with GameRoom: an old version's folders stay behind after an upgrade, so dropping the WAR
-# there succeeds, but nothing serves it.
-TOMCAT=tomcat11
-WEBAPPS=/var/lib/$TOMCAT/webapps
-TOMCAT_URL=http://127.0.0.1:8090
-LOG_FILE=/var/log/$TOMCAT/tock.log
+if [ "$RUNTIME" = native ]; then
+  # The same code the tests just passed with on Java, compiled for the Pi. A few minutes.
+  echo "🧱 Building the native image (in Docker)..."
+  ./ops/native-build/build.sh
+fi
+
 TRAINER_DIR=/opt/tock-trainer
 
-if ! $SSH "systemctl is-active --quiet $TOMCAT && test -d $WEBAPPS"; then
+if [ "$RUNTIME" = jvm ] && ! tomcat_is_running; then
   echo "❌ $TOMCAT is not running on $TARGET. Run ./setup-tomcat.sh in the GameRoom project first."
   exit 1
 fi
@@ -124,13 +143,17 @@ fi
 [ -d /opt/keezen-trainer ] && [ ! -e $TRAINER_DIR ] && sudo mv /opt/keezen-trainer $TRAINER_DIR
 rm -f /home/ubuntu/tock-trainer.service"
 
-# Written every deploy. Tomcat's unit only lets the JVM write under /var/log/$TOMCAT, and a file
-# of its own keeps Tock's log apart from the other apps sharing Tomcat's console.
+# Written every deploy. In Tomcat, Tock logs to a file of its own (see ops/runtime/tomcat.sh); as a
+# native image it logs to its own journal, so no file.
 echo "⚙️  Writing application override config..."
-$SSH "sudo mkdir -p /opt/tock && sudo tee /opt/tock/application-override.yaml > /dev/null << 'EOF'
-logging:
+LOGGING=""
+if [ "$RUNTIME" = jvm ]; then
+  LOGGING="logging:
   file:
-    name: $LOG_FILE
+    name: $TOMCAT_LOG_FILE"
+fi
+$SSH "sudo mkdir -p /opt/tock && sudo tee /opt/tock/application-override.yaml > /dev/null << 'EOF'
+$LOGGING
 keezen:
   bots:
     # Published by the bot trainer (bot-training/) while it runs: the bots play with the best
@@ -140,26 +163,11 @@ keezen:
     training-dir: $TRAINER_DIR
 EOF"
 
-echo "📦 Uploading..."
-$SCP backend/target/tock-exec.war $TARGET:/home/ubuntu/tock.war
-
-echo "🚀 Deploying to Tomcat..."
-# One-time migration: the game used to be keezen.war, at /keezen. Undeploy it first: two copies of
-# the game don't fit in Tomcat's heap next to the other games. Its route is replaced further down.
-$SSH "sudo rm -f $WEBAPPS/keezen.war"
-# Copy under a name Tomcat ignores, then rename: a same-filesystem mv is atomic, so Tomcat never
-# picks up a half-written WAR. Its autodeployer notices the new file and redeploys the app.
-$SSH "sudo install -o tomcat -g tomcat -m 644 /home/ubuntu/tock.war $WEBAPPS/.tock.war.tmp \
-  && sudo mv $WEBAPPS/.tock.war.tmp $WEBAPPS/tock.war && rm /home/ubuntu/tock.war"
-
-# The exploded dir is recreated on redeploy, so 'newer than the WAR' rules out the old version
-# still answering; then wait until Spring has started and serves the API.
-$SSH "for i in \$(seq 1 90); do
-  if [ $WEBAPPS/tock -nt $WEBAPPS/tock.war ] && curl -sf -o /dev/null $TOMCAT_URL/tock/game-options; then exit 0; fi
-  sleep 2
-done
-echo '❌ Tock did not come up in Tomcat. See $LOG_FILE and journalctl -u $TOMCAT.'
-exit 1"
+if [ "$RUNTIME" = native ]; then
+  install_native
+else
+  install_in_tomcat
+fi
 
 echo "🔀 Installing nginx route..."
 # The route is a file of its own in app-routes/, included from GameRoom's site, so GameRoom needs no
@@ -172,7 +180,7 @@ ROUTES_DIR=/etc/nginx/app-routes
 ROUTE_CONF=$ROUTES_DIR/tock.conf
 OLD_ROUTE_CONF=$ROUTES_DIR/keezen.conf
 NGINX_SITE=/etc/nginx/sites-enabled/gameroom
-$SCP ops/nginx-route.conf "$TARGET:/home/ubuntu/tock-route.conf"
+sed "s|@UPSTREAM@|$UPSTREAM|" ops/nginx-route.conf | $SSH "cat > /home/ubuntu/tock-route.conf"
 $SSH "
 set -e
 if ! grep -q 'include $ROUTES_DIR/\*.conf;' $NGINX_SITE; then
@@ -198,8 +206,18 @@ echo "🎲 Listing the game in the game room..."
 # its route, so the room never offers a game that isn't there. Written under a name the game room
 # ignores and then renamed, so it never reads half a file.
 GAMES_DIR=/opt/gameroom/games.d
-sed "s|@TOMCAT_UNIT@|$TOMCAT.service|" ops/gameroom-entry.yaml | $SSH "sudo mkdir -p $GAMES_DIR \
+sed -e "s|@UPSTREAM@|$UPSTREAM|" -e "s|@UNIT@|$UNIT|" ops/gameroom-entry.yaml | $SSH "sudo mkdir -p $GAMES_DIR \
   && sudo tee $GAMES_DIR/.tock.yaml.tmp > /dev/null && sudo mv $GAMES_DIR/.tock.yaml.tmp $GAMES_DIR/tock.yaml"
+
+# Only now that the route and the game room point at the new one: switching never leaves the game
+# unreachable. Does nothing when the game already ran this way.
+if [ "$RUNTIME" = native ]; then
+  echo "🧹 Undeploying Tock from Tomcat, if it is there..."
+  remove_from_tomcat
+else
+  echo "🧹 Removing Tock's native image, if there is one..."
+  remove_native
+fi
 
 echo "🧹 Removing what was left of the Keezen names..."
 # One-time migration, now that /tock answers: the old override config. Tomcat removes the exploded
