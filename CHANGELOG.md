@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.1.0](https://github.com/AntondeGroot/Tock/compare/v3.0.1...v3.1.0) (2026-12-16)
+
+
+### Features
+
+* **deploy:** install Keezen's nginx route in app-routes instead of r… ([fd2be91](https://github.com/AntondeGroot/Tock/commit/fd2be917f2e416d28105c0a08b29c260f635c398))
+* **deploy:** install Keezen's nginx route in app-routes instead of relying on GameRoom's site ([bcf0ead](https://github.com/AntondeGroot/Tock/commit/bcf0ead0f1c2451c17f6eaa9033e28ef4f169f04))
+* **deploy:** list the game in the game room through /opt/gameroom/ga… ([604f670](https://github.com/AntondeGroot/Tock/commit/604f67067ff6c617d95fc0dadd794db552c22256))
+* **deploy:** list the game in the game room through /opt/gameroom/games.d ([6fd2d75](https://github.com/AntondeGroot/Tock/commit/6fd2d756c2dbd6abbb32a833b82b35f299281b58))
+* **deploy:** serve the game as Tock at /tock, and redirect old /keez… ([4978070](https://github.com/AntondeGroot/Tock/commit/49780705d9605dab2e413e5da78bebc84caabb33))
+* **deploy:** serve the game as Tock at /tock, and redirect old /keezen links there ([56964b0](https://github.com/AntondeGroot/Tock/commit/56964b00275fc67433e8add93b01811cacb69a01))
+
+
+### Bug Fixes
+
+* ship the WAR without Gatling's Netty (33 → 22 MB), and run the A… ([89ec578](https://github.com/AntondeGroot/Tock/commit/89ec578c21b556ecb3ae52f7d0c96bb3a7b88e0e))
+* ship the WAR without Gatling's Netty (33 → 22 MB), and run the API tests on a free port instead of 4200 ([51c42bd](https://github.com/AntondeGroot/Tock/commit/51c42bd25166f30bd82bcef2b515a17d2b4a0f57))
+
 ## [3.0.1](https://github.com/AntondeGroot/Tock/compare/v3.0.0...v3.0.1) (2026-12-13)
 
 
