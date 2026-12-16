@@ -120,19 +120,14 @@ API to the backend on 4200.
 
 Run `./deploy.sh` to build the Angular app, package it into the server WAR (`env-angular`),
 and deploy it as `keezen.war` into the shared Tomcat on the Pi. Tomcat is installed by the
-GameRoom project (`setup-tomcat.sh`); this repo only drops the WAR in.
+GameRoom project (`setup-tomcat.sh`); this repo drops the WAR in and installs its own nginx route,
+`ops/nginx-route.conf`, as `/etc/nginx/app-routes/keezen.conf`, which GameRoom's site includes.
 
 **The app is reached at `/keezen` end to end.** The Angular build sets `base-href=/keezen/`, and
 the app derives the prefix from `<base href>` at runtime (`basePath()` in `src/app/base-path.ts`)
 so the browser requests `/keezen/games`, `/keezen/gamestates/…/stream`, `/keezen/study-icon.svg`,
-etc. Tomcat serves `keezen.war` at context path `/keezen`, so nginx forwards the prefix unchanged:
-
-```nginx
-location /keezen/ {
-  proxy_pass http://127.0.0.1:8090/keezen/;
-  proxy_set_header Host $host;
-}
-```
+etc. Tomcat serves `keezen.war` at context path `/keezen`, so the route forwards the prefix unchanged
+(`proxy_pass http://127.0.0.1:8090/keezen/`).
 
 Locally (`java -jar`, `mvn spring-boot:run`) the backend still serves at the root on port 4200, and
 local dev/tests run at the root too (default base-href `/` → `basePath()` returns `''`).
