@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>Usage:
  * <ol>
- *   <li>Navigate to /keezen/preview to see the scenario list.
+ *   <li>Navigate to /tock/preview to see the scenario list.
  *   <li>Click a scenario to create a fresh game session and choose which player to open as.
  *   <li>Open multiple browser tabs for multi-player testing.
  * </ol>

@@ -42,11 +42,11 @@ class GameLockFilterTest {
     GameRegistry.removeGame(OTHER_GAME);
   }
 
-  /** A request as it reaches the app on the Pi: under the /keezen context path. */
+  /** A request as it reaches the app on the Pi: under the /tock context path. */
   private static HttpServletRequest request(String path) {
     HttpServletRequest request = mock(HttpServletRequest.class);
-    when(request.getContextPath()).thenReturn("/keezen");
-    when(request.getRequestURI()).thenReturn("/keezen" + path);
+    when(request.getContextPath()).thenReturn("/tock");
+    when(request.getRequestURI()).thenReturn("/tock" + path);
     return request;
   }
 

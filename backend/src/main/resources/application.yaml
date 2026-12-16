@@ -11,7 +11,7 @@ spring:
     name: tock
   config:
     import:
-      - "optional:file:/opt/keezen/application-override.yaml"
+      - "optional:file:/opt/tock/application-override.yaml"
 
   devtools:
     restart:

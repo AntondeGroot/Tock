@@ -27,14 +27,14 @@ echo "🧬 Running mutation tests..."
 mvn -pl backend pitest:mutationCoverage
 
 # The Angular app is now what we deploy (see env-angular). ng build hashes asset
-# filenames, so the old GWT ?v= cache-stamping is no longer needed. Served under /keezen:
-# base-href=/keezen/ makes the browser request /keezen/* (bundles + the API/SSE/asset URLs
-# the app builds from <base href> via basePath()). On the Pi the app is keezen.war in the
-# shared Tomcat, whose context path /keezen is that same prefix; nginx forwards it unchanged.
+# filenames, so the old GWT ?v= cache-stamping is no longer needed. Served under /tock:
+# base-href=/tock/ makes the browser request /tock/* (bundles + the API/SSE/asset URLs
+# the app builds from <base href> via basePath()). On the Pi the app is tock.war in the
+# shared Tomcat, whose context path /tock is that same prefix; nginx forwards it unchanged.
 echo "🅰️  Testing + building the Angular app..."
 # Angular unit/component tests (vitest) run headless; a failure aborts the deploy (set -e).
 # Then build. (Java/GWT tests already ran above via `mvn clean verify`.)
-( cd frontend && npm ci && CI=1 npx ng test --watch=false && npm run build -- --base-href=/keezen/ )
+( cd frontend && npm ci && CI=1 npx ng test --watch=false && npm run build -- --base-href=/tock/ )
 
 echo "📦 Packaging the server to serve the Angular app (env-angular; no GWT unpack)..."
 mvn -pl backend -am -Penv-angular -DskipTests clean package
@@ -50,13 +50,13 @@ if lsof -nP -iTCP:4200 -sTCP:LISTEN > /dev/null; then
 fi
 echo "🎭 Starting the E2E backend for the README images and Angular E2E (Playwright)..."
 E2E_WAR=backend/target/tock-exec.war
-java -jar "$E2E_WAR" --server.port=4200 --spring.profiles.active=test > /tmp/keezen-e2e-backend.log 2>&1 &
+java -jar "$E2E_WAR" --server.port=4200 --spring.profiles.active=test > /tmp/tock-e2e-backend.log 2>&1 &
 E2E_BACKEND_PID=$!
 trap '[ -n "${E2E_BACKEND_PID:-}" ] && kill "$E2E_BACKEND_PID" 2>/dev/null' EXIT
 echo "   waiting for the E2E backend on :4200..."
 for i in $(seq 1 60); do curl -sf http://localhost:4200/game-options >/dev/null 2>&1 && break; sleep 2; done
 curl -sf http://localhost:4200/game-options >/dev/null 2>&1 || {
-  echo "❌ E2E backend failed to start"; tail -n 80 /tmp/keezen-e2e-backend.log; exit 1; }
+  echo "❌ E2E backend failed to start"; tail -n 80 /tmp/tock-e2e-backend.log; exit 1; }
 ( cd frontend && npx playwright install chromium >/dev/null 2>&1 )
 
 # README images gate, against the same backend. The generator retakes the README screenshots, the
@@ -86,24 +86,48 @@ echo "🎭 Running the full Angular E2E suite..."
 kill "$E2E_BACKEND_PID" 2>/dev/null; E2E_BACKEND_PID=""; trap - EXIT
 
 # Tomcat itself is provisioned by the GameRoom project (setup-tomcat.sh); this script only drops
-# the WAR in. keezen.war is served at /keezen, the prefix the Angular app is built for.
+# the WAR in. tock.war is served at /tock, the prefix the Angular app is built for.
 # The Tomcat that setup-tomcat.sh installs: its unit name is also the name of its folders. Keep it
 # in step with GameRoom: an old version's folders stay behind after an upgrade, so dropping the WAR
 # there succeeds, but nothing serves it.
 TOMCAT=tomcat11
 WEBAPPS=/var/lib/$TOMCAT/webapps
 TOMCAT_URL=http://127.0.0.1:8090
-LOG_FILE=/var/log/$TOMCAT/keezen.log
+LOG_FILE=/var/log/$TOMCAT/tock.log
+TRAINER_DIR=/opt/tock-trainer
 
 if ! $SSH "systemctl is-active --quiet $TOMCAT && test -d $WEBAPPS"; then
   echo "❌ $TOMCAT is not running on $TARGET. Run ./setup-tomcat.sh in the GameRoom project first."
   exit 1
 fi
 
+echo "🚚 Moving the bot trainer from its Keezen names to its Tock ones..."
+# One-time migration: the trainer's service and folder were named keezen-trainer. Its folder holds
+# the weights the bots play with, so it moves along, and a run that was going carries on from its
+# state.json under the new name. Does nothing once the move is done.
+$SCP bot-training/tock-trainer.service "$TARGET:/home/ubuntu/"
+$SSH "
+set -e
+OLD_UNIT=/etc/systemd/system/keezen-trainer.service
+if [ -f \$OLD_UNIT ]; then
+  WAS_ENABLED=false; systemctl is-enabled --quiet keezen-trainer && WAS_ENABLED=true
+  WAS_RUNNING=false; systemctl is-active --quiet keezen-trainer && WAS_RUNNING=true
+  sudo systemctl disable --now keezen-trainer
+  sudo rm \$OLD_UNIT
+  [ -d /opt/keezen-trainer ] && [ ! -e $TRAINER_DIR ] && sudo mv /opt/keezen-trainer $TRAINER_DIR
+  sed \"s|@JAVA@|\$(command -v java)|\" /home/ubuntu/tock-trainer.service \
+    | sudo tee /etc/systemd/system/tock-trainer.service > /dev/null
+  sudo systemctl daemon-reload
+  \$WAS_ENABLED && sudo systemctl enable tock-trainer
+  \$WAS_RUNNING && sudo systemctl start tock-trainer
+fi
+[ -d /opt/keezen-trainer ] && [ ! -e $TRAINER_DIR ] && sudo mv /opt/keezen-trainer $TRAINER_DIR
+rm -f /home/ubuntu/tock-trainer.service"
+
 # Written every deploy. Tomcat's unit only lets the JVM write under /var/log/$TOMCAT, and a file
-# of its own keeps Keezen's log apart from the other apps sharing Tomcat's console.
+# of its own keeps Tock's log apart from the other apps sharing Tomcat's console.
 echo "⚙️  Writing application override config..."
-$SSH "sudo mkdir -p /opt/keezen && sudo tee /opt/keezen/application-override.yaml > /dev/null << 'EOF'
+$SSH "sudo mkdir -p /opt/tock && sudo tee /opt/tock/application-override.yaml > /dev/null << 'EOF'
 logging:
   file:
     name: $LOG_FILE
@@ -111,38 +135,44 @@ keezen:
   bots:
     # Published by the bot trainer (bot-training/) while it runs: the bots play with the best
     # weights measured so far, read again before every move. Without the file, the built-in ones.
-    weights-file: /opt/keezen-trainer/play-weights.json
-    # Where the trainer writes how its run is going, shown at /keezen/preview/training.
-    training-dir: /opt/keezen-trainer
+    weights-file: $TRAINER_DIR/play-weights.json
+    # Where the trainer writes how its run is going, shown at /tock/preview/training.
+    training-dir: $TRAINER_DIR
 EOF"
 
 echo "📦 Uploading..."
-$SCP backend/target/tock-exec.war $TARGET:/home/ubuntu/keezen.war
+$SCP backend/target/tock-exec.war $TARGET:/home/ubuntu/tock.war
 
 echo "🚀 Deploying to Tomcat..."
+# One-time migration: the game used to be keezen.war, at /keezen. Undeploy it first: two copies of
+# the game don't fit in Tomcat's heap next to the other games. Its route is replaced further down.
+$SSH "sudo rm -f $WEBAPPS/keezen.war"
 # Copy under a name Tomcat ignores, then rename: a same-filesystem mv is atomic, so Tomcat never
 # picks up a half-written WAR. Its autodeployer notices the new file and redeploys the app.
-$SSH "sudo install -o tomcat -g tomcat -m 644 /home/ubuntu/keezen.war $WEBAPPS/.keezen.war.tmp \
-  && sudo mv $WEBAPPS/.keezen.war.tmp $WEBAPPS/keezen.war && rm /home/ubuntu/keezen.war"
+$SSH "sudo install -o tomcat -g tomcat -m 644 /home/ubuntu/tock.war $WEBAPPS/.tock.war.tmp \
+  && sudo mv $WEBAPPS/.tock.war.tmp $WEBAPPS/tock.war && rm /home/ubuntu/tock.war"
 
 # The exploded dir is recreated on redeploy, so 'newer than the WAR' rules out the old version
 # still answering; then wait until Spring has started and serves the API.
 $SSH "for i in \$(seq 1 90); do
-  if [ $WEBAPPS/keezen -nt $WEBAPPS/keezen.war ] && curl -sf -o /dev/null $TOMCAT_URL/keezen/game-options; then exit 0; fi
+  if [ $WEBAPPS/tock -nt $WEBAPPS/tock.war ] && curl -sf -o /dev/null $TOMCAT_URL/tock/game-options; then exit 0; fi
   sleep 2
 done
-echo '❌ Keezen did not come up in Tomcat. See $LOG_FILE and journalctl -u $TOMCAT.'
+echo '❌ Tock did not come up in Tomcat. See $LOG_FILE and journalctl -u $TOMCAT.'
 exit 1"
 
 echo "🔀 Installing nginx route..."
 # The route is a file of its own in app-routes/, included from GameRoom's site, so GameRoom needs no
-# change for a game and its setup-pi.sh can't wipe it. A config nginx rejects puts the previous route
-# back. nginx also rejects the route while GameRoom's site still has a /keezen/ block of its own: deploy
-# GameRoom's nginx.conf (setup-pi.sh) first.
+# change for a game and its setup-pi.sh can't wipe it. A config nginx rejects puts the previous routes
+# back. nginx also rejects the route while GameRoom's site still has a /keezen/ or /tock/ block of its
+# own: deploy GameRoom's nginx.conf (setup-pi.sh) first.
+# The game's old route, keezen.conf, goes in the same step: the new one redirects /keezen to /tock,
+# and nginx refuses two routes for the same path.
 ROUTES_DIR=/etc/nginx/app-routes
-ROUTE_CONF=$ROUTES_DIR/keezen.conf
+ROUTE_CONF=$ROUTES_DIR/tock.conf
+OLD_ROUTE_CONF=$ROUTES_DIR/keezen.conf
 NGINX_SITE=/etc/nginx/sites-enabled/gameroom
-$SCP ops/nginx-route.conf "$TARGET:/home/ubuntu/keezen-route.conf"
+$SCP ops/nginx-route.conf "$TARGET:/home/ubuntu/tock-route.conf"
 $SSH "
 set -e
 if ! grep -q 'include $ROUTES_DIR/\*.conf;' $NGINX_SITE; then
@@ -151,28 +181,20 @@ if ! grep -q 'include $ROUTES_DIR/\*.conf;' $NGINX_SITE; then
 fi
 sudo mkdir -p $ROUTES_DIR
 [ -f $ROUTE_CONF ] && sudo cp $ROUTE_CONF $ROUTE_CONF.prev
-sudo mv /home/ubuntu/keezen-route.conf $ROUTE_CONF
+[ -f $OLD_ROUTE_CONF ] && sudo mv $OLD_ROUTE_CONF /home/ubuntu/keezen-route.prev
+sudo mv /home/ubuntu/tock-route.conf $ROUTE_CONF
 if ! sudo nginx -t; then
-  echo '❌ nginx rejected the Keezen route — restoring the previous one. If GameRoom'\''s site still has a block of its own for this game, run GWT_GameRoom/setup-pi.sh first.'
+  echo '❌ nginx rejected the Tock route — restoring the previous one. If GameRoom'\''s site still has a block of its own for this game, run GWT_GameRoom/setup-pi.sh first.'
   if [ -f $ROUTE_CONF.prev ]; then sudo mv $ROUTE_CONF.prev $ROUTE_CONF; else sudo rm -f $ROUTE_CONF; fi
+  [ -f /home/ubuntu/keezen-route.prev ] && sudo mv /home/ubuntu/keezen-route.prev $OLD_ROUTE_CONF
   exit 1
 fi
-sudo rm -f $ROUTE_CONF.prev
+sudo rm -f $ROUTE_CONF.prev /home/ubuntu/keezen-route.prev
 sudo systemctl reload nginx"
 
-echo "🧹 Retiring the standalone service..."
-# One-time migration. Only once nginx forwards /keezen/ to Tomcat (the route above); stopping
-# it earlier would take the game offline.
-$SSH "
-if [ -f /etc/systemd/system/keezen.service ]; then
-  if grep -rqs '127.0.0.1:8090/keezen/' /etc/nginx/sites-enabled/gameroom /etc/nginx/app-routes/; then
-    sudo systemctl disable --now keezen
-    sudo rm /etc/systemd/system/keezen.service /opt/keezen/keezen.jar
-    sudo systemctl daemon-reload
-  else
-    echo '⚠️  nginx still forwards /keezen/ to the standalone service; leaving it running.'
-    echo '   Run this script again once the route above is installed to retire it.'
-  fi
-fi"
+echo "🧹 Removing what was left of the Keezen names..."
+# One-time migration, now that /tock answers: the old override config. Tomcat removes the exploded
+# keezen/ folder itself when it undeploys keezen.war; the old keezen.log is left for reading.
+$SSH "sudo rm -f /opt/keezen/application-override.yaml && sudo rmdir /opt/keezen 2>/dev/null || true"
 
 echo "✅ Done."

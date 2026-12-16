@@ -11,8 +11,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(),
-    // API base path = the app's mount prefix, so calls go to /keezen/games under a
-    // /keezen deploy and /games at the root.
+    // API base path = the app's mount prefix, so calls go to /tock/games under a
+    // /tock deploy and /games at the root.
     provideApi(basePath()),
   ],
 };

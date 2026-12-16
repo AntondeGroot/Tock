@@ -11,11 +11,11 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * Trains the bots' weights from the command line: what the Raspberry Pi's keezen-trainer service
+ * Trains the bots' weights from the command line: what the Raspberry Pi's tock-trainer service
  * runs (see bot-training/ in the repository). For example:
  *
  * <pre>
- * --dir /opt/keezen-trainer --for 3d --deals 50 --threads 2
+ * --dir /opt/tock-trainer --for 3d --deals 50 --threads 2
  *   --yardstick-every 25 --yardstick-deals 200 [--confirm-deals 200]
  *   [--start-from start-weights.json]
  * </pre>
