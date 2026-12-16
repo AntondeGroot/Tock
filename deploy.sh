@@ -192,6 +192,15 @@ fi
 sudo rm -f $ROUTE_CONF.prev /home/ubuntu/keezen-route.prev
 sudo systemctl reload nginx"
 
+echo "🎲 Listing the game in the game room..."
+# The game room lists the games in /opt/gameroom/games.d, one file each, and reads the folder again
+# on its next request: no deploy or restart of the game room. Only now that the game answers through
+# its route, so the room never offers a game that isn't there. Written under a name the game room
+# ignores and then renamed, so it never reads half a file.
+GAMES_DIR=/opt/gameroom/games.d
+sed "s|@TOMCAT_UNIT@|$TOMCAT.service|" ops/gameroom-entry.yaml | $SSH "sudo mkdir -p $GAMES_DIR \
+  && sudo tee $GAMES_DIR/.tock.yaml.tmp > /dev/null && sudo mv $GAMES_DIR/.tock.yaml.tmp $GAMES_DIR/tock.yaml"
+
 echo "🧹 Removing what was left of the Keezen names..."
 # One-time migration, now that /tock answers: the old override config. Tomcat removes the exploded
 # keezen/ folder itself when it undeploys keezen.war; the old keezen.log is left for reading.
