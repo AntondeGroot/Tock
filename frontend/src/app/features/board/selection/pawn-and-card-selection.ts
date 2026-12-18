@@ -43,6 +43,8 @@ export class PawnAndCardSelection {
 
   private pawn1: SelPawn | null = null;
   private pawn2: SelPawn | null = null;
+  /** pawn1 is still selected from the previous move, rather than picked for this one. */
+  private pawn1KeptFromLastMove = false;
   private card: SelCard | null = null;
   private moveType: SelMoveType | null = null;
   private nrStepsPawn1 = 0;
@@ -107,10 +109,25 @@ export class PawnAndCardSelection {
 
   /** Select a pawn directly (used by tests). */
   addPawn(pawn: SelPawn): void {
+    this.letGoOfKeptPawnFor(pawn);
     this.validateHowManyPawnsCanBeSelected(pawn);
     this.validateSelectionBasedOnLocation();
     this.validateMoveType();
     this.clearAutoCardIfIncomplete();
+  }
+
+  /**
+   * Without a card, clicking another own pawn normally means a 7-split with pawn1. A pawn1 kept
+   * from the last move was not picked for this one, so there the click replaces it instead.
+   */
+  private letGoOfKeptPawnFor(clicked: SelPawn): void {
+    const replacesKeptPawn =
+      this.pawn1KeptFromLastMove &&
+      this.card == null &&
+      this.isControllable(clicked) &&
+      !samePawn(clicked, this.pawn1);
+    if (replacesKeptPawn) this.pawn1 = null;
+    this.pawn1KeptFromLastMove = false;
   }
 
   private validateSelectionBasedOnLocation(): void {
@@ -410,19 +427,14 @@ export class PawnAndCardSelection {
 
   reset(): void {
     // playerId is intentionally kept
+    this.resetSuccessfulMove();
     this.pawn1 = null;
-    this.pawn2 = null;
-    this.card = null;
-    this.cardWasAutoSelected = false;
-    this.splitDefaultPending = false;
-    this.drawCards = true;
-    this.moveType = null;
-    this.nrStepsPawn1 = 0;
-    this.nrStepsPawn2 = 0;
-    this.splitBoxesVisible = false;
+    this.pawn1KeptFromLastMove = false;
   }
 
+  /** The move was played: keep pawn1, so the next turn only needs a card. */
   resetSuccessfulMove(): void {
+    this.pawn1KeptFromLastMove = this.pawn1 != null;
     this.pawn2 = null;
     this.card = null;
     this.cardWasAutoSelected = false;
@@ -454,18 +466,11 @@ export class PawnAndCardSelection {
     return this.moveType;
   }
   setMoveType(moveType: SelMoveType | null): void {
-    this.moveType = moveType;
     // Forfeiting is not a card play: clear the pawn/card selection so nothing
     // stale is carried into the move. (The GWT tests assert this; the literal
     // Java setter does not do it — see the note in the spec.)
-    if (moveType === 'forfeit') {
-      this.card = null;
-      this.pawn1 = null;
-      this.pawn2 = null;
-      this.cardWasAutoSelected = false;
-      this.nrStepsPawn1 = 0;
-      this.nrStepsPawn2 = 0;
-    }
+    if (moveType === 'forfeit') this.reset();
+    this.moveType = moveType;
   }
 
   /**

@@ -76,6 +76,7 @@ interface BoardInternals {
     selectCard(uuid: number): void;
     selectPawn(id: string): void;
     cardUuid(): number | undefined;
+    pawn1Id(): string | null;
   };
   playCard(): void;
   forfeit(): void;
@@ -127,7 +128,7 @@ describe('Board turn actions', () => {
     fixture.detectChanges();
   };
 
-  it('sends the selected card and pawn, then clears the selection and flies the card to the pile', () => {
+  it('sends the selected card and pawn, then keeps only the pawn selected and flies the card to the pile', () => {
     selectMoveWith();
 
     board.playCard();
@@ -143,9 +144,11 @@ describe('Board turn actions', () => {
     submitted.flush({ result: 'CAN_MAKE_MOVE' });
     fixture.detectChanges();
 
-    // Accepted: the selection is dropped, and the played card leaves the hand as a flyer heading
-    // for the pile (it lands there on a timer, which these tests deliberately don't wait for).
+    // Accepted: the pawn stays selected for the next turn, while the card is dropped and leaves the
+    // hand as a flyer heading for the pile (it lands there on a timer, which these tests
+    // deliberately don't wait for).
     expect(board.selection.cardUuid()).toBeUndefined();
+    expect(board.selection.pawn1Id()).toBe(PAWN_KEY);
     expect(board.cardTable.flyers().map((f) => f.value)).toEqual([CARD.value]);
   });
 

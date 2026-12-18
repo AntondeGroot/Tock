@@ -155,7 +155,13 @@ export class MoveSelection {
     return buildMoveRequest(this.selection, this.selection.getPlayerId(), this.findPawn, type);
   }
 
-  /** Drop the selection — the move was accepted, or the turn was forfeited. */
+  /** The move was accepted: drop the card and second pawn, keep the first for the next turn. */
+  resetAfterMove(): void {
+    this.selection.resetSuccessfulMove();
+    this.changed();
+  }
+
+  /** Drop the whole selection — the turn was forfeited. */
   reset(): void {
     this.selection.reset();
     this.changed();

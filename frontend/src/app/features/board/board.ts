@@ -538,7 +538,7 @@ export class Board implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           if (response.result === 'CAN_MAKE_MOVE') {
-            this.selection.reset(); // accepted → clear the selection
+            this.selection.resetAfterMove(); // accepted → only the first pawn stays selected
             this.cardFly.ownPlay(from, card);
           } else {
             // Rejected by the rules (still a 200): explain why, and keep the
