@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.2.0](https://github.com/AntondeGroot/Tock/compare/v3.1.0...v3.2.0) (2026-12-18)
+
+
+### Features
+
+* **board:** keep the pawn selected after playing a card. ([ac97e7f](https://github.com/AntondeGroot/Tock/commit/ac97e7ff2afbea742b9799bc41f8b414467ae811))
+* **board:** keep the pawn selected after playing a card. ([3a117b4](https://github.com/AntondeGroot/Tock/commit/3a117b4ce163a7c46f81e5ebf0354da5d36024b3))
+* **board:** play with the keyboard, with a window that lists the keys ([5665fc6](https://github.com/AntondeGroot/Tock/commit/5665fc635b6bcf5ccd7886d787fccef758273277))
+* **deploy:** deploy Tock as a native image when the Pi runs its game… ([536c207](https://github.com/AntondeGroot/Tock/commit/536c207cea10208a445149258f38754a804e3961))
+* **deploy:** deploy Tock as a native image when the Pi runs its games natively ([1b1753c](https://github.com/AntondeGroot/Tock/commit/1b1753cc95473277826c15311a8a37939ed0a110))
+
+
+### Bug Fixes
+
+* **roster:** show medals larger on a PC and at full brightness ([aec0870](https://github.com/AntondeGroot/Tock/commit/aec08700c9b10311893c461b66752afb87e5b104))
+* **roster:** show medals larger on a PC and at full brightness ([de31cd6](https://github.com/AntondeGroot/Tock/commit/de31cd671e76a7aafccc7bb771d8267d67abfc2b))
+
 ## [3.1.0](https://github.com/AntondeGroot/Tock/compare/v3.0.1...v3.1.0) (2026-12-16)
 
 
