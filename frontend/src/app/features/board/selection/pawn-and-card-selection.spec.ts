@@ -386,6 +386,41 @@ describe('PawnAndCardSelection - Seven', () => {
     expect(sel.getPawn1()).toBe(ownPawnOnBoard2);
   });
 
+  it('withSeven_Select2Pawns_PlayMove_KeepsOnlyPawn1Selected', () => {
+    sel.setPlayerId('1');
+    sel.setCard(card(7));
+    sel.addPawn(ownPawnOnBoard);
+    sel.addPawn(ownPawnOnBoard2);
+    sel.resetSuccessfulMove();
+    expect(sel.getPawnId1()).toBe(ownPawnOnBoard.id);
+    expect(sel.getPawnId2()).toBeNull();
+    expect(sel.getCard()).toBeNull();
+  });
+
+  it('pawnKeptFromLastMove_ClickOtherOwnPawn_ReplacesItWithoutAutoSelectingSeven', () => {
+    sel.setPlayerId('1');
+    sel.setHand([card(7)]);
+    sel.addPawn(ownPawnOnBoard);
+    sel.resetSuccessfulMove();
+    sel.addPawn(ownPawnOnBoard2);
+    expect(sel.getPawnId1()).toBe(ownPawnOnBoard2.id);
+    expect(sel.getPawnId2()).toBeNull();
+    expect(sel.getCard()).toBeNull();
+  });
+
+  it('pawnKeptFromLastMove_IsKilled_StaysSelectedAndKingBringsItBack', () => {
+    const otherNestPawn = pawn('1', 0, -1);
+    const killedPawn = { ...ownPawnOnBoard, tileNr: -2 };
+    sel.setPlayerId('1');
+    sel.addPawn(ownPawnOnBoard);
+    sel.resetSuccessfulMove();
+    sel.updatePawns([otherNestPawn, killedPawn]);
+    expect(sel.getPawn1()).toEqual(killedPawn);
+    sel.setCard(card(13));
+    expect(sel.getPawnId1()).toBe(killedPawn.id); // not the first pawn in the nest
+    expect(sel.getMoveType()).toBe('onBoard');
+  });
+
   it('withSeven_Select2Pawns_SetJack_DeselectsPawn2_bugfix', () => {
     sel.setPlayerId('1');
     sel.setCard(sevenCard);
@@ -525,6 +560,19 @@ describe('PawnAndCardSelection - Jack', () => {
     sel.addPawn(otherPawnOnBoard);
     expect(sel.getPawnId2()).toBe(otherPawnOnBoard.id);
     sel.setCard(nonJackCard);
+    expect(sel.getPawnId2()).toBeNull();
+  });
+
+  it('withJack_OpponentPawnClickedFirst_PlayMove_KeepsOnlyOwnPawnSelected', () => {
+    const ownPawn = pawn('1', 1, 3);
+    const opponentPawn = pawn('2', 1, 6);
+    sel.setPlayerId('1');
+    sel.setCard(card(11));
+    sel.addPawn(opponentPawn);
+    sel.addPawn(ownPawn);
+    expect(sel.getPawnId2()).toBe(opponentPawn.id); // both were selected for the switch
+    sel.resetSuccessfulMove();
+    expect(sel.getPawnId1()).toBe(ownPawn.id);
     expect(sel.getPawnId2()).toBeNull();
   });
 
