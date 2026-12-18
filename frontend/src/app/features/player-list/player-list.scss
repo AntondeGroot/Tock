@@ -170,7 +170,8 @@
 // Left / finished / inactive: dimmed, struck-through name, and the ring in a muted version of the
 // player's colour — faded toward grey, but still telling the players apart. The chip fades part by
 // part, at half strength, rather than as a whole: the ring stays at full strength, or the darker
-// colours (red, purple) would hardly show. Only the photo inside goes grey.
+// colours (red, purple) would hardly show. Only the photo inside goes grey. A medal stays bright:
+// the player is done playing, but they did win it.
 .chip--inactive {
   background: rgba(6, 18, 11, 0.41);
   border-color: rgba(201, 162, 39, 0.13);
@@ -184,8 +185,7 @@
   }
   .chip__initial,
   .chip__pic,
-  .chip__name,
-  .chip__medal {
+  .chip__name {
     opacity: 0.5;
   }
   .chip__pic {
@@ -297,6 +297,9 @@
   }
   .chip__name {
     font-size: 14px;
+  }
+  .chip__medal {
+    font-size: 28px; // nearly the avatar's height, so the chip doesn't grow when the medal comes
   }
   // In the narrow right column a team's members stack inside its outline.
   .team {
