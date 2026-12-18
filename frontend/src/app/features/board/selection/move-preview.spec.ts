@@ -91,6 +91,18 @@ describe('MovePreview', () => {
     expect(preview.has('1', 99)).toBe(false);
   });
 
+  // The recommendation takes a moment to arrive, and a number key sets the steps faster than that.
+  // What the player chose must stand, whichever answer comes in afterwards.
+  it('does not replace a split the player already chose with the recommended one', () => {
+    selectASevenSplit();
+    selection.setNrStepsPawn1ForSplit('2'); // before the server had a chance to answer
+    moves.answerWith({ recommendedStepsPawn1: 3, recommendedStepsPawn2: 4, tiles: [] });
+
+    preview.refresh();
+
+    expect([selection.getNrStepsPawn1(), selection.getNrStepsPawn2()]).toEqual([2, 5]);
+  });
+
   // The server does not always have a split to recommend. That answer still CONSUMES the pending
   // flag — otherwise every later check would try to adopt again — but it must leave the selection's
   // own default (0/7) alone and simply show the tiles it came with.

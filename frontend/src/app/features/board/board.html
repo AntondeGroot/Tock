@@ -1,6 +1,8 @@
 @if (tiles().length) {
   <div
     class="play"
+    [appBoardKeys]="selection"
+    (playKey)="canPlay() && playCard()"
     [class.play--no-hints]="!cardHints.visible()"
     [class.play--big-table]="bigTable()"
     [class.play--large-board]="largeBoard.active()"

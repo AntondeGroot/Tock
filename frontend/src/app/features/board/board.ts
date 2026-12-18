@@ -43,13 +43,16 @@ import { GameStateStream } from './game-state-stream';
 import { PawnAnimator } from './pawn/pawn-animator';
 import { SplitSteps } from './selection/split-steps/split-steps';
 import { moveAnimation } from './pawn/move-animation';
+import { moveKeyOf } from './pawn/move-key';
 import { moveTrails } from './pawn/trail/pawn-trail';
 import { PawnTrails } from './pawn/trail/pawn-trails';
 import { seatColor } from '../../player-colors';
 import { postTradeAction } from './trade/trade-actions';
 import { MoveSelection } from './selection/move-selection';
+import { BoardKeys } from './keyboard/board-keys';
 import { teammateCaptureTiles } from './selection/teammate-capture';
 import { pawnKey } from './pawn/pawn-key';
+import { inSeatOrder, isOnOwnStart } from './selection/switch-rules';
 import { SpecialCards } from './cards/face/special-cards';
 import { Translations } from '../../i18n/translations.service';
 import { GameStore } from '../../game-store';
@@ -68,7 +71,7 @@ import { compactFace } from './cards/face/compact-face';
 
 @Component({
   selector: 'app-board',
-  imports: [Pawn, PawnTrails, CardLayer, PlayerList, TradePanel, SplitSteps, TurnStreak],
+  imports: [Pawn, PawnTrails, CardLayer, PlayerList, TradePanel, SplitSteps, TurnStreak, BoardKeys],
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })
@@ -98,22 +101,11 @@ export class Board implements OnInit, OnDestroy {
   }
 
   private handleGameState(next: GameStatePush): void {
-    // Animate the pawns of the last move. Detect a NEW move (its pawns or paths changed)
-    // and set it up BEFORE state.set, so pawns hold their start tiles instead of
-    // snapping to the server's already-final positions. Skipped on the first push.
-    // The pawns count too: a Jack switching the same two pawns straight back, picked in the
-    // other order, walks the very same two paths as the switch before it.
+    // Animate the pawns of the last move. Detect a NEW move and set it up BEFORE state.set, so
+    // pawns hold their start tiles instead of snapping to the server's already-final positions.
+    // Skipped on the first push.
     const mr = next.lastMoveResponse;
-    const moveKey = mr
-      ? JSON.stringify([
-          mr.pawn1?.pawnId,
-          mr.pawn2?.pawnId,
-          mr.movePawn1,
-          mr.movePawn2,
-          mr.movePawnKilledByPawn1,
-          mr.movePawnKilledByPawn2,
-        ])
-      : '';
+    const moveKey = moveKeyOf(mr);
     const isNewMove = this.prevMoveKey !== undefined && moveKey && moveKey !== this.prevMoveKey;
     const finishLandingsMs = isNewMove ? this.animateMove(mr!) : [];
     this.prevMoveKey = moveKey;
@@ -313,10 +305,12 @@ export class Board implements OnInit, OnDestroy {
       viewerId: this.viewerId,
       // In team play you may also move your teammate's pawns once all your own are home.
       controllablePlayerIds: this.controllablePlayerIds(),
+      seatedPlayerIds: inSeatOrder(s?.players ?? []).map((p) => p.id),
       pawns: (s?.pawns ?? []).map((p) => ({
         id: pawnKey(p.pawnId),
         playerId: p.pawnId.playerId,
         tileNr: p.currentTileId.tileNr,
+        onOwnStart: isOnOwnStart(p),
       })),
       hand: this.hand(),
       version: s?.version,
@@ -567,8 +561,7 @@ export class Board implements OnInit, OnDestroy {
         /* fire-and-forget: errors are non-critical here */
       },
     });
-    this.selection.reset();
-    this.selection.clearPreview();
+    this.selection.clear();
     this.cardFly.ownForfeit(); // the hand empties onto the pile, one card at a time
   }
 }

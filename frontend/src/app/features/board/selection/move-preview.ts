@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { MoveRequest, MovesService } from '../../../api';
 import { GameSessionRef } from '../../../session';
 import { PawnAndCardSelection } from './pawn-and-card-selection';
@@ -21,6 +22,8 @@ export class MovePreview {
   private readonly landingTiles = signal<Set<string>>(new Set());
   /** Tiles the move would land on but may not: another of the mover's own pawns stands there. */
   private readonly blockedTiles = signal<Set<string>>(new Set());
+  /** The check still under way. Dropped for a newer one, so a late answer can't replace it. */
+  private pendingCheck?: Subscription;
 
   constructor(
     private readonly moves: MovesService,
@@ -47,6 +50,7 @@ export class MovePreview {
 
   /** Drop the preview: the selection is gone, or a move is being submitted. */
   clear(): void {
+    this.pendingCheck?.unsubscribe();
     this.landingTiles.set(new Set());
     this.blockedTiles.set(new Set());
   }
@@ -59,7 +63,8 @@ export class MovePreview {
       this.clear();
       return;
     }
-    this.moves.checkMove(sessionId, playerId, move).subscribe({
+    this.pendingCheck?.unsubscribe();
+    this.pendingCheck = this.moves.checkMove(sessionId, playerId, move).subscribe({
       next: (res) => {
         if (this.adoptRecommendedSplit(res.recommendedStepsPawn1, res.recommendedStepsPawn2)) {
           return; // the adopted split re-runs the preview; these tiles are for the old one

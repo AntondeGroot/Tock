@@ -109,7 +109,17 @@ export type TranslationKey =
   | 'tradeGotAceMessage'
   | 'tradeGotKingMessage'
   | 'tradeRejectedTitle'
-  | 'tradeRejectedMessage';
+  | 'tradeRejectedMessage'
+  | 'keyboardTitle'
+  | 'keyboardChooseCard'
+  | 'keyboardChoosePawn'
+  | 'keyboardClear'
+  | 'keyboardThisWindow'
+  | 'keyboardSecondPawn'
+  | 'keyboardMoveStep'
+  | 'keyboardSetSteps'
+  | 'keyboardChoosePlayer'
+  | 'keyboardChooseTheirPawn';
 
 /** A full set of strings for one language. */
 export type Dictionary = Record<TranslationKey, string>;

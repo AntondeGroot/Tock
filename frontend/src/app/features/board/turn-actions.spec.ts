@@ -164,6 +164,25 @@ describe('Board turn actions', () => {
     expect(http.match(`/moves/${SESSION}/${VIEWER}`)).toHaveLength(1);
   });
 
+  // Enter does what the Play button does, without the board having the focus. It must be just as
+  // safe against an impatient second press while the server has not answered yet.
+  it('plays the selected move once when Enter is pressed twice', () => {
+    const pressEnter = () =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    selectMoveWith();
+
+    pressEnter();
+    pressEnter();
+
+    const submitted = http.match(`/moves/${SESSION}/${VIEWER}`);
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0].request.body).toMatchObject({
+      cardId: CARD.uuid,
+      pawn1Id: { playerId: VIEWER, pawnNr: 0 },
+      tempMessageType: 'MAKE_MOVE',
+    });
+  });
+
   // The server can refuse a move with a 200 and a reason (the rules said no, nothing went wrong).
   // That path must NOT behave like an accepted play: the card stays in the hand and the selection
   // survives, so the player can adjust it — only the explanation is new.

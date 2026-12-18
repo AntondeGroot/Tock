@@ -2,18 +2,22 @@ import { computed, signal } from '@angular/core';
 import { Card as CardModel, MoveRequest, MovesService } from '../../../api';
 import { GameSessionRef } from '../../../session';
 import { MovePreview } from './move-preview';
-import { PawnAndCardSelection, SelCard, SelPawn } from './pawn-and-card-selection';
+import { isNormalBoard, PawnAndCardSelection, SelCard, SelPawn } from './pawn-and-card-selection';
 import { buildMoveRequest, PawnLookup } from './move-request';
 import { TranslationKey } from '../../../i18n/translations';
 
 /** The King: picking it picks a pawn in the nest too (see PawnAndCardSelection.setCard). */
 const KING = 13;
 
+const toSelCard = (card: CardModel): SelCard => ({ id: card.uuid, value: card.value });
+
 /** What one server push says about the choices open to the viewer. */
 export interface SelectableState {
   viewerId: string | null;
   /** Whose pawns the viewer may move: their own, plus their teammate's in team play phase-2. */
   controllablePlayerIds: string[];
+  /** Everyone at the table, in the order of the roster. */
+  seatedPlayerIds: string[];
   pawns: SelPawn[];
   /** The hand as rendered — what a click can pick up. */
   hand: CardModel[];
@@ -38,6 +42,7 @@ export class MoveSelection {
   private readonly preview: MovePreview;
   /** The hand as last rendered, so a click can be resolved to the card it picked up. */
   private hand: CardModel[] = [];
+  private state: SelectableState | null = null;
   /** The game version the current preview was computed against. */
   private previewedVersion: number | undefined;
 
@@ -71,16 +76,13 @@ export class MoveSelection {
   sync(state: SelectableState): void {
     const boardMoved = state.version !== this.previewedVersion;
     this.previewedVersion = state.version;
+    this.state = state;
 
     if (state.viewerId) this.selection.setPlayerId(state.viewerId);
     this.selection.setControllablePlayerIds(state.controllablePlayerIds);
     this.selection.updatePawns(state.pawns);
     this.hand = state.hand;
-    this.selection.setHand(
-      state.hand
-        .filter((c) => !state.pileUuids.has(c.uuid))
-        .map((c) => ({ id: c.uuid, value: c.value })),
-    );
+    this.selection.setHand(this.playableCards().map(toSelCard));
     this.changed();
     if (boardMoved) this.preview.refresh();
   }
@@ -118,12 +120,41 @@ export class MoveSelection {
     return this.preview.isBlocked(playerId, tileNr);
   }
 
+  /** The cards in hand that can still be played, in the order they lie there. */
+  playableCards(): CardModel[] {
+    return this.hand.filter((c) => !this.state?.pileUuids.has(c.uuid));
+  }
+
+  /** The pawns the viewer may move, in a fixed order: player by player, then by pawn number. */
+  ownPawns(): SelPawn[] {
+    return (this.state?.controllablePlayerIds ?? []).flatMap((id) => this.pawnsOf(id));
+  }
+
+  /**
+   * The pawns a Jack may switch with, in a fixed order: anyone else's on the normal board, a
+   * teammate's too, except one on its own start tile. The server refuses the others.
+   */
+  switchTargets(): SelPawn[] {
+    const { seatedPlayerIds = [], controllablePlayerIds = [] } = this.state ?? {};
+    return seatedPlayerIds
+      .filter((id) => !controllablePlayerIds.includes(id))
+      .flatMap((id) => this.pawnsOf(id))
+      .filter((p) => isNormalBoard(p) && !p.onOwnStart);
+  }
+
+  /** One player's pawns, by pawn number. */
+  private pawnsOf(playerId: string): SelPawn[] {
+    return (this.state?.pawns ?? [])
+      .filter((p) => p.playerId === playerId)
+      .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+  }
+
   // ── What the view does ─────────────────────────────────────────────────────
 
   selectCard(uuid: number): void {
     const handCard = this.hand.find((c) => c.uuid === uuid);
     if (!handCard) return;
-    this.selection.setCard({ id: handCard.uuid, value: handCard.value });
+    this.selection.setCard(toSelCard(handCard));
     this.changed();
     this.preview.refresh();
     if (this.card()?.value === KING && !this.pawn1()) this.notify('kingNoPawnInNest');
@@ -131,6 +162,29 @@ export class MoveSelection {
 
   selectPawn(id: string): void {
     this.selection.addPawnById(id);
+    this.changed();
+    this.preview.refresh();
+  }
+
+  /** Select exactly this card and pawn, whatever was selected; a King still picks a nest pawn. */
+  chooseCard(uuid: number, pawnId: string | null): void {
+    const handCard = this.hand.find((c) => c.uuid === uuid);
+    if (!handCard) return;
+    this.selection.chooseCard(toSelCard(handCard), pawnId);
+    this.changed();
+    this.preview.refresh();
+  }
+
+  /** Select exactly this pawn as the second: to share a Seven, or for a Jack to switch with. */
+  chooseSecondPawn(id: string | null): void {
+    this.selection.chooseSecondPawn(id);
+    this.changed();
+    this.preview.refresh();
+  }
+
+  /** Select exactly this pawn, for the card the player picked. */
+  choosePawn(id: string): void {
+    this.selection.choosePawn(id);
     this.changed();
     this.preview.refresh();
   }
@@ -161,10 +215,11 @@ export class MoveSelection {
     this.changed();
   }
 
-  /** Drop the whole selection — the turn was forfeited. */
-  reset(): void {
+  /** Drop the whole selection, and its preview. */
+  clear(): void {
     this.selection.reset();
     this.changed();
+    this.clearPreview();
   }
 
   /** Stop previewing: the move is on its way to the server, or was given up on. */
