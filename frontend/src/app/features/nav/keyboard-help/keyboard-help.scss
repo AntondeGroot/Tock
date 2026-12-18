@@ -1,0 +1,160 @@
+// The same gold-on-dark-wood plaque as the rules and settings buttons, icon only.
+:host {
+  display: contents; // no button, no gap in the top bar
+}
+
+.keyboardButton {
+  display: none;
+  align-items: center;
+  align-self: stretch;
+  color: #f4d03f;
+  background: linear-gradient(145deg, #3a2000, #251400);
+  border: 1px solid #c9a227;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.5);
+  transition: background 0.15s ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: linear-gradient(145deg, #4a2800, #341a00);
+      border-color: #e0b830;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid #f4d03f;
+    outline-offset: 2px;
+  }
+}
+
+// A browser can't say whether there is a keyboard; a mouse or trackpad is the best sign of one.
+// Narrower than this, the icon would run into the title in the longest languages.
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .keyboardButton {
+    display: inline-flex;
+  }
+}
+
+.keyboard-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.keyboard-dialog {
+  box-sizing: border-box;
+  width: 90vw;
+  max-width: 540px;
+  max-height: 85dvh;
+  padding: 0;
+  overflow-y: auto;
+  color: #e8d5a0;
+  background: linear-gradient(160deg, #1a0d00 0%, #0d0800 100%);
+  border: 2px solid #c9a227;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+  }
+}
+
+.keyboard-content {
+  padding: 24px 28px;
+}
+
+.keyboard-title {
+  margin: 0 0 16px;
+  font:
+    700 1.6em 'Cinzel',
+    Georgia,
+    serif;
+  letter-spacing: 0.05em;
+  color: #f4d03f;
+}
+
+.keyboard-section {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+
+  & + & {
+    border-top: 1px solid rgba(201, 162, 39, 0.25);
+  }
+}
+
+.keyboard-card {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 56px;
+  font:
+    bold 22px Georgia,
+    serif;
+  color: #111;
+  background: #fff;
+  border-radius: 5px;
+}
+
+.keyboard-card--red {
+  color: #c0392b;
+}
+
+.keyboard-rows {
+  flex: 1;
+  margin: 0;
+}
+
+.keyboard-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 36px;
+}
+
+.keyboard-keys {
+  display: flex;
+  flex: 0 0 150px;
+  align-items: center;
+  gap: 5px;
+}
+
+.keyboard-does {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+kbd {
+  box-sizing: border-box;
+  min-width: 28px;
+  padding: 3px 7px;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  color: #f4e6b8;
+  background: #3a2000;
+  border: 1px solid #c9a227;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.keyboard-close {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 14px;
+  font:
+    600 11pt 'Cinzel',
+    Georgia,
+    serif;
+  color: #e7ddb8;
+  background: linear-gradient(145deg, #3a2000, #251400);
+  border: 2px solid #c9a227;
+  border-radius: 8px;
+  cursor: pointer;
+}

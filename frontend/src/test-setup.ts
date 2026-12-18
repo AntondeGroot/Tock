@@ -36,3 +36,20 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   configurable: true,
   value: () => null,
 });
+
+// Nor does jsdom open a modal dialog: showModal() and close() are missing. Keep only what they do
+// to the element itself, the `open` attribute; focus and the backdrop are the browser's.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    configurable: true,
+    value(this: HTMLDialogElement): void {
+      this.open = true;
+    },
+  },
+  close: {
+    configurable: true,
+    value(this: HTMLDialogElement): void {
+      this.open = false;
+    },
+  },
+});

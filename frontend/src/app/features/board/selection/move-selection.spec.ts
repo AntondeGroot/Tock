@@ -45,6 +45,7 @@ describe('MoveSelection', () => {
     version,
     viewerId: VIEWER,
     controllablePlayerIds: [VIEWER],
+    seatedPlayerIds: [VIEWER],
     pawns: [{ id: PAWN_KEY, playerId: VIEWER, tileNr }],
     hand: [FIVE],
     pileUuids: new Set<number>(),

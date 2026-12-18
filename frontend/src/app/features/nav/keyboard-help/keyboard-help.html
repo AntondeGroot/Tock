@@ -1,0 +1,67 @@
+@if (isPlayer()) {
+  <!-- A mouse click leaves the focus where it was: on the button, the next Enter would open this
+       window again instead of playing the card. -->
+  <button
+    class="keyboardButton"
+    (mousedown)="$event.preventDefault()"
+    (click)="show()"
+    [attr.aria-label]="i18n.t('keyboardTitle')"
+    [title]="i18n.t('keyboardTitle')"
+  >
+    <svg
+      class="keyboard-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="1.5" y="5" width="21" height="14" rx="2.5" />
+      <path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 14.5h.01M18 14.5h.01M9.5 14.5h5" />
+    </svg>
+  </button>
+
+  <!-- The content fills the dialog, so a click on the dialog itself is one on the backdrop. Escape
+       is marked as handled, or the board would clear the selection with it. -->
+  <dialog
+    #dialog
+    class="keyboard-dialog"
+    aria-labelledby="keyboard-help-title"
+    tabindex="-1"
+    (click)="$event.target === $event.currentTarget && close()"
+    (keydown.escape)="$event.preventDefault(); close()"
+  >
+    <div class="keyboard-content">
+      <h2 class="keyboard-title" id="keyboard-help-title">{{ i18n.t('keyboardTitle') }}</h2>
+
+      @for (section of sections; track section.card) {
+        <div class="keyboard-section">
+          @if (section.card) {
+            <div class="keyboard-card" [class.keyboard-card--red]="section.red">
+              {{ section.card }}
+            </div>
+          }
+          <dl class="keyboard-rows">
+            @for (row of section.rows; track row.does) {
+              <div class="keyboard-row">
+                <dt class="keyboard-keys">
+                  @if (row.shift) {
+                    <kbd>Shift</kbd><span class="keyboard-plus">+</span>
+                  }
+                  @for (key of row.keys; track key) {
+                    <kbd>{{ key }}</kbd>
+                  }
+                </dt>
+                <dd class="keyboard-does">{{ i18n.t(row.does) }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      <button class="keyboard-close" (click)="close()">{{ i18n.t('settingsClose') }}</button>
+    </div>
+  </dialog>
+}

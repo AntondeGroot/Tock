@@ -10,6 +10,8 @@
  * Tile numbers: < 0 = nest, 0..15 = normal board, >= 16 = finish.
  */
 
+import { wrapSplitSteps } from './wrap-split-steps';
+
 export type SelMoveType = 'move' | 'onBoard' | 'switch' | 'split' | 'forfeit';
 
 /** Minimal pawn shape the selection needs (adapt the API Pawn into this). */
@@ -17,6 +19,8 @@ export interface SelPawn {
   id: string; // unique identity, e.g. "p0:1"
   playerId: string; // owner
   tileNr: number;
+  /** On the start tile of its own player, where a Jack can't reach it. */
+  onOwnStart?: boolean;
 }
 
 /** Minimal card shape (adapt the API Card into this). */
@@ -25,9 +29,11 @@ export interface SelCard {
   value: number; // 1..13
 }
 
-const isNest = (p: SelPawn | null): boolean => p != null && p.tileNr < 0;
+export const isInNest = (p: SelPawn): boolean => p.tileNr < 0;
+const isNest = (p: SelPawn | null): boolean => p != null && isInNest(p);
 const isFinish = (p: SelPawn | null): boolean => p != null && p.tileNr >= 16;
-const isNormalBoard = (p: SelPawn | null): boolean => p != null && !isNest(p) && !isFinish(p);
+export const isNormalBoard = (p: SelPawn | null): boolean =>
+  p != null && !isNest(p) && !isFinish(p);
 const samePawn = (a: SelPawn | null, b: SelPawn | null): boolean =>
   (a === null && b === null) || (a != null && b != null && a.id === b.id);
 const sameCard = (a: SelCard | null, b: SelCard | null): boolean =>
@@ -103,8 +109,7 @@ export class PawnAndCardSelection {
   /** Select a pawn by id (real-life onClick path — uses the current pawn positions). */
   addPawnById(pawnId: string): void {
     const pawn = this.getPawn(pawnId);
-    if (pawn == null) return;
-    this.addPawn(pawn);
+    if (pawn != null) this.addPawn(pawn);
   }
 
   /** Select a pawn directly (used by tests). */
@@ -214,11 +219,7 @@ export class PawnAndCardSelection {
       !samePawn(pawn, this.pawn2) &&
       (this.card == null || this.card.value !== 11)
     ) {
-      const jack = this.hand.find((c) => c.value === 11) ?? null;
-      if (jack != null) {
-        this.card = jack;
-        this.cardWasAutoSelected = true;
-      }
+      this.autoSelectCardWithValue(11);
     }
 
     if (this.card == null) this.autoSelectCardFor(pawn);
@@ -282,16 +283,8 @@ export class PawnAndCardSelection {
   /** Drop an auto-selected card if the selection that justified it is incomplete. */
   private clearAutoCardIfIncomplete(): void {
     if (!this.cardWasAutoSelected || this.card == null) return;
-    let complete: boolean;
-    switch (this.card.value) {
-      case 7:
-      case 11:
-        complete = this.pawn1 != null && this.pawn2 != null; // need two pawns
-        break;
-      default:
-        complete = this.pawn1 != null; // King / Ace need a pawn
-        break;
-    }
+    const needsTwoPawns = this.card.value === 7 || this.card.value === 11;
+    const complete = this.pawn1 != null && (!needsTwoPawns || this.pawn2 != null);
     if (!complete) {
       this.card = null;
       this.cardWasAutoSelected = false;
@@ -317,6 +310,34 @@ export class PawnAndCardSelection {
     this.card = card;
     if (card.value === 13) this.selectAPawnInTheNest();
     this.validateSelectionBasedOnLocation();
+    this.validateMoveType();
+  }
+
+  /** Select exactly this card and pawn: unlike setCard, never deselects. */
+  chooseCard(card: SelCard, pawnId: string | null): void {
+    this.reset();
+    this.pawn1 = pawnId == null ? null : this.getPawn(pawnId);
+    this.setCard(card);
+  }
+
+  /**
+   * Select exactly this pawn: unlike addPawn, never deselects it or picks a card for it. A second
+   * pawn stays, unless it is this very one. A card picked for the old pawn alone goes with it.
+   */
+  choosePawn(pawnId: string): void {
+    const pickedCard = this.cardWasAutoSelected && this.pawn2 == null ? null : this.card;
+    const otherPawn = this.pawn2?.id === pawnId ? null : this.pawn2;
+    this.reset();
+    this.card = pickedCard;
+    this.pawn1 = this.getPawn(pawnId);
+    this.pawn2 = otherPawn;
+    this.validateMoveType();
+  }
+
+  /** Select exactly this pawn as the second one, or none. */
+  chooseSecondPawn(pawnId: string | null): void {
+    this.cardWasAutoSelected = false;
+    this.pawn2 = pawnId == null ? null : this.getPawn(pawnId);
     this.validateMoveType();
   }
 
@@ -408,21 +429,13 @@ export class PawnAndCardSelection {
   }
 
   setNrStepsPawn1ForSplit(input: string): void {
-    let value = parseInt(input, 10);
-    if (Number.isNaN(value)) value = this.nrStepsPawn1;
-    if (value > 7) value = 0;
-    else if (value < 0) value = 7;
-    this.nrStepsPawn1 = value;
+    this.splitDefaultPending = false; // the player's own split beats a recommendation still to come
+    this.nrStepsPawn1 = wrapSplitSteps(input, this.nrStepsPawn1);
     this.nrStepsPawn2 = 7 - this.nrStepsPawn1;
   }
 
   setNrStepsPawn2ForSplit(input: string): void {
-    let value = parseInt(input, 10);
-    if (Number.isNaN(value)) value = this.nrStepsPawn2;
-    if (value > 7) value = 0;
-    else if (value < 0) value = 7;
-    this.nrStepsPawn2 = value;
-    this.nrStepsPawn1 = 7 - this.nrStepsPawn2;
+    this.setNrStepsPawn1ForSplit(String(7 - wrapSplitSteps(input, this.nrStepsPawn2)));
   }
 
   reset(): void {

@@ -11,7 +11,7 @@
     (click)="$event.target === $event.currentTarget && open.set(false)"
     (keydown.escape)="open.set(false)"
   >
-    <div class="rules-content">
+    <div class="rules-content" role="dialog" aria-modal="true">
       <span class="rules-title">{{ i18n.t('rulesTitle') }}</span>
 
       @for (section of sections(); track section.titleKey) {

@@ -1,7 +1,7 @@
 @switch (mode()) {
   @case ('pick') {
     <div class="trade-overlay">
-      <div class="trade-dialog">
+      <div class="trade-dialog" role="dialog" aria-modal="true">
         <div class="trade-title">{{ i18n.t('tradePickTitle') }}</div>
         <!-- Nothing to add before you pick: the title already says what to do, and naming who was
              asked only reads as a riddle. Afterwards there IS something worth knowing. -->
@@ -48,7 +48,7 @@
   }
   @case ('respond') {
     <div class="trade-overlay">
-      <div class="trade-dialog">
+      <div class="trade-dialog" role="dialog" aria-modal="true">
         <div class="trade-title">{{ i18n.t('tradeRespondTitle', otherName()) }}</div>
         <!-- Once you have given, the ball is in their court: say so rather than leaving a live
              button implying there is still something to do. -->
