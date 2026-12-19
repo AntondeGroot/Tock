@@ -6,13 +6,12 @@ import static adg.performance.GameRequests.seatPlayers;
 import static adg.performance.GameRequests.startGame;
 import static adg.performance.GameRequests.startUsers;
 import static adg.performance.GameRequests.stopGame;
-import static io.gatling.javaapi.core.CoreDsl.details;
 import static io.gatling.javaapi.core.CoreDsl.exec;
-import static io.gatling.javaapi.core.CoreDsl.global;
 import static io.gatling.javaapi.core.CoreDsl.group;
 import static io.gatling.javaapi.core.CoreDsl.jsonPath;
 import static io.gatling.javaapi.core.CoreDsl.repeat;
 import static io.gatling.javaapi.core.CoreDsl.scenario;
+import static io.gatling.javaapi.core.CoreDsl.slo;
 import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.sse;
 import static io.gatling.javaapi.http.HttpDsl.status;
@@ -83,9 +82,9 @@ public final class IdleStreamsSimulation extends Simulation {
   public IdleStreamsSimulation() {
     setUp(holdATable.injectOpen(startUsers(NR_GAMES, RAMP_SECONDS)))
         .protocols(httpProtocol().sseUnmatchedInboundMessageBufferSize(UNMATCHED_BUFFER_SIZE))
-        .assertions(
-            global().failedRequests().count().is(0L),
-            details(PUSH_DELIVERED).failedRequests().count().is(0L));
+        .slos(
+            slo.requests().errorCount().is(0),
+            slo.group(PUSH_DELIVERED).errorCount().is(0));
   }
 
   /** Opens every seat's stream, each one answered with the game state the player starts from. */
