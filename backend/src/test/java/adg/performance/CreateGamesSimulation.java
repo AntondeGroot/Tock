@@ -6,8 +6,8 @@ import static adg.performance.GameRequests.seatPlayers;
 import static adg.performance.GameRequests.startGame;
 import static adg.performance.GameRequests.startUsers;
 import static adg.performance.GameRequests.stopGame;
-import static io.gatling.javaapi.core.CoreDsl.global;
 import static io.gatling.javaapi.core.CoreDsl.scenario;
+import static io.gatling.javaapi.core.CoreDsl.slo;
 import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.status;
 
@@ -48,8 +48,8 @@ public final class CreateGamesSimulation extends Simulation {
   public CreateGamesSimulation() {
     setUp(hostAGame.injectOpen(startUsers(NR_GAMES, RAMP_SECONDS)))
         .protocols(httpProtocol())
-        .assertions(
-            global().failedRequests().count().is(0L),
-            global().responseTime().percentile(95.0).lt(500));
+        .slos(
+            slo.requests().errorCount().is(0),
+            slo.requests().responseTime().percentile(95.0).lt(500));
   }
 }
