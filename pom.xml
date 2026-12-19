@@ -3,11 +3,11 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>ADG</groupId>
   <artifactId>tock</artifactId>
-  <version>3.2.0</version><!-- x-release-please-version -->
+  <version>3.2.1</version><!-- x-release-please-version -->
   <packaging>pom</packaging>
   <properties>
     <snakeyaml.version>2.7</snakeyaml.version>
-    <spring-boot.version>4.2.1</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
     <spotbugs.version>4.10.5.0</spotbugs.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>

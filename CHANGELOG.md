@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/AntondeGroot/Tock/compare/v3.2.0...v3.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update spring boot to v4.2.1 ([#943](https://github.com/AntondeGroot/Tock/issues/943)) ([51431e9](https://github.com/AntondeGroot/Tock/commit/51431e9f6ada75bbf2d178a5207c2dbcac0a4444))
+
 ## [3.2.0](https://github.com/AntondeGroot/Tock/compare/v3.1.0...v3.2.0) (2026-12-18)
 
 
