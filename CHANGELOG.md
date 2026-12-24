@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.2.1](https://github.com/AntondeGroot/Tock/compare/v3.2.0...v3.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** open release PRs with a personal token so CI runs on them ([18f74e6](https://github.com/AntondeGroot/Tock/commit/18f74e67d9d6bcab02d250d07ca82a929a9b1891))
+* **ci:** open release PRs with a personal token so CI runs on them ([f947d5e](https://github.com/AntondeGroot/Tock/commit/f947d5ecd5c5e72aa6a4f6c67e7fdd8852199b21))
+* **deps:** update spring boot to v4.2.1 ([#943](https://github.com/AntondeGroot/Tock/issues/943)) ([51431e9](https://github.com/AntondeGroot/Tock/commit/51431e9f6ada75bbf2d178a5207c2dbcac0a4444))
+
 ## [3.2.0](https://github.com/AntondeGroot/Tock/compare/v3.1.0...v3.2.0) (2026-12-18)
 
 
