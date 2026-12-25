@@ -238,12 +238,13 @@ jobs:
           distribution: 'temurin'
           cache: maven
       # Install the modules first so the deps are in the local repo, then run PIT on
-      # the server module ALONE — the `pitest` prefix only resolves against that pom
-      # (a multi-module `-am` reactor can't resolve it). Mirrors the original CI.
+      # the server module ALONE — PIT is only configured in that pom. Mirrors the original CI.
       - name: Build (deps into local repo)
         run: mvn -B -Denv=dev -DskipTests install
       - name: PIT mutation coverage
-        run: mvn -B -Denv=dev -pl backend pitest:mutationCoverage
+        # The plugin's full name: for the shorthand `pitest:`, Maven asks Central what it stands for on
+        # every run, and Central answers CI runners with 429 (Too Many Requests).
+        run: mvn -B -Denv=dev -pl backend org.pitest:pitest-maven:mutationCoverage
       - name: Upload mutation report
         if: always()
         uses: actions/upload-artifact@v7
