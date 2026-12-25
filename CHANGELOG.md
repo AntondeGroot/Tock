@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.2](https://github.com/AntondeGroot/Tock/compare/v3.2.1...v3.2.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **ci:** call PIT by its full name so Maven doesn't look it up on Cen… ([98537d8](https://github.com/AntondeGroot/Tock/commit/98537d8481731eba604f9ef7c3db7dfd972b0d4d))
+* **ci:** call PIT by its full name so Maven doesn't look it up on Central ([c7f5424](https://github.com/AntondeGroot/Tock/commit/c7f542404953a6c94181af06e0dddb023693cd18))
+
 ## [3.2.1](https://github.com/AntondeGroot/Tock/compare/v3.2.0...v3.2.1) (2026-12-24)
 
 
