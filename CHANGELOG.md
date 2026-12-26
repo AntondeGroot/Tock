@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.3](https://github.com/AntondeGroot/Tock/compare/v3.2.2...v3.2.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* stop browsers from translating the page and player names ([6e5b497](https://github.com/AntondeGroot/Tock/commit/6e5b4977d711b0672de5ea907e404b2ece88a630))
+* stop browsers from translating the page and player names ([e7ed0ed](https://github.com/AntondeGroot/Tock/commit/e7ed0ed1b60d8207ad97b6b88cb68c0baa2f6922))
+
 ## [3.2.2](https://github.com/AntondeGroot/Tock/compare/v3.2.1...v3.2.2) (2026-12-25)
 
 
