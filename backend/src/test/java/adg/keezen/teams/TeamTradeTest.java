@@ -108,6 +108,18 @@ class TeamTradeTest {
   }
 
   @Test
+  void request_isBlockedOnceTheTeammateHasForfeited() {
+    armStandardTrade();
+    assertTrue(gs.canRequestTrade("0"), "with cards in both hands the ask is open");
+
+    gs.processOnForfeit("2"); // the teammate's hand, King included, goes to the pile
+
+    assertFalse(gs.canRequestTrade("0"), "the teammate has no card left to give");
+    assertFalse(gs.requestTrade("0"));
+    assertNull(gs.getPendingTradeFor("0"));
+  }
+
+  @Test
   void offer_isBlockedWhenYouDoNotHoldTheCard() {
     // The ask itself carries no card, so it goes out; naming a card you do not hold does not.
     assertTrue(gs.requestTrade("0")); // never gave player 0 the OFFERED card

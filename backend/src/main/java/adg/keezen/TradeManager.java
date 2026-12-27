@@ -64,10 +64,10 @@ class TradeManager {
 
   /**
    * Whether `playerId` may open a trade right now: a started team game with the trade sub-option
-   * on, no trade already pending for their team, the player has a teammate and cards, their team
-   * has not traded yet this round, and — the round's trade window — they have not yet played a
-   * card since the deal. (Independent of the
-   * specific card they would offer, so the UI can enable/disable the "ask for a King/Ace" button.)
+   * on, no trade already pending for their team, the player and their teammate both still
+   * hold cards, their team has not traded yet this round, and — the round's trade window — the
+   * player has not yet played a card since the deal. (Independent of the specific card they would
+   * offer, so the UI can enable/disable the "ask for a King/Ace" button.)
    */
   boolean canRequest(String playerId) {
     String key = teamKeyFor(playerId);
@@ -77,6 +77,7 @@ class TradeManager {
         && !pendingByTeam.containsKey(key) // this team has no trade pending
         && !cardsDeck.hasTradedSinceDeal(playerId) // one trade per team per round
         && cardsDeck.playerHasCardsLeft(playerId)
+        && cardsDeck.playerHasCardsLeft(teammateResolver.apply(playerId))
         && !cardsDeck.hasPlayedSinceDeal(playerId);
   }
 

@@ -49,9 +49,10 @@ class TradeManagerTest {
     version = new AtomicLong(0);
     trade = build(true);
     trade.setEnabled(true);
-    // Default: the requester still has a full hand and hasn't played this round (mock defaults to
-    // false for both, so only the positive one needs stubbing) — i.e. the trade window is open.
+    // Default: both teammates still hold cards and the requester hasn't played this round (mock
+    // defaults to false, so only the hands need stubbing) — i.e. the trade window is open.
     when(deck.playerHasCardsLeft("R")).thenReturn(true);
+    when(deck.playerHasCardsLeft("T")).thenReturn(true);
   }
 
   /** A pending R→T ask with OFFERED already on the table — the ask, then the card. */

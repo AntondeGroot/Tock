@@ -33,9 +33,10 @@ export class TeamTradeController {
   readonly pending = computed<Trade | null>(() => this.state()?.trade ?? null);
 
   /** Show the "Ask for a King/Ace" button. The backend is the single source of truth: it's true
-   *  only in a team trade game, no trade pending, you have a teammate + cards, and you haven't yet
-   *  played a card this round (the trade window closes on your first play; it reopens on the next
-   *  deal). Gated per player, so you may still ask even if your teammate no longer can. */
+   *  only in a team trade game, no trade pending, you and your teammate both still hold cards, and
+   *  you haven't yet played a card this round (the trade window closes on your first play; it
+   *  reopens on the next deal). Gated per player, so you may still ask even if your teammate, having
+   *  played already, no longer can. */
   readonly canAsk = computed(() => this.state()?.canRequestTrade ?? false);
 
   /** The other party's name — the teammate (when you're the requester) or the requester. */
