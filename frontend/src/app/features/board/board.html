@@ -2,7 +2,7 @@
   <div
     class="play"
     [appBoardKeys]="selection"
-    (playKey)="canPlay() && playCard()"
+    (playKey)="turnActions.canPlay() && turnActions.play()"
     [class.play--no-hints]="!cardHints.visible()"
     [class.play--big-table]="bigTable()"
     [class.play--large-board]="largeBoard.active()"
@@ -174,10 +174,18 @@
          row below the hint, the roster under them across the full width. -->
     <div class="controls" #controls>
       <div class="button-container">
-        <button class="send-button" [disabled]="!canPlay()" (click)="playCard()">
+        <button
+          class="send-button"
+          [disabled]="!turnActions.canPlay()"
+          (click)="turnActions.play()"
+        >
           {{ i18n.t('playCard') }}
         </button>
-        <button class="forfeit-button" [disabled]="!canForfeit()" (click)="forfeit()">
+        <button
+          class="forfeit-button"
+          [disabled]="!turnActions.canForfeit()"
+          (click)="turnActions.forfeit()"
+        >
           {{ i18n.t('forfeit') }}
         </button>
         @if (teamTrade.canAsk()) {

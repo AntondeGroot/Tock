@@ -613,6 +613,11 @@ components:
         canForfeit:
           type: boolean
           description: Whether this player is allowed to forfeit their turn right now
+        canPlayCard:
+          type: boolean
+          description: |
+            Whether this player is on turn with at least one legal move, pawns in the finish
+            included. When false there is nothing to play and the turn can only be forfeited.
         canRequestTrade:
           type: boolean
           description: >

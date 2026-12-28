@@ -3,6 +3,7 @@ package adg.services.sse;
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
 import adg.keezen.TradeRequest;
+import adg.processing.legal.LegalMoves;
 import adg.processing.legal.MoveAvailabilityChecker;
 import adg.services.PublicCards;
 import com.adg.openapi.model.Card;
@@ -23,6 +24,7 @@ final class GameStatePushes {
     addCoreState(push, gs, session, omitLastMove);
     addPublicCardData(push, session);
     addPrivateHandAndForfeit(push, gs, session, playerId);
+    addPlayability(push, gs, playerId);
     addPendingTrade(push, gs, playerId);
     return push;
   }
@@ -65,6 +67,16 @@ final class GameStatePushes {
     if (playerId.equals(gs.getPlayerIdTurn()) && !canForfeit) {
       gs.recordMustPlayBlocked();
     }
+  }
+
+  /**
+   * Whether this player has anything to play. Asked of {@link LegalMoves}, not of the must-play
+   * check behind canForfeit: that one leaves out pawns in the finish, which never have to move but
+   * may.
+   */
+  private static void addPlayability(GameStatePush push, GameState gs, String playerId) {
+    boolean onTurn = playerId.equals(gs.getPlayerIdTurn());
+    push.setCanPlayCard(onTurn && !LegalMoves.of(gs, playerId, push.getPlayerCards()).isEmpty());
   }
 
   private static void addPendingTrade(GameStatePush push, GameState gs, String playerId) {

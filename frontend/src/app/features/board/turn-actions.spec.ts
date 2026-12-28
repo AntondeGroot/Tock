@@ -7,16 +7,15 @@ import { GameStatePush, provideApi } from '../../api';
 import { Translations } from '../../i18n/translations.service';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 
-// Characterization tests for the board's TURN ACTIONS — playing the selected card and forfeiting.
-// They pin what the code does TODAY (the request it sends, what it clears, where the card goes) so
-// the play/forfeit logic can be extracted out of board.ts without changing behaviour. They drive
-// the component's own methods rather than the DOM: the subject here is the submit path, not the
-// template.
+// Tests for the board's TURN ACTIONS (turn/turn-actions.ts) — playing the selected card and
+// forfeiting: the request sent, what it clears, where the card goes. They run on a real Board, so
+// its wiring is covered too, but mostly call the actions directly rather than through the DOM: the
+// subject here is the submit path, not the template.
 
 const SESSION = 's1';
 const VIEWER = '1';
 
-// Unlike the other board specs this one needs a `sessionid` — playCard/forfeit early-return
+// Unlike the other board specs this one needs a `sessionid` — play/forfeit early-return
 // without one — so ngOnInit really does open the stream. jsdom has no EventSource; an inert stub
 // lets the component initialise while the state is fed directly through handleGameState instead.
 class InertEventSource {
@@ -78,8 +77,7 @@ interface BoardInternals {
     cardUuid(): number | undefined;
     pawn1Id(): string | null;
   };
-  playCard(): void;
-  forfeit(): void;
+  turnActions: { play(): void; forfeit(): void };
   cardTable: {
     flyers(): { suit: number; value: number }[];
     cards(): { zoneId: string; suit: number; value: number; flip: string | null }[];
@@ -131,7 +129,7 @@ describe('Board turn actions', () => {
   it('sends the selected card and pawn, then keeps only the pawn selected and flies the card to the pile', () => {
     selectMoveWith();
 
-    board.playCard();
+    board.turnActions.play();
 
     const submitted = http.expectOne(`/moves/${SESSION}/${VIEWER}`);
     expect(submitted.request.body).toMatchObject({
@@ -158,8 +156,8 @@ describe('Board turn actions', () => {
   it('sends a move only once when play is clicked again before the server answers', () => {
     selectMoveWith();
 
-    board.playCard();
-    board.playCard();
+    board.turnActions.play();
+    board.turnActions.play();
 
     expect(http.match(`/moves/${SESSION}/${VIEWER}`)).toHaveLength(1);
   });
@@ -207,13 +205,26 @@ describe('Board turn actions', () => {
     expect(disabled('.forfeit-button')).toBe(false);
   });
 
+  // With nothing playable in hand a card and pawn can still be selected, but offering to play them
+  // would only lead to a refusal: Play stays shut, so Forfeit stands out as the way to end the turn.
+  it('keeps Play shut when the player has no legal move, even with a card and pawn selected', () => {
+    const playButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.send-button');
+    selectMoveWith();
+    expect(playButton().disabled).toBe(false);
+
+    board.handleGameState({ ...playableState(), version: 2, canPlayCard: false });
+    fixture.detectChanges();
+
+    expect(playButton().disabled).toBe(true);
+  });
+
   // The server can refuse a move with a 200 and a reason (the rules said no, nothing went wrong).
   // That path must NOT behave like an accepted play: the card stays in the hand and the selection
   // survives, so the player can adjust it — only the explanation is new.
   it('explains a rules rejection and keeps the selection so the move can be adjusted', () => {
     selectMoveWith();
 
-    board.playCard();
+    board.turnActions.play();
     http
       .expectOne(`/moves/${SESSION}/${VIEWER}`)
       .flush({ result: 'CANNOT_MAKE_MOVE', rejectionReason: 'DESTINATION_BLOCKED' });
@@ -232,12 +243,33 @@ describe('Board turn actions', () => {
   it('explains a locally-rejected selection without contacting the server', () => {
     selectMoveWith(KING.uuid);
 
-    board.playCard();
+    board.turnActions.play();
 
     expect(TestBed.inject(MoveRejection).message()).toBe(
       TestBed.inject(Translations).t('moveRejectedPawnNotOnNest'),
     );
     http.expectNone(`/moves/${SESSION}/${VIEWER}`);
+  });
+
+  // A refusal must not cost the player anything: the card and pawn stay selected, and the Play
+  // button comes back. If it stayed shut after a failed request, their turn could never end.
+  it('explains a play the server refuses with an error, and lets the player try again', () => {
+    selectMoveWith();
+
+    board.turnActions.play();
+    http
+      .expectOne(`/moves/${SESSION}/${VIEWER}`)
+      .flush(null, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(TestBed.inject(MoveRejection).message()).toBe(
+      TestBed.inject(Translations).t('moveRejectedNotYourTurn'),
+    );
+    expect(board.selection.cardUuid()).toBe(CARD.uuid);
+    expect(board.selection.pawn1Id()).toBe(PAWN_KEY);
+
+    board.turnActions.play();
+    http.expectOne(`/moves/${SESSION}/${VIEWER}`);
   });
 
   // Forfeiting discards the WHOLE hand. The cards leave one at a time rather than all at once —
@@ -260,7 +292,7 @@ describe('Board turn actions', () => {
     selectMoveWith();
     vi.useFakeTimers();
 
-    board.forfeit();
+    board.turnActions.forfeit();
 
     expect(http.expectOne(`/cards/${SESSION}/${VIEWER}`).request.method).toBe('DELETE');
     expect(board.selection.cardUuid()).toBeUndefined();
