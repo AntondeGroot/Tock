@@ -10,6 +10,11 @@
   animation: tradeFade 0.15s ease;
 }
 
+// Hidden, not removed: the ring keeps running, so it still agrees with the count on return.
+.trade-overlay.minimized {
+  visibility: hidden;
+}
+
 @keyframes tradeFade {
   from {
     opacity: 0;
@@ -239,6 +244,20 @@
   .trade-btn.ghost:hover {
     background: rgba(255, 255, 255, 0.12);
   }
+}
+
+.trade-view-board {
+  margin-top: 12px;
+  padding: 8px 12px;
+  font:
+    600 0.95em 'Lato',
+    sans-serif;
+  color: #f4d03f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .trade-spinner {

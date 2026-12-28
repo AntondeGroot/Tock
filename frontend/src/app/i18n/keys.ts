@@ -109,6 +109,8 @@ export type TranslationKey =
   | 'tradeRespondWaiting'
   | 'tradeDecline'
   | 'tradeGive'
+  | 'tradeViewBoard'
+  | 'tradeReopen'
   | 'tradeGotTitle'
   | 'tradeGotAceMessage'
   | 'tradeGotKingMessage'

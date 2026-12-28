@@ -183,6 +183,30 @@ describe('Board turn actions', () => {
     });
   });
 
+  // The trade window can be minimized to look at the board, which brings the buttons within reach.
+  // Playing on halfway a trade would leave it waiting for a card that is gone, so both buttons —
+  // and Enter, which does what Play does — wait until it is settled.
+  it('holds Play and Forfeit shut while a trade is open, and frees them once it is settled', () => {
+    const disabled = (selector: string): boolean =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(selector)!.disabled;
+    selectMoveWith();
+
+    const trade = { requesterId: VIEWER, teammateId: '2' };
+    board.handleGameState({ ...playableState(), version: 2, trade });
+    fixture.detectChanges();
+
+    expect(disabled('.send-button')).toBe(true);
+    expect(disabled('.forfeit-button')).toBe(true);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    http.expectNone(`/moves/${SESSION}/${VIEWER}`);
+
+    board.handleGameState({ ...playableState(), version: 3 });
+    fixture.detectChanges();
+
+    expect(disabled('.send-button')).toBe(false);
+    expect(disabled('.forfeit-button')).toBe(false);
+  });
+
   // The server can refuse a move with a 200 and a reason (the rules said no, nothing went wrong).
   // That path must NOT behave like an accepted play: the card stays in the hand and the selection
   // survives, so the player can adjust it — only the explanation is new.

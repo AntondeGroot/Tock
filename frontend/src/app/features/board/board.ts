@@ -418,11 +418,16 @@ export class Board implements OnInit, OnDestroy {
   // same move again, and the two ran side by side on the server and broke the player's hand.
   private readonly moveInFlight = signal(false);
 
+  // A trade is settled before you play on, also while its window is minimized to look at the board:
+  // a hand that changes halfway would leave the trade waiting for a card that is gone.
+  private readonly inTrade = computed(() => this.teamTrade.pending() !== null);
+
   // Held shut while pawns are still moving: a player who plays straight away has not yet seen where
   // the last move left the pawns — a pawn that was just switched or sent home, say.
   protected readonly canPlay = computed(
     () =>
       this.isMyTurn() &&
+      !this.inTrade() &&
       this.selection.isComplete() &&
       !this.moveInFlight() &&
       !this.pawnAnimator.moving(),
@@ -440,7 +445,10 @@ export class Board implements OnInit, OnDestroy {
   // about — nothing to spoil there, so only a round deal holds the button shut.
   protected readonly canForfeit = computed(
     () =>
-      this.isMyTurn() && !this.roundCards.dealingNewRound() && (this.state()?.canForfeit ?? true),
+      this.isMyTurn() &&
+      !this.inTrade() &&
+      !this.roundCards.dealingNewRound() &&
+      (this.state()?.canForfeit ?? true),
   );
 
   /** The card value currently hovered in the hand (drives the hint), or null. */

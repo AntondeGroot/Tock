@@ -1,6 +1,6 @@
 @switch (mode()) {
   @case ('pick') {
-    <div class="trade-overlay">
+    <div class="trade-overlay" [class.minimized]="minimized()">
       <div class="trade-dialog" role="dialog" aria-modal="true">
         <div class="trade-title">{{ i18n.t('tradePickTitle') }}</div>
         <!-- Nothing to add before you pick: the title already says what to do, and naming who was
@@ -43,11 +43,12 @@
             {{ i18n.t('tradeCancel') }}
           </button>
         </div>
+        <ng-container [ngTemplateOutlet]="viewBoard" />
       </div>
     </div>
   }
   @case ('respond') {
-    <div class="trade-overlay">
+    <div class="trade-overlay" [class.minimized]="minimized()">
       <div class="trade-dialog" role="dialog" aria-modal="true">
         <div class="trade-title">{{ i18n.t('tradeRespondTitle', otherName()) }}</div>
         <!-- Once you have given, the ball is in their court: say so rather than leaving a live
@@ -86,7 +87,15 @@
             </button>
           }
         </div>
+        <ng-container [ngTemplateOutlet]="viewBoard" />
       </div>
     </div>
   }
 }
+
+<!-- What to give depends on where the pawns are, so the window can step aside for the board. -->
+<ng-template #viewBoard>
+  <button type="button" class="trade-view-board" (click)="minimized.set(true)">
+    {{ i18n.t('tradeViewBoard') }}
+  </button>
+</ng-template>

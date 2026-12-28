@@ -106,6 +106,8 @@ export const fr: Dictionary = {
   tradeRespondWaiting: 'En attente du choix de carte de %s.',
   tradeDecline: 'Refuser',
   tradeGive: 'Donner la carte',
+  tradeViewBoard: 'Voir le plateau',
+  tradeReopen: "Retour à l'échange",
   tradeGotTitle: 'Échange terminé !',
   tradeGotAceMessage: "%s t'a donné un As.",
   tradeGotKingMessage: "%s t'a donné un Roi.",

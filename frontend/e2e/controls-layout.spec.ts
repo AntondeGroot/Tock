@@ -1,6 +1,6 @@
 import { test, expect, request } from '@playwright/test';
 import { API_URL } from '../playwright.config';
-import { createGame, setOnlyCard, setPawn } from './support/seed';
+import { createGame, getHand, setHand, setOnlyCard, setPawn, teamTrade } from './support/seed';
 
 // The actions + roster ("controls") are responsive: a column in the right gutter
 // on desktop, a row below the card hint on mobile. In both, everything must stay
@@ -202,5 +202,59 @@ test.describe('controls + roster placement', () => {
         await ctx.close();
       });
     }
+  }
+
+  // With the trade window minimized, the way back to it is a third button in the row, with the
+  // longest label of the three. On a phone it must fit in every language, and the clock appearing on
+  // it must not resize the board the player is studying.
+  for (const lang of LANGS) {
+    test(`narrow phone · ${lang} · minimized trade`, async ({ browser }) => {
+      const api = await request.newContext({ baseURL: API_URL });
+      const { sessionId } = await createGame(api, 4, { teamPlay: true, teamCardTrade: true });
+      await setHand(api, sessionId, 'player2', [13, 5]);
+      await teamTrade(api, sessionId, 'player0', 'REQUEST');
+
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+      await ctx.addCookies([
+        { name: 'playerid', value: 'player0', url: 'http://localhost:4300' },
+        { name: 'language', value: lang, url: 'http://localhost:4300' },
+      ]);
+      const page = await ctx.newPage();
+      await page.goto(`/?sessionid=${sessionId}&playerid=player0`);
+      await page.click('.trade-view-board');
+
+      const reopen = page.locator('.reopen-trade-button');
+      const badge = page.locator('.reopen-trade-button__count');
+      const boardWidth = async () => (await page.locator('.board').boundingBox())!.width;
+      await expect(reopen).toBeVisible();
+      await page.waitForTimeout(300); // the board settles on the row's new height
+      const widthBefore = await boardWidth();
+
+      const [king] = (await getHand(api, sessionId, 'player2')).filter((c) => c.value === 13);
+      await teamTrade(api, sessionId, 'player2', 'ACCEPT', king);
+      await expect(badge).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await boardWidth(), 'the clock resized the board').toBeCloseTo(widthBefore, 0);
+
+      const g = await page.evaluate(() => {
+        const rect = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+        const label = document.createRange();
+        label.selectNode(document.querySelector('.reopen-trade-button')!.firstChild!);
+        return {
+          button: rect(document.querySelector('.reopen-trade-button')!),
+          badge: rect(document.querySelector('.reopen-trade-button__count')!),
+          label: label.getBoundingClientRect().toJSON() as DOMRect,
+          controls: rect(document.querySelector('.controls')!),
+        };
+      });
+      const T = 1;
+      expect(g.label.left, 'label runs out of the button').toBeGreaterThanOrEqual(g.button.left);
+      expect(g.label.right, 'label runs out of the button').toBeLessThanOrEqual(g.button.right);
+      expect(g.badge.right, 'clock off screen').toBeLessThanOrEqual(360 + T);
+      expect(g.controls.bottom, 'controls off screen').toBeLessThanOrEqual(740 + T);
+
+      await ctx.close();
+      await api.dispose();
+    });
   }
 });
