@@ -41,6 +41,12 @@ test.describe('must-play rule — Forfeit gating', () => {
       setup: (api, s) => setOnlyCard(api, s, 'player0', 5),
     });
     await expect(page.locator('.forfeit-button')).toBeEnabled();
+
+    // Selecting the 5 and a pawn doesn't make it playable: Play stays disabled.
+    await handCard(page, 5).dispatchEvent('click');
+    await clickPawn(page, 'player0:0');
+    await expect(handCard(page, 5)).toHaveClass(/selected/);
+    await expect(page.locator('.send-button')).toBeDisabled();
     await page.context().close();
   });
 });

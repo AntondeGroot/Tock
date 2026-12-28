@@ -205,6 +205,19 @@ describe('Board turn actions', () => {
     expect(disabled('.forfeit-button')).toBe(false);
   });
 
+  // With nothing playable in hand a card and pawn can still be selected, but offering to play them
+  // would only lead to a refusal: Play stays shut, so Forfeit stands out as the way to end the turn.
+  it('keeps Play shut when the player has no legal move, even with a card and pawn selected', () => {
+    const playButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.send-button');
+    selectMoveWith();
+    expect(playButton().disabled).toBe(false);
+
+    board.handleGameState({ ...playableState(), version: 2, canPlayCard: false });
+    fixture.detectChanges();
+
+    expect(playButton().disabled).toBe(true);
+  });
+
   // The server can refuse a move with a 200 and a reason (the rules said no, nothing went wrong).
   // That path must NOT behave like an accepted play: the card stays in the hand and the selection
   // survives, so the player can adjust it — only the explanation is new.

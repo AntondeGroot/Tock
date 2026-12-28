@@ -52,11 +52,14 @@ export class TurnActions {
     () => this.board.isMyTurn() && this.board.trade.pending() === null,
   );
 
+  // Shut when the server says no card in hand can be played: forfeiting is then the only way on.
+  //
   // Held shut while pawns are still moving: a player who plays straight away has not yet seen where
   // the last move left the pawns — a pawn that was just switched or sent home, say.
   readonly canPlay = computed(
     () =>
       this.mayAct() &&
+      (this.board.state()?.canPlayCard ?? true) &&
       this.board.selection.isComplete() &&
       !this.moveInFlight() &&
       !this.board.pawns.moving(),

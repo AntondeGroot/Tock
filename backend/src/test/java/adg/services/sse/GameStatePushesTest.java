@@ -1,12 +1,17 @@
 package adg.services.sse;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import adg.keezen.GameSession;
 import adg.keezen.GameState;
+import adg.keezen.TestCards;
+import adg.keezen.TestPawns;
 import com.adg.openapi.model.Player;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class GameStatePushesTest {
 
@@ -35,5 +40,27 @@ class GameStatePushesTest {
 
     GameSession bouncing = startedGame(false);
     assertFalse(GameStatePushes.forPlayer(bouncing, "0", false).isExactMoveRequired());
+  }
+
+  /**
+   * Whether player 0 has anything to play, which decides whether the client offers "Play card".
+   * It is not the opposite of being allowed to forfeit: without the must-play option you may do
+   * both, and a pawn in the finish never has to move but certainly may.
+   */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(delimiter = '|', textBlock = """
+    a 5 with every pawn in the nest           |  5 |          | false
+    a king brings a pawn out                  | 13 |          | true
+    a 5 for a pawn on the board               |  5 | 0#0 0/5  | true
+    a 2 for the only pawn out, in the finish  |  2 | 0#0 0/16 | true
+    """)
+  void forPlayer_tellsWhetherThePlayerOnTurnCanPlayACard(
+      String situation, int cardValue, String pawns, boolean canPlayCard) {
+    GameSession session = startedGame(false);
+    session.getCardsDeck().getCardsForPlayer("0").clear();
+    TestCards.add(session.getCardsDeck(), 0, cardValue);
+    TestPawns.place(session.getGameState(), pawns);
+
+    assertEquals(canPlayCard, GameStatePushes.forPlayer(session, "0", false).isCanPlayCard());
   }
 }
