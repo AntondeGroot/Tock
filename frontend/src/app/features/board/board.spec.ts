@@ -487,4 +487,25 @@ describe('Board', () => {
 
     expect(c.cardTable.pile()).toBe(pileAfterPlay);
   });
+
+  // Only the server knows whether a pawn in the finish can still move: that depends on the options
+  // of the game. The arrow keys have to go by its list.
+  it('steps past the pawns the server calls stuck', async () => {
+    const c = component as unknown as {
+      handleGameState: (push: unknown) => void;
+      selection: { pawn1Id: () => string | null };
+    };
+    c.handleGameState({
+      players: teamPlayers,
+      pawns: [pawnOn('1', 0, 19), pawnOn('1', 1, 5)],
+      stuckPawns: [{ playerId: '1', pawnNr: 0 }],
+      winners: [],
+      playerCards: [],
+    });
+    await fixture.whenStable();
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+
+    expect(c.selection.pawn1Id()).toBe('1:1');
+  });
 });

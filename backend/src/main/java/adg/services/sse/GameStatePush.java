@@ -3,6 +3,7 @@ package adg.services.sse;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.Pawn;
+import com.adg.openapi.model.PawnId;
 import com.adg.openapi.model.Player;
 import com.adg.openapi.model.Trade;
 import java.util.List;
@@ -16,6 +17,8 @@ public class GameStatePush {
 
   private String currentPlayerId;
   private List<Pawn> pawns;
+  // The pawns in a finish that no card can move
+  private List<PawnId> stuckPawns;
   private List<Player> players;
   private List<String> winners;
   private long version;
@@ -55,6 +58,9 @@ public class GameStatePush {
 
   public List<Pawn> getPawns() { return pawns; }
   public void setPawns(List<Pawn> v) { pawns = v; }
+
+  public List<PawnId> getStuckPawns() { return stuckPawns; }
+  public void setStuckPawns(List<PawnId> v) { stuckPawns = v; }
 
   public List<Player> getPlayers() { return players; }
   public void setPlayers(List<Player> v) { players = v; }

@@ -1,5 +1,5 @@
 import { MoveSelection } from '../selection/move-selection';
-import { isInNest } from '../selection/pawn-and-card-selection';
+import { isFinish, isInNest } from '../selection/pawn-and-card-selection';
 import { Step, stepIndex } from './step';
 
 const SEVEN = 7;
@@ -26,11 +26,16 @@ export class SplitBrowser {
     if (this.selection.splitVisible()) this.selection.setStepsPawn1(String(steps));
   }
 
-  /** A Seven can't move a pawn out of the nest, so those are no partners. */
+  /**
+   * A Seven can't move a pawn out of the nest, so those are no partners. Nor is a pawn stuck in the
+   * finish, unless the first pawn is in there too: that one moves first, and may make room.
+   */
   private partnerIds(): string[] {
+    const firstMayMakeRoom = isFinish(this.selection.pawn1());
     return this.selection
-      .ownPawns()
+      .pawnsInPlay()
       .filter((p) => !isInNest(p) && p.id !== this.selection.pawn1Id())
+      .filter((p) => !p.stuck || firstMayMakeRoom)
       .map((p) => p.id);
   }
 }

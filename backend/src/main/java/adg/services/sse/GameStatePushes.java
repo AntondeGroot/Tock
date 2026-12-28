@@ -5,6 +5,7 @@ import adg.keezen.GameState;
 import adg.keezen.TradeRequest;
 import adg.processing.legal.LegalMoves;
 import adg.processing.legal.MoveAvailabilityChecker;
+import adg.processing.legal.StuckPawns;
 import adg.services.PublicCards;
 import com.adg.openapi.model.Card;
 import com.adg.openapi.model.Trade;
@@ -33,6 +34,7 @@ final class GameStatePushes {
       GameStatePush push, GameState gs, GameSession session, boolean omitLastMove) {
     push.setCurrentPlayerId(gs.getPlayerIdTurn());
     push.setPawns(gs.getPawns());
+    push.setStuckPawns(StuckPawns.of(gs));
     push.setPlayers(gs.getPlayers());
     push.setWinners(gs.getWinners());
     push.setVersion(gs.getVersion());

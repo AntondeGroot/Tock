@@ -42,10 +42,10 @@ export class SelectionBrowser {
 
   /**
    * The pawns to step through, in their fixed order. Pawns in the nest are interchangeable, so
-   * together they are one stop: the selected one, else the first.
+   * together they are one stop: the selected one, else the first. A pawn no card can move is none.
    */
   private pawnStops(): SelPawn[] {
-    const pawns = this.selection.ownPawns();
+    const pawns = this.selection.pawnsInPlay().filter((p) => !p.stuck);
     const nest = pawns.filter(isInNest);
     const nestStop = nest.find((p) => p.id === this.selection.pawn1Id()) ?? nest.at(0);
     return pawns.filter((p) => !isInNest(p) || p === nestStop);

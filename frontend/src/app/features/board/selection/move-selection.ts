@@ -125,9 +125,15 @@ export class MoveSelection {
     return this.hand.filter((c) => !this.state?.pileUuids.has(c.uuid));
   }
 
-  /** The pawns the viewer may move, in a fixed order: player by player, then by pawn number. */
-  ownPawns(): SelPawn[] {
-    return (this.state?.controllablePlayerIds ?? []).flatMap((id) => this.pawnsOf(id));
+  /**
+   * The pawns the viewer is playing, by pawn number: their own, or their teammate's once their own
+   * are all home.
+   */
+  pawnsInPlay(): SelPawn[] {
+    const { controllablePlayerIds = [], viewerId = null } = this.state ?? {};
+    const teammateId = controllablePlayerIds.find((id) => id !== viewerId);
+    const playedId = teammateId ?? viewerId;
+    return playedId ? this.pawnsOf(playedId) : [];
   }
 
   /**
