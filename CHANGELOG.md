@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.3.0](https://github.com/AntondeGroot/Tock/compare/v3.2.2...v3.3.0) (2026-12-28)
+
+
+### Features
+
+* explain the game rules with pictograms ([eeaa10c](https://github.com/AntondeGroot/Tock/commit/eeaa10ce18e1449bbd70ddcc85e7e88abd825b85))
+* explain the game rules with pictograms ([67620a7](https://github.com/AntondeGroot/Tock/commit/67620a74647f4e6a7c86dcc3bd86eb242f16414f))
+* let players minimize the trade window to look at the board ([86e803d](https://github.com/AntondeGroot/Tock/commit/86e803dfe33b2b8568d4397a70c6ea27a5e75cd0))
+* let players minimize the trade window to look at the board ([c35bc46](https://github.com/AntondeGroot/Tock/commit/c35bc46b6bdb8320eb9a11b66059c3e6981022f2))
+
+
+### Bug Fixes
+
+* don't offer a King/Ace trade when the teammate has no cards left ([a20fcd1](https://github.com/AntondeGroot/Tock/commit/a20fcd1c8b639ef6373928c4b727f7ad3261b7fa))
+* don't offer a King/Ace trade when the teammate has no cards left ([4794f57](https://github.com/AntondeGroot/Tock/commit/4794f57ac8c291dee760767b3745ae43054860d9))
+* stop browsers from translating the page and player names ([6e5b497](https://github.com/AntondeGroot/Tock/commit/6e5b4977d711b0672de5ea907e404b2ece88a630))
+* stop browsers from translating the page and player names ([e7ed0ed](https://github.com/AntondeGroot/Tock/commit/e7ed0ed1b60d8207ad97b6b88cb68c0baa2f6922))
+* widen your own turn bar so a raised card no longer hides it ([f7be429](https://github.com/AntondeGroot/Tock/commit/f7be429a3e84dbfa719e8da9e504cfc86edb268d))
+* widen your own turn bar so a raised card no longer hides it ([c6015fa](https://github.com/AntondeGroot/Tock/commit/c6015fab0b2ea0a11821b95fb0f988c7b5ea8dcb))
+
 ## [3.2.2](https://github.com/AntondeGroot/Tock/compare/v3.2.1...v3.2.2) (2026-12-25)
 
 
