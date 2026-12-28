@@ -185,7 +185,8 @@ export class Board implements OnInit, OnDestroy {
   protected readonly turnEdge = computed(() => {
     const g = this.geometry();
     const current = this.playerOnTurn();
-    return g && current ? turnEdge(g, current) : undefined;
+    const largeLayout = this.boardChoice.largeTable() !== undefined;
+    return g && current ? turnEdge(g, current, this.viewerId, largeLayout) : undefined;
   });
   /**
    * The buttons + roster height. On a phone they sit below the hand, and the board is sized to
