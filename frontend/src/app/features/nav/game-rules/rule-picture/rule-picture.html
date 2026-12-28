@@ -1,0 +1,31 @@
+<svg [attr.viewBox]="viewBox()" aria-hidden="true">
+  @for (tile of tiles(); track $index) {
+    <circle class="tile" [class]="tile.side" [attr.cx]="tile.x" [attr.cy]="tile.y" r="8.5" />
+  }
+  @for (pawn of pawns(); track $index) {
+    <g class="pawn" [class]="pawn.side" [attr.transform]="pawn.place">
+      <path d="M -7 4 Q -7 0 -3.5 -1 L -2 -9 H 2 L 3.5 -1 Q 7 0 7 4 Z" />
+      <circle cy="-12.5" r="5" />
+      @if (pawn.label) {
+        <text class="pawn-label" y="20">{{ pawn.label }}</text>
+      }
+    </g>
+  }
+  @for (arrow of arrows(); track $index) {
+    <g class="arrow" [class.forbidden]="arrow.forbidden">
+      <path class="arrow-line" [attr.d]="arrow.line" />
+      <path class="arrow-head" d="M 3 0 L -7 -5 L -7 5 Z" [attr.transform]="arrow.head" />
+      @if (arrow.steps) {
+        <text class="steps" [attr.x]="arrow.middle.x" [attr.y]="arrow.stepsY">
+          {{ arrow.steps }}
+        </text>
+      }
+      @if (arrow.forbidden) {
+        <g [attr.transform]="'translate(' + arrow.middle.x + ' ' + arrow.middle.y + ')'">
+          <circle class="cross-disc" r="9" />
+          <path class="cross" d="M -4 -4 L 4 4 M 4 -4 L -4 4" />
+        </g>
+      }
+    </g>
+  }
+</svg>

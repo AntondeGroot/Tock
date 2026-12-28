@@ -1,0 +1,79 @@
+// The board's own colours: white road tiles on green felt, pawns in player colours, gold for moves.
+:host {
+  display: block;
+  background: #17381a;
+  border-radius: 6px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.you {
+  --side: #3d8fe0;
+}
+
+.other {
+  --side: #d9434a;
+}
+
+.tile {
+  fill: color-mix(in srgb, var(--side, #f2f2f2) 80%, #000);
+
+  &.road {
+    fill: #dcdcdc;
+  }
+}
+
+.pawn {
+  fill: var(--side);
+  stroke: #000;
+  stroke-width: 1.4;
+}
+
+text {
+  font:
+    700 14px Lato,
+    sans-serif;
+  text-anchor: middle;
+}
+
+.pawn-label {
+  fill: #fff;
+  stroke: none;
+}
+
+.arrow {
+  --ink: #f4d03f;
+
+  &.forbidden {
+    --ink: #ff8a80;
+  }
+}
+
+.arrow-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.arrow-head {
+  fill: var(--ink);
+}
+
+.steps {
+  fill: #fff;
+}
+
+.cross-disc {
+  fill: #c62828;
+}
+
+.cross {
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}

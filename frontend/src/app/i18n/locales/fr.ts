@@ -24,8 +24,6 @@ export const fr: Dictionary = {
   hintKing: 'Roi : placez un pion sur le plateau.',
   rulesButton: 'Règles du jeu',
   rulesTitle: 'Règles du jeu',
-  rulesGettingOnBoard: 'Entrer sur le plateau',
-  rulesSpecialCards: 'Cartes spéciales',
   rulesClickToClose: "Cliquez n'importe où pour fermer",
   rosterTeams: 'Équipes',
   gameOverTitle: 'Partie terminée',
@@ -33,14 +31,17 @@ export const fr: Dictionary = {
   gameOverCountdown: 'Retour à la salle de jeu dans %s s',
   gameOverBack: 'Retour à la salle de jeu',
   rulesMoving: 'Se déplacer sur le plateau',
+  rulesCards: 'Ce que font les cartes',
+  rulesKingAce: 'Un pion sur le plateau. As : ou 1 case en avant',
+  rulesQueen: '12 cases en avant',
+  rulesFour: '4 cases en arrière. Depuis votre case de départ : un raccourci !',
+  rulesSeven: '7 cases, avec un pion ou réparties sur deux. Le pion 1 joue d’abord',
+  rulesJack: 'Échangez avec le pion d’un autre joueur',
   rulesStartBlocks:
-    'Un pion sur sa propre case de départ bloque le chemin : aucun pion ne peut le dépasser — pas même un autre pion du même joueur.',
-  rulesFinishNoPassing:
-    'Dans votre arrivée, vous ne pouvez pas sauter par-dessus vos propres pions.',
-  rulesBounceBack:
-    'Si votre pion bute contre une case de départ bloquée ou le bout de votre arrivée, il fait demi-tour et recule des pas restants.',
-  rulesExactMoves:
-    "Cette partie exige des coups exacts : un pion ne peut pas faire demi-tour devant une case de départ bloquée ou au bout de votre arrivée — un coup qui l'exigerait est refusé.",
+    'Un pion sur sa propre case de départ est à l’abri : personne ne peut le dépasser, le prendre ou l’échanger',
+  rulesFinishNoPassing: 'Ne sautez pas vos propres pions dans l’arrivée',
+  rulesBounceBack: 'Trop loin ? Reculez du reste',
+  rulesExactMoves: 'Trop loin ? Interdit dans cette partie',
   settingsButton: 'Paramètres',
   settingsTitle: 'Paramètres',
   settingsVolume: 'Volume',

@@ -96,8 +96,8 @@
   background: linear-gradient(160deg, #1a0d00 0%, #0d0800 100%);
   border: 2px solid #c9a227;
   border-radius: 10px;
-  padding: 28px 32px 0 32px;
-  max-width: 540px;
+  padding: 22px clamp(16px, 5vw, 32px) 0;
+  max-width: 720px;
   width: 90vw;
   max-height: 80dvh; // fit within the visible viewport (excludes mobile browser chrome)
   overflow-y: auto;
@@ -134,37 +134,44 @@
   margin: 0 0 10px 0;
 }
 
+// Two rules side by side where there is room, one above the other on a phone.
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 12px 24px;
+}
+
+// The card you play, what it does on the board, and the same in a few words.
 .rules-row {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 10px;
+}
+
+app-rule-picture {
+  flex: 0 0 160px;
+}
+
+.rules-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .rules-card-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 60px;
-  border-radius: 5px;
+  width: 28px;
+  height: 38px;
+  border-radius: 4px;
   background: #fff;
   color: #111;
   font:
-    bold 22px 'Georgia',
+    bold 18px 'Georgia',
     serif;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-  flex-shrink: 0;
-}
-
-// Marks a rule that isn't tied to a card, lined up with the text's first line.
-.rules-bullet {
-  width: 8px;
-  height: 8px;
-  margin: 10px 4px 0 4px;
-  border-radius: 50%;
-  background: #c9a227;
-  flex-shrink: 0;
 }
 
 .rules-card-red {
@@ -172,11 +179,11 @@
 }
 
 .rules-row-text {
+  flex: 1;
+  min-width: 0;
   color: #e8d5a0;
-  font-size: 16px;
-  line-height: 1.6;
-  padding-top: 2px;
-  white-space: pre-line; // honour the \n in the hint strings (GWT used <br>)
+  font-size: 15px;
+  line-height: 1.3;
 }
 
 .rules-close-hint {
