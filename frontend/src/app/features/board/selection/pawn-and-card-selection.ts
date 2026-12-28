@@ -21,6 +21,8 @@ export interface SelPawn {
   tileNr: number;
   /** On the start tile of its own player, where a Jack can't reach it. */
   onOwnStart?: boolean;
+  /** In the finish, where no card can move it. */
+  stuck?: boolean;
 }
 
 /** Minimal card shape (adapt the API Card into this). */
@@ -31,7 +33,7 @@ export interface SelCard {
 
 export const isInNest = (p: SelPawn): boolean => p.tileNr < 0;
 const isNest = (p: SelPawn | null): boolean => p != null && isInNest(p);
-const isFinish = (p: SelPawn | null): boolean => p != null && p.tileNr >= 16;
+export const isFinish = (p: SelPawn | null): boolean => p != null && p.tileNr >= 16;
 export const isNormalBoard = (p: SelPawn | null): boolean =>
   p != null && !isNest(p) && !isFinish(p);
 const samePawn = (a: SelPawn | null, b: SelPawn | null): boolean =>

@@ -100,4 +100,29 @@ describe('SplitBrowser', () => {
     expect(stepsAfter('ArrowLeft', true)).toEqual([7, 0]);
     expect(stepsAfter('2', true)).toEqual([2, 5]); // a French keyboard types its digits with Shift
   });
+
+  // The first pawn of a split moves first. From inside the finish it may make room for a stuck
+  // pawn; from out on the board it can't, so there the stuck pawn is no use as the second.
+  it('offers a stuck pawn as the second only when the first is in the finish too', () => {
+    const stuckPawn = { id: '1:0', playerId: VIEWER, tileNr: 19, stuck: true };
+    selection.sync({
+      version: 2,
+      viewerId: VIEWER,
+      controllablePlayerIds: [VIEWER],
+      seatedPlayerIds: [VIEWER],
+      pawns: [stuckPawn, FIRST_PAWN, FINISH_PAWN],
+      hand: [SEVEN],
+      pileUuids: new Set(),
+    });
+    const secondPawnsFor = (firstPawnId: string): (string | null)[] => {
+      selection.chooseCard(SEVEN.uuid, firstPawnId);
+      return [1, 2, 3].map(() => {
+        split.stepSecondPawn(1);
+        return selection.pawn2Id();
+      });
+    };
+
+    expect(secondPawnsFor(FIRST_PAWN.id)).toEqual([FINISH_PAWN.id, null, FINISH_PAWN.id]);
+    expect(secondPawnsFor(FINISH_PAWN.id)).toEqual([stuckPawn.id, FIRST_PAWN.id, null]);
+  });
 });

@@ -303,6 +303,7 @@ export class Board implements OnInit, OnDestroy {
    */
   private syncSelection(): void {
     const s = this.state();
+    const stuckIds = new Set(s?.stuckPawns?.map(pawnKey));
     this.selection.sync({
       viewerId: this.viewerId,
       // In team play you may also move your teammate's pawns once all your own are home.
@@ -313,6 +314,7 @@ export class Board implements OnInit, OnDestroy {
         playerId: p.pawnId.playerId,
         tileNr: p.currentTileId.tileNr,
         onOwnStart: isOnOwnStart(p),
+        stuck: stuckIds.has(pawnKey(p.pawnId)),
       })),
       hand: this.hand(),
       version: s?.version,

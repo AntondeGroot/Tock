@@ -582,6 +582,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Pawn'
+        stuckPawns:
+          type: array
+          items:
+            $ref: '#/components/schemas/PawnId'
+          description: |
+            The pawns in a finish that no card can move, as the pawns stand now and with the
+            options of this game. The client skips them when stepping through the pawns.
         players:
           type: array
           items:
