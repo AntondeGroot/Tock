@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/AntondeGroot/Tock/compare/v3.3.0...v3.4.0) (2026-12-28)
+
+
+### Features
+
+* show the keys on the buttons and make every window work by keyboard ([#968](https://github.com/AntondeGroot/Tock/issues/968)) ([166d1c5](https://github.com/AntondeGroot/Tock/commit/166d1c5e6a6d4ea4839e7da506d63a526db03b38))
+
 ## [3.3.0](https://github.com/AntondeGroot/Tock/compare/v3.2.2...v3.3.0) (2026-12-28)
 
 
