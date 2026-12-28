@@ -3,6 +3,9 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { Card } from 'ng-card-table';
 import { Card as CardModel, Trade, TradeAction, TradeService } from '../../../../api';
 import { Translations } from '../../../../i18n/translations.service';
+import { WindowFocus } from '../../../window-focus/window-focus';
+import { ArrowRow } from '../../keyboard/arrow-row';
+import { KeyHint } from '../../keyboard/key-hint/key-hint';
 import { postTradeAction } from '../trade-actions';
 
 type Mode = 'pick' | 'respond' | 'closed';
@@ -32,7 +35,7 @@ const TICK_MS = 1200;
  */
 @Component({
   selector: 'app-trade-panel',
-  imports: [Card, NgTemplateOutlet],
+  imports: [Card, NgTemplateOutlet, WindowFocus, ArrowRow, KeyHint],
   templateUrl: './trade-panel.html',
   styleUrl: './trade-panel.scss',
 })
@@ -49,6 +52,9 @@ export class TradePanel {
 
   /** Whether the window is out of the way, for a look at the board. Each trade opens in full. */
   readonly minimized = signal(false);
+
+  /** The cards the arrow keys step through: a dimmed one can't answer the ask. */
+  protected readonly giveableCards = '.trade-card:not(.dim)';
 
   private readonly selectedUuid = signal<number | null>(null);
   /** Ticks left before a card is picked for you, or null when nothing is waiting on you. */
@@ -79,6 +85,13 @@ export class TradePanel {
       }, TICK_MS);
       onCleanup(() => clearInterval(tick));
     });
+  }
+
+  /** T and Escape put the window aside. Marked as handled, or the board would act on them too. */
+  protected viewBoardByKey(event: Event): void {
+    event.preventDefault();
+    const heldDown = (event as KeyboardEvent).repeat; // the T that opened this window, say
+    if (!heldDown) this.minimized.set(true);
   }
 
   /** Out of time: give one of your cards rather than leave your teammate's King in limbo. */

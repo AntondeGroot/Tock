@@ -36,7 +36,7 @@
     <div class="keyboard-content">
       <h2 class="keyboard-title" id="keyboard-help-title">{{ i18n.t('keyboardTitle') }}</h2>
 
-      @for (section of sections; track section.card) {
+      @for (section of sections(); track section.card) {
         <div class="keyboard-section">
           @if (section.card) {
             <div class="keyboard-card" [class.keyboard-card--red]="section.red">

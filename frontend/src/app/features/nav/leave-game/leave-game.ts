@@ -2,6 +2,7 @@ import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Translations } from '../../../i18n/translations.service';
 import { resolveGameSession } from '../../../session';
 import { GameExit } from './game-exit';
+import { WindowFocus } from '../../window-focus/window-focus';
 
 /**
  * Leave game button (fixed top-left; a red plaque on desktop, a red exit-icon on
@@ -10,6 +11,7 @@ import { GameExit } from './game-exit';
  */
 @Component({
   selector: 'app-leave-game',
+  imports: [WindowFocus],
   templateUrl: './leave-game.html',
   styleUrl: './leave-game.scss',
 })

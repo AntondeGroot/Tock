@@ -9,6 +9,7 @@ interface KeyRow {
   shift?: boolean; // hold Shift with the keys
   keys: string[];
   does: TranslationKey;
+  forTrade?: boolean; // only in a game where teammates can trade
 }
 interface KeySection {
   card?: string; // the chip of the card these keys are for; the first section is for every card
@@ -16,7 +17,8 @@ interface KeySection {
   rows: KeyRow[];
 }
 
-const HELP_KEY = '?';
+/** The slash is the same key without Shift on many keyboards. */
+const HELP_KEYS = ['?', '/'];
 
 /** The keys of BoardKeys (features/board/keyboard), plus the one that opens this window. */
 const SECTIONS: KeySection[] = [
@@ -24,9 +26,11 @@ const SECTIONS: KeySection[] = [
     rows: [
       { keys: ['←', '→'], does: 'keyboardChooseCard' },
       { keys: ['↑', '↓'], does: 'keyboardChoosePawn' },
-      { keys: ['Enter'], does: 'playCard' },
+      { keys: ['Enter ↵'], does: 'playCard' },
+      { keys: ['X'], does: 'forfeit' },
+      { keys: ['T'], does: 'tradeAskButton', forTrade: true },
       { keys: ['Esc'], does: 'keyboardClear' },
-      { keys: [HELP_KEY], does: 'keyboardThisWindow' },
+      { keys: HELP_KEYS, does: 'keyboardThisWindow' },
     ],
   },
   {
@@ -50,7 +54,7 @@ const SECTIONS: KeySection[] = [
 /**
  * Keyboard button + window listing the keys that play the board. Only for players: a spectator has
  * nothing to play. The button shows where there is a mouse, so most likely a keyboard too (see the
- * styles); the `?` key opens and closes the window everywhere.
+ * styles); the `?` and `/` keys open and close the window everywhere.
  */
 @Component({
   selector: 'app-keyboard-help',
@@ -60,7 +64,6 @@ const SECTIONS: KeySection[] = [
 })
 export class KeyboardHelp {
   protected readonly i18n = inject(Translations);
-  protected readonly sections = SECTIONS;
 
   private readonly store = inject(GameStore);
   private readonly viewerId = resolveGameSession().playerId;
@@ -68,6 +71,13 @@ export class KeyboardHelp {
 
   protected readonly isPlayer = computed(() =>
     this.store.players().some((p) => p.id === this.viewerId),
+  );
+
+  protected readonly sections = computed(() =>
+    SECTIONS.map((section) => ({
+      ...section,
+      rows: section.rows.filter((row) => !row.forTrade || this.store.teamCardTrade()),
+    })),
   );
 
   protected show(): void {
@@ -79,7 +89,9 @@ export class KeyboardHelp {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (event.key !== HELP_KEY || event.repeat || isTypingOrShortcut(event)) return;
+    if (!HELP_KEYS.includes(event.key) || isTypingOrShortcut(event)) return;
+    event.preventDefault(); // a slash opens the search bar in Firefox
+    if (event.repeat) return;
     if (this.dialog()?.nativeElement.open) this.close();
     else if (!isDialogOpen()) this.show();
   }

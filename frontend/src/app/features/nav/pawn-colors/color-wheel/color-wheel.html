@@ -1,6 +1,10 @@
 <canvas
   #wheel
   class="wheel"
+  tabindex="0"
+  role="group"
+  [attr.aria-label]="i18n.t('settingsPawnColors')"
+  (keydown)="walk($event)"
   (pointerdown)="press($event)"
   (pointermove)="drag($event)"
   (pointerup)="release()"

@@ -5,6 +5,7 @@ import { TranslationKey } from '../../../i18n/translations';
 import { RulePicture } from './rule-picture/rule-picture';
 import { RuleScene } from './rule-scene';
 import { RULE_SCENES } from './rule-scenes';
+import { WindowFocus } from '../../window-focus/window-focus';
 
 interface RulesChip {
   label: string; // A, K, 4, 7, J, Q
@@ -48,7 +49,7 @@ const CARDS: RulesSection = {
  */
 @Component({
   selector: 'app-game-rules',
-  imports: [RulePicture],
+  imports: [RulePicture, WindowFocus],
   templateUrl: './game-rules.html',
   styleUrl: './game-rules.scss',
 })

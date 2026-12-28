@@ -80,4 +80,37 @@ describe('TradePanel', () => {
     expect(element('.trade-card.selected').dataset['testid']).toBe('trade-card-13');
     expect(element<HTMLButtonElement>('.trade-btn.primary').disabled).toBe(false);
   });
+
+  // Y and N do what the two buttons do. Without a King or Ace chosen there is nothing to give yet,
+  // so Y must not answer for you.
+  it('gives the chosen card with Y, not before one is chosen, and declines with N', () => {
+    const press = (key: string) =>
+      element('.trade-dialog').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const http = TestBed.inject(HttpTestingController);
+    fixture.componentRef.setInput('hand', [FIVE, KING]);
+    showTrade({ requesterId: 'mate', teammateId: 'me' });
+
+    press('y');
+    http.expectNone('/trade/s1');
+
+    element('[data-testid="trade-card-13"]').click();
+    press('y');
+    expect(http.expectOne('/trade/s1').request.body).toMatchObject({
+      action: 'ACCEPT',
+      card: KING,
+    });
+
+    press('n');
+    expect(http.expectOne('/trade/s1').request.body).toMatchObject({ action: 'REJECT' });
+  });
+
+  // N is "no" on both sides of a trade: for the player who asked, it takes the request back.
+  it('cancels your own request with N', () => {
+    showTrade({ requesterId: 'me', teammateId: 'mate' });
+
+    element('.trade-dialog').dispatchEvent(new KeyboardEvent('keydown', { key: 'n' }));
+
+    const sent = TestBed.inject(HttpTestingController).expectOne('/trade/s1');
+    expect(sent.request.body).toMatchObject({ action: 'CANCEL', playerId: 'me' });
+  });
 });

@@ -4,6 +4,7 @@ import { TranslationKey } from '../../i18n/keys';
 import { Translations } from '../../i18n/translations.service';
 import { GameExit } from '../nav/leave-game/game-exit';
 import { WINNER_BANNER_MS } from '../winner-banner/winner-banner';
+import { WindowFocus } from '../window-focus/window-focus';
 
 const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
@@ -26,6 +27,7 @@ interface Standing {
  */
 @Component({
   selector: 'app-game-over',
+  imports: [WindowFocus],
   templateUrl: './game-over.html',
   styleUrl: './game-over.scss',
 })

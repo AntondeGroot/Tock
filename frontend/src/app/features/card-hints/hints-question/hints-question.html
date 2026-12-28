@@ -1,6 +1,6 @@
 @if (asking()) {
   <div class="hints-overlay">
-    <div class="hints-dialog" role="dialog" aria-modal="true">
+    <div class="hints-dialog" role="dialog" aria-modal="true" appWindowFocus>
       <p class="hints-dialog__q">{{ i18n.t('hintsQuestion') }}</p>
       <p class="hints-dialog__detail">{{ i18n.t('hintsQuestionDetail') }}</p>
       <div class="hints-dialog__actions">

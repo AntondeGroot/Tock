@@ -3,6 +3,8 @@
     class="play"
     [appBoardKeys]="selection"
     (playKey)="turnActions.canPlay() && turnActions.play()"
+    (forfeitKey)="turnActions.canForfeit() && turnActions.forfeit()"
+    (tradeKey)="tradePanel.minimized() ? tradePanel.minimized.set(false) : askForTrade()"
     [class.play--no-hints]="!cardHints.visible()"
     [class.play--big-table]="bigTable()"
     [class.play--large-board]="largeBoard.active()"
@@ -176,27 +178,33 @@
       <div class="button-container">
         <button
           class="send-button"
+          aria-keyshortcuts="Enter"
           [disabled]="!turnActions.canPlay()"
           (click)="turnActions.play()"
         >
-          {{ i18n.t('playCard') }}
+          {{ i18n.t('playCard') }}<app-key-hint key="↵" />
         </button>
         <button
           class="forfeit-button"
+          aria-keyshortcuts="X"
           [disabled]="!turnActions.canForfeit()"
           (click)="turnActions.forfeit()"
         >
-          {{ i18n.t('forfeit') }}
+          {{ i18n.t('forfeit') }}<app-key-hint key="X" />
         </button>
         @if (teamTrade.canAsk()) {
-          <button class="ask-trade-button" (click)="teamTrade.ask()">
-            {{ i18n.t('tradeAskButton') }}
+          <button class="ask-trade-button" aria-keyshortcuts="T" (click)="askForTrade()">
+            {{ i18n.t('tradeAskButton') }}<app-key-hint key="T" />
           </button>
         }
         <!-- The trade window is minimized: the way back to it, where the ask button was. -->
         @if (tradePanel.minimized()) {
-          <button class="reopen-trade-button" (click)="tradePanel.minimized.set(false)">
-            {{ i18n.t('tradeReopen') }}
+          <button
+            class="reopen-trade-button"
+            aria-keyshortcuts="T"
+            (click)="tradePanel.minimized.set(false)"
+          >
+            {{ i18n.t('tradeReopen') }}<app-key-hint key="T" />
             @if (tradePanel.secondsLeft() !== null) {
               <span class="reopen-trade-button__count">{{ tradePanel.secondsLeft() }}</span>
             }

@@ -181,6 +181,21 @@ describe('Board turn actions', () => {
     });
   });
 
+  // X does what the Forfeit button does, so it must be shut whenever that button is: you may not
+  // throw your cards away while you still have a move. Caps Lock makes it a capital X.
+  it('forfeits with X, but only when the Forfeit button is open', () => {
+    const pressX = () =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'X', bubbles: true }));
+
+    board.handleGameState({ ...playableState(), version: 2, canForfeit: false });
+    pressX();
+    http.expectNone(`/cards/${SESSION}/${VIEWER}`);
+
+    board.handleGameState({ ...playableState(), version: 3, canForfeit: true });
+    pressX();
+    expect(http.expectOne(`/cards/${SESSION}/${VIEWER}`).request.method).toBe('DELETE');
+  });
+
   // The trade window can be minimized to look at the board, which brings the buttons within reach.
   // Playing on halfway a trade would leave it waiting for a card that is gone, so both buttons —
   // and Enter, which does what Play does — wait until it is settled.

@@ -46,7 +46,7 @@ describe('Board rendering (Board_IT / MobileLocale_IT)', () => {
   let fixture: ComponentFixture<Board>;
   const q = (sel: string): number => fixture.nativeElement.querySelectorAll(sel).length;
   const playButtonText = (): string =>
-    fixture.nativeElement.querySelector('.send-button').textContent.trim();
+    fixture.nativeElement.querySelector('.send-button').firstChild.textContent.trim();
 
   beforeEach(async () => {
     document.cookie = 'playerid=0';
