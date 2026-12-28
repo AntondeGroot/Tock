@@ -103,6 +103,8 @@ export const en: Dictionary = {
   tradeRespondWaiting: 'Waiting for %s to pick a card.',
   tradeDecline: 'Decline',
   tradeGive: 'Give card',
+  tradeViewBoard: 'View the board',
+  tradeReopen: 'Back to the trade',
   tradeGotTitle: 'Trade complete!',
   tradeGotAceMessage: '%s has given you an Ace.',
   tradeGotKingMessage: '%s has given you a King.',

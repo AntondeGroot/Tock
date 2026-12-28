@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Card } from 'ng-card-table';
 import { Card as CardModel, Trade, TradeAction, TradeService } from '../../../../api';
@@ -26,11 +27,12 @@ const TICK_MS = 1200;
  *              another replaces it, so there is no separate confirm step;
  *  - respond — your teammate asked you: hand over a King/Ace, or decline. You need not wait for
  *              them to have picked — your half is held and the swap settles when theirs lands.
+ * Either face can be minimized to look at the board; the trade and its clock carry on meanwhile.
  * All actions go straight to the trade endpoint; the swap and the closing come back over SSE.
  */
 @Component({
   selector: 'app-trade-panel',
-  imports: [Card],
+  imports: [Card, NgTemplateOutlet],
   templateUrl: './trade-panel.html',
   styleUrl: './trade-panel.scss',
 })
@@ -45,13 +47,19 @@ export class TradePanel {
   /** The other party's display name — the teammate (pick) or the requester (respond). */
   readonly otherName = input<string>('');
 
+  /** Whether the window is out of the way, for a look at the board. Each trade opens in full. */
+  readonly minimized = signal(false);
+
   private readonly selectedUuid = signal<number | null>(null);
   /** Ticks left before a card is picked for you, or null when nothing is waiting on you. */
-  protected readonly secondsLeft = signal<number | null>(null);
+  readonly secondsLeft = signal<number | null>(null);
   /** How long the ring takes to close — the whole countdown, in ms. */
   protected readonly countdownMs = AUTO_PICK_SECONDS * TICK_MS;
 
   constructor() {
+    effect(() => {
+      if (this.mode() === 'closed') this.minimized.set(false);
+    });
     effect((onCleanup) => {
       // Their half is in and yours is not: you are the only thing the swap is waiting on.
       const waitingOnMe = this.mode() === 'pick' && !!this.answeredCard() && !this.offeredCard();

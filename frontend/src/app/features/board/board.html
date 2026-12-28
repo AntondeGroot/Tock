@@ -185,6 +185,15 @@
             {{ i18n.t('tradeAskButton') }}
           </button>
         }
+        <!-- The trade window is minimized: the way back to it, where the ask button was. -->
+        @if (tradePanel.minimized()) {
+          <button class="reopen-trade-button" (click)="tradePanel.minimized.set(false)">
+            {{ i18n.t('tradeReopen') }}
+            @if (tradePanel.secondsLeft() !== null) {
+              <span class="reopen-trade-button__count">{{ tradePanel.secondsLeft() }}</span>
+            }
+          </button>
+        }
 
         <!-- 7-split: divide the 7 across the two selected pawns (sum stays 7). The phone
              layout puts this in the roster's place instead (see below). -->
@@ -226,6 +235,7 @@
   </div>
 
   <app-trade-panel
+    #tradePanel
     [hand]="hand()"
     [trade]="teamTrade.pending()"
     [viewerId]="viewerId ?? ''"

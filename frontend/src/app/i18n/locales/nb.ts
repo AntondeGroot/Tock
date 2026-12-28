@@ -103,6 +103,8 @@ export const nb: Dictionary = {
   tradeRespondWaiting: 'Venter på at %s velger et kort.',
   tradeDecline: 'Avslå',
   tradeGive: 'Gi kort',
+  tradeViewBoard: 'Se på brettet',
+  tradeReopen: 'Tilbake til byttet',
   tradeGotTitle: 'Bytte fullført!',
   tradeGotAceMessage: '%s ga deg et Ess.',
   tradeGotKingMessage: '%s ga deg en Konge.',

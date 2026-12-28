@@ -104,6 +104,8 @@ export const nl: Dictionary = {
   tradeRespondWaiting: 'Wachten tot %s een kaart kiest.',
   tradeDecline: 'Weigeren',
   tradeGive: 'Kaart geven',
+  tradeViewBoard: 'Bekijk het bord',
+  tradeReopen: 'Terug naar de ruil',
   tradeGotTitle: 'Ruil voltooid!',
   tradeGotAceMessage: '%s heeft je een Aas gegeven.',
   tradeGotKingMessage: '%s heeft je een Heer gegeven.',

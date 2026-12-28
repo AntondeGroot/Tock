@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { Browser, Page, test, expect } from '@playwright/test';
 import { setHand, setOnlyCard, setPawn } from './support/seed';
 import { handCard, handCards, openBoard, playCard, viewAs, waitPawnSettled } from './support/steps';
 
@@ -113,4 +113,75 @@ test.describe('team card-trade window', () => {
     await asker.context().close();
     await mate.context().close();
   });
+
+  /** A trade asked by player0 of player2, seen by both. */
+  const askedTrade = async (browser: Browser): Promise<{ asker: Page; mate: Page }> => {
+    const { page: asker, sessionId } = await openBoard(browser, {
+      players: 4,
+      as: 'player0',
+      gameOptions: { teamPlay: true, teamCardTrade: true },
+      setup: async (api, s) => {
+        await setHand(api, s, 'player0', [2, 4, 6]);
+        await setHand(api, s, 'player2', [1, 13, 5]);
+      },
+    });
+    const mate = await viewAs(browser, sessionId, 'player2');
+    await asker.click('.ask-trade-button');
+    await expect(mate.locator('.trade-dialog')).toBeVisible();
+    return { asker, mate };
+  };
+
+  /** Minimize the trade window: the board is free, and there is a way back. */
+  const minimizeTrade = async (page: Page): Promise<void> => {
+    await page.click('.trade-view-board');
+    await expect(page.locator('.trade-dialog')).toBeHidden();
+    await expect(page.locator('.reopen-trade-button')).toBeVisible();
+  };
+
+  // What to give depends on the board, which the window covers. Both players can put it aside,
+  // look around — a card can really be selected, so nothing invisible is in the way — and return
+  // to the same trade.
+  test('both players can look at the board halfway, then finish the trade', async ({ browser }) => {
+    const { asker, mate } = await askedTrade(browser);
+    await minimizeTrade(asker);
+    await minimizeTrade(mate);
+
+    await handCard(asker, 4).click();
+    await expect(handCard(asker, 4)).toHaveClass(/selected/);
+
+    await mate.click('.reopen-trade-button');
+    await mate.locator('[data-testid="trade-card-13"]').click();
+    await mate.locator('.trade-btn.primary').click();
+
+    // The asker, still looking at the board, sees the clock on the way back.
+    await expect(asker.locator('.reopen-trade-button__count')).toBeVisible();
+    await asker.click('.reopen-trade-button');
+    await asker.locator('[data-testid="trade-card-6"]').click();
+
+    await expect(handCard(asker, 13)).toBeVisible();
+    await expect(handCard(mate, 6)).toBeVisible();
+    await expect(asker.locator('.reopen-trade-button')).toHaveCount(0);
+    await expect(mate.locator('.reopen-trade-button')).toHaveCount(0);
+
+    await asker.context().close();
+    await mate.context().close();
+  });
+
+  // The other player can end the trade while you are looking at the board. Then there is nothing
+  // to go back to.
+  for (const ends of ['asker', 'mate'] as const) {
+    test(`the way back disappears when the ${ends} ends the trade`, async ({ browser }) => {
+      const pages = await askedTrade(browser);
+      const looking = ends === 'asker' ? pages.mate : pages.asker;
+      await minimizeTrade(looking);
+
+      await pages[ends].locator('.trade-btn.ghost').click(); // cancel, or decline
+
+      await expect(looking.locator('.reopen-trade-button')).toHaveCount(0);
+      await expect(looking.locator('.trade-dialog')).toHaveCount(0);
+
+      await pages.asker.context().close();
+      await pages.mate.context().close();
+    });
+  }
 });

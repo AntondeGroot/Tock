@@ -252,7 +252,8 @@
 
 .send-button,
 .forfeit-button,
-.ask-trade-button {
+.ask-trade-button,
+.reopen-trade-button {
   font:
     600 15pt 'Cinzel',
     Georgia,
@@ -312,8 +313,9 @@
   }
 }
 
-// The team card-trade "Ask" button — a cool slate tone so it's distinct from Play/Forfeit.
-.ask-trade-button {
+// The team card-trade buttons — a cool slate tone so they're distinct from Play/Forfeit.
+.ask-trade-button,
+.reopen-trade-button {
   background: linear-gradient(145deg, #cfe0f0, #8fa8c8);
   border: 2px solid #3d5a80;
   color: #12233a;
@@ -324,6 +326,30 @@
       background: linear-gradient(145deg, #dcebfb, #9db8d8);
     }
   }
+}
+
+.reopen-trade-button {
+  position: relative;
+}
+
+// The seconds left before a card is picked for you: a badge on the button's corner, so its coming
+// and going leaves the row's height — and with it the board's size — alone.
+.reopen-trade-button__count {
+  position: absolute;
+  top: -15px;
+  right: -11px;
+  min-width: 1.7em;
+  padding: 0 0.2em;
+  box-sizing: border-box;
+  font:
+    700 16px/1.7 Lato,
+    sans-serif;
+  letter-spacing: 0;
+  border-radius: 1em;
+  background: #a32020;
+  color: #fff;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
 }
 
 // Card suggestion (hovered/selected special card). A normal-flow row centered
@@ -432,7 +458,8 @@
   }
   .send-button,
   .forfeit-button,
-  .ask-trade-button {
+  .ask-trade-button,
+  .reopen-trade-button {
     // Equal shares, but never narrower than the longest word: "Kaarten weggooien" next to the
     // trade button would otherwise push "weggooien" over the button's edge.
     flex: 1 1 0;

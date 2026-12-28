@@ -107,6 +107,8 @@ export const de: Dictionary = {
   tradeRespondWaiting: 'Warte, bis %s eine Karte wählt.',
   tradeDecline: 'Ablehnen',
   tradeGive: 'Karte geben',
+  tradeViewBoard: 'Spielfeld ansehen',
+  tradeReopen: 'Zurück zum Tausch',
   tradeGotTitle: 'Tausch abgeschlossen!',
   tradeGotAceMessage: '%s hat dir ein Ass gegeben.',
   tradeGotKingMessage: '%s hat dir einen König gegeben.',
