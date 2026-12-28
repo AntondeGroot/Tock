@@ -48,4 +48,21 @@ describe('GameRules', () => {
     expect(ruleTexts()).toContain(i18n.t('rulesExactMoves'));
     expect(ruleTexts()).not.toContain(i18n.t('rulesBounceBack'));
   });
+
+  // The picture is what a first-time player looks at, so it has to follow the game option just as
+  // the caption does: turning around is an ordinary move, or it is crossed out.
+  it('crosses out turning around in the picture only when the game requires exact moves', () => {
+    const crossesInLastPicture = () => {
+      const pictures = (fixture.nativeElement as HTMLElement).querySelectorAll('app-rule-picture');
+      return [...pictures].at(-1)!.querySelectorAll('.cross').length;
+    };
+
+    store.exactMoveRequired.set(false);
+    openRules();
+    expect(crossesInLastPicture()).toBe(0);
+
+    store.exactMoveRequired.set(true);
+    fixture.detectChanges();
+    expect(crossesInLastPicture()).toBe(1);
+  });
 });

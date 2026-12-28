@@ -17,16 +17,25 @@
       @for (section of sections(); track section.titleKey) {
         <div class="rules-section">
           <span class="rules-section-title">{{ i18n.t(section.titleKey) }}</span>
-          @for (row of section.rows; track row.hint) {
-            <div class="rules-row">
-              @if (row.card) {
-                <div class="rules-card-chip" [class.rules-card-red]="row.red">{{ row.card }}</div>
-              } @else {
-                <div class="rules-bullet" aria-hidden="true"></div>
-              }
-              <div class="rules-row-text">{{ i18n.t(row.hint) }}</div>
-            </div>
-          }
+          <div class="rules-grid">
+            @for (row of section.rows; track row.caption) {
+              <div class="rules-row">
+                @if (row.cards) {
+                  <div class="rules-cards">
+                    @for (card of row.cards; track card.label) {
+                      <div class="rules-card-chip" [class.rules-card-red]="card.red">
+                        {{ card.label }}
+                      </div>
+                    }
+                  </div>
+                }
+                @if (row.scene) {
+                  <app-rule-picture [scene]="row.scene" />
+                }
+                <div class="rules-row-text">{{ i18n.t(row.caption) }}</div>
+              </div>
+            }
+          </div>
         </div>
       }
 
