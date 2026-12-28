@@ -65,4 +65,13 @@ describe('GameOver', () => {
     vi.advanceTimersByTime(1);
     expect(leave).toHaveBeenCalledTimes(1);
   });
+
+  // The panel can appear just as you press a key for the board. With the focus on the panel itself
+  // and not on its button, an Enter does not send you off before you have read the standings.
+  it('takes the focus when it opens, but not on the button that leaves', () => {
+    store.gameEnded.set(true);
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(panel());
+  });
 });

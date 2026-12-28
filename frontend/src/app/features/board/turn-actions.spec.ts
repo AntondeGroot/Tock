@@ -196,6 +196,23 @@ describe('Board turn actions', () => {
     expect(http.expectOne(`/cards/${SESSION}/${VIEWER}`).request.method).toBe('DELETE');
   });
 
+  // The ask button is only there while you may ask, but the T key always is.
+  it('asks for a trade with T, but only when the player may ask', () => {
+    const pressT = () =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }));
+
+    board.handleGameState({ ...playableState(), version: 2, canRequestTrade: false });
+    pressT();
+    http.expectNone(`/trade/${SESSION}`);
+
+    board.handleGameState({ ...playableState(), version: 3, canRequestTrade: true });
+    pressT();
+    expect(http.expectOne(`/trade/${SESSION}`).request.body).toMatchObject({
+      action: 'REQUEST',
+      playerId: VIEWER,
+    });
+  });
+
   // The trade window can be minimized to look at the board, which brings the buttons within reach.
   // Playing on halfway a trade would leave it waiting for a card that is gone, so both buttons —
   // and Enter, which does what Play does — wait until it is settled.

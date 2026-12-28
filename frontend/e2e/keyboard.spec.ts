@@ -1,6 +1,6 @@
-import { test, expect, Page } from '@playwright/test';
-import { setHand } from './support/seed';
-import { handCard, openBoard, viewAs } from './support/steps';
+import { test, expect, Browser, Page } from '@playwright/test';
+import { setHand, setOnlyCard } from './support/seed';
+import { clickPawn, handCard, openBoard, viewAs } from './support/steps';
 
 // Playing without a mouse: the keys on the buttons, the trade window, and the windows of the nav.
 
@@ -78,6 +78,46 @@ for (const { name, button, dialog } of [
     await page.context().close();
   });
 }
+
+/** An Ace and a pawn are selected, ready to play; then the settings are opened with the mouse. */
+async function openSettingsMidMove(browser: Browser): Promise<Page> {
+  const { page } = await openBoard(browser, {
+    setup: (api, s) => setOnlyCard(api, s, 'player0', 1),
+  });
+  await handCard(page, 1).dispatchEvent('click');
+  await clickPawn(page, 'player0:0');
+  await expect(page.locator('.send-button')).toBeEnabled();
+  await page.click('.settingsButton');
+  await expect(page.locator('.settings-dialog')).toBeVisible();
+  return page;
+}
+
+// Escape also clears the selection on the board, but one press must not do both.
+test('Escape closes a window and leaves the selected move alone', async ({ browser }) => {
+  const page = await openSettingsMidMove(browser);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.settings-dialog')).toHaveCount(0);
+  await expect(handCard(page, 1)).toHaveClass(/selected/);
+  await expect(page.locator('.send-button')).toBeEnabled();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.send-button')).toBeDisabled();
+  await page.context().close();
+});
+
+// A button keeps the focus after a click, and Enter presses the button that has it.
+test('Enter plays the card after a window was used with the mouse', async ({ browser }) => {
+  const page = await openSettingsMidMove(browser);
+  await page.click('.settings-close');
+  await expect(page.locator('.settings-dialog')).toHaveCount(0);
+
+  await page.keyboard.press('Enter');
+
+  await expect(handCard(page, 1)).toHaveCount(0);
+  await expect(page.locator('.settings-dialog')).toHaveCount(0);
+  await page.context().close();
+});
 
 // The hints are for whoever has a keyboard; on a phone they would only take room from the labels.
 test('the buttons show their keys on a computer, not on a phone', async ({ browser }) => {

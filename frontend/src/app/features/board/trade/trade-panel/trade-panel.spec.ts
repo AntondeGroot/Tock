@@ -113,4 +113,18 @@ describe('TradePanel', () => {
     const sent = TestBed.inject(HttpTestingController).expectOne('/trade/s1');
     expect(sent.request.body).toMatchObject({ action: 'CANCEL', playerId: 'me' });
   });
+
+  // T opens this window, and the press that did so may still be held down when it appears. Only a
+  // new press puts the window aside again.
+  it('stays open while the T that opened it is held down', () => {
+    const pressT = (repeat: boolean) =>
+      element('.trade-dialog').dispatchEvent(new KeyboardEvent('keydown', { key: 't', repeat }));
+    showTrade({ requesterId: 'me', teammateId: 'mate' });
+
+    pressT(true);
+    expect(fixture.componentInstance.minimized()).toBe(false);
+
+    pressT(false);
+    expect(fixture.componentInstance.minimized()).toBe(true);
+  });
 });

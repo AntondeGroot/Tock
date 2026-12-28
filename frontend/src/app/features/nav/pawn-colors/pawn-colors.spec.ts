@@ -47,4 +47,18 @@ describe('PawnColors', () => {
     expect(seatColor(1)).toBe('#ff00aa');
     expect(seatColor(0)).toBe('#00ff00'); // Dad keeps his
   });
+
+  // The wheel is the one control a browser gives no keys of its own.
+  it('colours the selected pawn with the arrow keys on the wheel', () => {
+    const before = seatColor(0);
+    const press = (key: string) =>
+      element().querySelector('.wheel')!.dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+    press('ArrowRight');
+    const firstStep = seatColor(0);
+    expect(firstStep).not.toBe(before);
+
+    press('ArrowRight');
+    expect(seatColor(0)).not.toBe(firstStep);
+  });
 });

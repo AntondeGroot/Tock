@@ -238,4 +238,20 @@ describe('ChatPanel', () => {
     req.flush({});
     expect(input.value).toBe('');
   });
+
+  // While you type, the game keys are letters. Escape is the way back to the board without a mouse.
+  it('leaves the text field with Escape, and keeps what was typed', () => {
+    const f = render();
+    TestBed.inject(ChatService).ingest('[]');
+    f.detectChanges();
+    const input = q(f, 'chat-input') as HTMLInputElement;
+    input.focus();
+    input.value = 'hello';
+    expect(document.activeElement).toBe(input);
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(document.activeElement).toBe(document.body);
+    expect(input.value).toBe('hello');
+  });
 });
