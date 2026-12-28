@@ -26,19 +26,14 @@ export class TurnStreak {
 
   /**
    * The current edge as a list of at most one, tracked by player: a new player on turn creates a
-   * fresh element, so its flare plays, while the old one fades out (animate.leave).
+   * fresh element, so its flare plays, while the old one fades out (animate.leave). The two may
+   * differ in length, so each draws its own gradients, under ids that end in its `key`.
    */
   protected readonly edges = computed(() => {
     const e = this.edge();
-    return e ? [e] : [];
+    if (!e) return [];
+    return [{ ...e, glowHalf: e.halfLength + GLOW_OVERHANG, key: Math.round(e.halfLength) }];
   });
-
-  /**
-   * Half the streak's and the glow's lengths. Every seat's edge is a rotation of the same one, so
-   * one set of gradients serves whichever edge is shown — the leaving one included.
-   */
-  protected readonly half = computed(() => this.edge()?.halfLength ?? 0);
-  protected readonly glowHalf = computed(() => this.half() + GLOW_OVERHANG);
 
   protected transformOf(e: TurnEdge): string {
     return `translate(${e.cx} ${e.cy}) rotate(${e.angle})`;
