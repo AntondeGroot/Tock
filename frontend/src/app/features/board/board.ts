@@ -41,6 +41,7 @@ import { seatColor } from '../../player-colors';
 import { postTradeAction } from './trade/trade-actions';
 import { MoveSelection } from './selection/move-selection';
 import { BoardKeys } from './keyboard/board-keys';
+import { KeyHint } from './keyboard/key-hint/key-hint';
 import { teammateCaptureTiles } from './selection/teammate-capture';
 import { pawnKey } from './pawn/pawn-key';
 import { inSeatOrder, isOnOwnStart } from './selection/switch-rules';
@@ -61,7 +62,17 @@ import { compactFace } from './cards/face/compact-face';
 
 @Component({
   selector: 'app-board',
-  imports: [Pawn, PawnTrails, CardLayer, PlayerList, TradePanel, SplitSteps, TurnStreak, BoardKeys],
+  imports: [
+    Pawn,
+    PawnTrails,
+    CardLayer,
+    PlayerList,
+    TradePanel,
+    SplitSteps,
+    TurnStreak,
+    BoardKeys,
+    KeyHint,
+  ],
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })
@@ -120,6 +131,7 @@ export class Board implements OnInit, OnDestroy {
     this.gameStore.pawnsSettleMs.set(this.pawnAnimator.remainingMs());
     this.gameStore.winners.set(next.winners ?? []);
     this.gameStore.exactMoveRequired.set(next.exactMoveRequired ?? false);
+    this.gameStore.teamCardTrade.set(next.teamCardTrade ?? false);
     this.gameStore.gameOver.set(next.gameOver ?? false);
     this.state.set(next);
     // Last: the fanfare for a player who just finished is delayed by the pawn animation queued
@@ -342,6 +354,11 @@ export class Board implements OnInit, OnDestroy {
     (title, message) => this.teamHandoff.show(title, message),
     (key, ...args) => this.i18n.t(key, ...args),
   );
+
+  /** The ask button and the T key; the key can also be pressed when there is nothing to ask. */
+  protected askForTrade(): void {
+    if (this.teamTrade.canAsk()) this.teamTrade.ask();
+  }
 
   // The players whose pawns the viewer may move: themselves, plus their teammate once all the
   // viewer's own pawns are home (team play phase-2). Fed to the selection so a teammate's pawns

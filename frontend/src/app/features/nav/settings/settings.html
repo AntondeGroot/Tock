@@ -22,12 +22,13 @@
     class="settings-overlay"
     tabindex="0"
     (click)="$event.target === $event.currentTarget && close()"
-    (keydown.escape)="close()"
+    (keydown.escape)="$event.preventDefault(); close()"
   >
     <div
       class="settings-dialog"
       [class.settings-dialog--wide]="page() === 'colors'"
       role="dialog"
+      appWindowFocus
       aria-modal="true"
       [attr.aria-label]="i18n.t('settingsTitle')"
     >

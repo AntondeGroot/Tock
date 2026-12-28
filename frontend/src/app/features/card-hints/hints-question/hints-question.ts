@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Translations } from '../../../i18n/translations.service';
 import { resolveGameSession } from '../../../session';
 import { CardHints } from '../card-hints.service';
+import { WindowFocus } from '../../window-focus/window-focus';
 
 /**
  * "Do you still need the card hints?" — asked once, as the player enters their third game. Either
@@ -9,6 +10,7 @@ import { CardHints } from '../card-hints.service';
  */
 @Component({
   selector: 'app-hints-question',
+  imports: [WindowFocus],
   templateUrl: './hints-question.html',
   styleUrl: './hints-question.scss',
 })

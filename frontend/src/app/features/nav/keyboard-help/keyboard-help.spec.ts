@@ -35,6 +35,12 @@ describe('KeyboardHelp', () => {
     expect(isOpen()).toBe(false);
   });
 
+  // On many keyboards ? is Shift with the slash; nobody should have to hold Shift for help.
+  it('opens with the slash as well, without Shift', () => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+    expect(isOpen()).toBe(true);
+  });
+
   // The rules, the settings and a trade are windows too: a second one would cover what you are reading.
   it('does not open over another window', () => {
     const rules = document.body.appendChild(document.createElement('div'));
@@ -58,5 +64,17 @@ describe('KeyboardHelp', () => {
     const help = fixture.nativeElement as HTMLElement;
     expect(help.querySelector('button')).toBeNull();
     expect(help.querySelector('dialog')).toBeNull();
+  });
+
+  // T asks a teammate for a King or Ace; without that game option there is nothing to ask.
+  it('lists the trade key only in a game where teammates can trade', () => {
+    const keys = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('kbd')].map((k) => k.textContent);
+    expect(keys()).toContain('X');
+    expect(keys()).not.toContain('T');
+
+    TestBed.inject(GameStore).teamCardTrade.set(true);
+    fixture.detectChanges();
+    expect(keys()).toContain('T');
   });
 });

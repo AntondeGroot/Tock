@@ -14,4 +14,9 @@
     0 4px 14px rgba(0, 0, 0, 0.6);
   cursor: crosshair;
   touch-action: none;
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 5px;
+  }
 }

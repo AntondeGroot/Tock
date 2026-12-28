@@ -17,7 +17,8 @@ const isEnterOrEscape = ({ key }: KeyboardEvent): boolean => key === 'Enter' || 
 
 /**
  * Plays the board from the keyboard: left and right step through the cards, up and down through
- * the viewer's own pawns, Enter plays and Escape clears the selection.
+ * the viewer's own pawns, Enter plays and Escape clears the selection. X forfeits, and T is for
+ * the team trade.
  *
  * With Shift the arrows are about the second pawn. For a Seven, up and down pick it and left and
  * right divide the steps, which a number key sets at once. For a Jack, left and right pick the
@@ -34,6 +35,10 @@ export class BoardKeys implements OnInit {
   readonly selection = input.required<MoveSelection>({ alias: 'appBoardKeys' });
   /** Enter was pressed: play the selected move. */
   readonly playKey = output();
+  /** X was pressed: forfeit the turn. */
+  readonly forfeitKey = output();
+  /** T was pressed: ask for a trade, or go back to the one that is open. */
+  readonly tradeKey = output();
 
   private readonly rejection = inject(MoveRejection);
   private browser!: SelectionBrowser;
@@ -47,6 +52,8 @@ export class BoardKeys implements OnInit {
     ArrowDown: () => this.browser.stepPawn(1),
     Enter: () => this.playKey.emit(),
     Escape: () => this.selection().clear(),
+    x: () => this.forfeitKey.emit(),
+    t: () => this.tradeKey.emit(),
   };
   private readonly shiftActions: KeyActions = {
     ArrowLeft: () => this.acrossSecondPawn(-1),
@@ -85,7 +92,9 @@ export class BoardKeys implements OnInit {
   /** The number keys count with or without Shift: a French keyboard needs it to type a digit. */
   private actionFor({ key, shiftKey }: KeyboardEvent): (() => void) | undefined {
     if (SPLIT_STEPS.test(key)) return () => this.split.giveFirstPawn(Number(key));
-    return (shiftKey ? this.shiftActions : this.actions)[key];
+    // Caps Lock turns a letter into a capital.
+    const name = key.length === 1 ? key.toLowerCase() : key;
+    return (shiftKey ? this.shiftActions : this.actions)[name];
   }
 
   private belongsElsewhere(event: KeyboardEvent): boolean {

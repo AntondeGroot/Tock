@@ -1,6 +1,7 @@
 /** Where the keys belong to what is being typed or adjusted, not to the game. */
 const EDITABLE = 'input, textarea, select, [contenteditable]';
-const OPEN_DIALOG = '[role="dialog"], dialog[open]';
+/** A window that was put aside (inert) is not in the way. */
+const OPEN_DIALOG = '[role="dialog"]:not([inert] *), dialog[open]';
 
 /** Whether the key press is inside an element that matches the selector. */
 export function isPressedIn(event: KeyboardEvent, selector: string): boolean {

@@ -7,6 +7,7 @@ import { PawnColors } from '../pawn-colors/pawn-colors';
 import { LargeBoard, LargeBoardChoice } from '../../large-board/large-board.service';
 import { TranslationKey } from '../../../i18n/keys';
 import { TurnVibration } from '../../turn-alert/turn-vibration.service';
+import { WindowFocus } from '../../window-focus/window-focus';
 
 /**
  * Settings button + dialog: a cog in the top-right (with a "Settings" label on desktop, the icon
@@ -16,7 +17,7 @@ import { TurnVibration } from '../../turn-alert/turn-vibration.service';
  */
 @Component({
   selector: 'app-settings',
-  imports: [VolumeSlider, LanguageSelector, PawnColors],
+  imports: [VolumeSlider, LanguageSelector, PawnColors, WindowFocus],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

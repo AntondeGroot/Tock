@@ -1,10 +1,13 @@
-import { afterNextRender, Component, ElementRef, output, viewChild } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, output, viewChild } from '@angular/core';
+import { Translations } from '../../../../i18n/translations.service';
 import { wheelColor, wheelRgb } from './wheel-color';
+import { WheelWalk } from './wheel-walk';
 
 /**
  * A big round colour picker. A tap picks the colour under the finger, and dragging keeps picking,
  * so the pawn changes along with the finger. The wheel is painted from the same function that
- * reads a tap (wheel-color.ts), so the colour picked is exactly the colour shown there.
+ * reads a tap (wheel-color.ts), so the colour picked is exactly the colour shown there. The arrow
+ * keys pick as well: left and right go round the hues, up is lighter and down is darker.
  */
 @Component({
   selector: 'app-color-wheel',
@@ -15,10 +18,19 @@ export class ColorWheel {
   readonly picked = output<string>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('wheel');
+  protected readonly i18n = inject(Translations);
+  private readonly keyboardWalk = new WheelWalk();
   private dragging = false;
 
   constructor() {
     afterNextRender(() => this.paint());
+  }
+
+  protected walk(event: KeyboardEvent): void {
+    const color = this.keyboardWalk.step(event.key);
+    if (!color) return;
+    event.preventDefault(); // an arrow would scroll the window
+    this.picked.emit(color);
   }
 
   protected press(event: PointerEvent): void {

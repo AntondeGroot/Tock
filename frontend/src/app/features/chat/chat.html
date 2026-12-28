@@ -49,6 +49,7 @@
         placeholder="Message"
         aria-label="Chat message"
         (keydown.enter)="send(input)"
+        (keydown.escape)="input.blur()"
       />
       <button class="chat__send" data-testid="chat-send" type="button" (click)="send(input)">
         Send

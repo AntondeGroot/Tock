@@ -23,9 +23,9 @@
       class="leave-overlay"
       tabindex="0"
       (click)="$event.target === $event.currentTarget && cancel()"
-      (keydown.escape)="cancel()"
+      (keydown.escape)="$event.preventDefault(); cancel()"
     >
-      <div class="leave-dialog" role="dialog" aria-modal="true">
+      <div class="leave-dialog" role="dialog" aria-modal="true" appWindowFocus>
         <p class="leave-dialog__q">{{ i18n.t('confirmLeaveGame') }}</p>
         <div class="leave-dialog__actions">
           <button class="leave-dialog__cancel" (click)="cancel()">
