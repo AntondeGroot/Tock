@@ -254,7 +254,7 @@ describe('Board', () => {
         selectCard: (uuid: number) => void;
         selectPawn: (id: string) => void;
       };
-      canPlay: () => boolean;
+      turnActions: { canPlay: () => boolean };
     };
     const push = (currentPlayerId: string) => ({
       players: teamPlayers,
@@ -268,11 +268,11 @@ describe('Board', () => {
     await fixture.whenStable();
     c.selection.selectCard(7);
     c.selection.selectPawn('1:0'); // a complete move — and a move preview, captured below
-    expect(c.canPlay()).toBe(true);
+    expect(c.turnActions.canPlay()).toBe(true);
 
     c.handleGameState(push('2')); // …and the turn moves on, selection untouched
     await fixture.whenStable();
-    expect(c.canPlay()).toBe(false);
+    expect(c.turnActions.canPlay()).toBe(false);
   });
 
   // Playing straight away, a player can pick a pawn before seeing where the last move left it — one
@@ -286,7 +286,7 @@ describe('Board', () => {
         selectCard: (uuid: number) => void;
         selectPawn: (id: string) => void;
       };
-      canPlay: () => boolean;
+      turnActions: { canPlay: () => boolean };
     };
     const tile = (tileNr: number) => ({ playerId: '2', tileNr });
     const push = (lastMoveResponse?: unknown) => ({
@@ -303,7 +303,7 @@ describe('Board', () => {
     fixture.detectChanges(); // runs the effect that hands the pushed state to the selection
     c.selection.selectCard(7);
     c.selection.selectPawn('1:0');
-    expect(c.canPlay()).toBe(true);
+    expect(c.turnActions.canPlay()).toBe(true);
 
     // WHEN the teammate's pawn walks in from an earlier move
     c.handleGameState(
@@ -311,9 +311,9 @@ describe('Board', () => {
     );
 
     // THEN play waits for it to arrive
-    expect(c.canPlay()).toBe(false);
+    expect(c.turnActions.canPlay()).toBe(false);
     vi.advanceTimersByTime(10_000);
-    expect(c.canPlay()).toBe(true);
+    expect(c.turnActions.canPlay()).toBe(true);
   });
 
   // Forfeit has its own server-sent permission (`canForfeit`), and it stays true for a player who
@@ -321,7 +321,7 @@ describe('Board', () => {
   it('disables the forfeit button off-turn even when the server allows a forfeit', async () => {
     const c = component as unknown as {
       handleGameState: (push: unknown) => void;
-      canForfeit: () => boolean;
+      turnActions: { canForfeit: () => boolean };
     };
     const push = (currentPlayerId: string) => ({
       players: teamPlayers,
@@ -334,11 +334,11 @@ describe('Board', () => {
 
     c.handleGameState(push('1')); // the viewer's own turn
     await fixture.whenStable();
-    expect(c.canForfeit()).toBe(true);
+    expect(c.turnActions.canForfeit()).toBe(true);
 
     c.handleGameState(push('2')); // …and the turn moves on
     await fixture.whenStable();
-    expect(c.canForfeit()).toBe(false);
+    expect(c.turnActions.canForfeit()).toBe(false);
   });
 
   // The server computes `canForfeit` from the complete new hand and pushes it before a single card
@@ -347,17 +347,17 @@ describe('Board', () => {
   it('keeps forfeit disabled while the new hand is still dealing in', async () => {
     const c = component as unknown as {
       handleGameState: (push: unknown) => void;
-      canForfeit: () => boolean;
+      turnActions: { canForfeit: () => boolean };
       cardTable: { dealing: () => boolean };
     };
     c.handleGameState(forfeitablePush([])); // baseline: hand empty, round over — nothing animating
     await fixture.whenStable();
-    expect(c.canForfeit()).toBe(true);
+    expect(c.turnActions.canForfeit()).toBe(true);
 
     c.handleGameState(forfeitablePush([{ uuid: 7, suit: 0, value: 5 }])); // a fresh card → deal-in starts
     await fixture.whenStable();
     expect(c.cardTable.dealing()).toBe(true);
-    expect(c.canForfeit()).toBe(false);
+    expect(c.turnActions.canForfeit()).toBe(false);
   });
 
   // The other half of the gate: it is a delay, not a mute. Once the last card has landed the
@@ -368,16 +368,16 @@ describe('Board', () => {
     vi.useFakeTimers();
     const c = component as unknown as {
       handleGameState: (push: unknown) => void;
-      canForfeit: () => boolean;
+      turnActions: { canForfeit: () => boolean };
       cardTable: { dealing: () => boolean };
     };
     c.handleGameState(forfeitablePush([])); // baseline, so the next push reads as a deal
     c.handleGameState(forfeitablePush([{ uuid: 7, suit: 0, value: 5 }]));
-    expect(c.canForfeit()).toBe(false); // still in flight
+    expect(c.turnActions.canForfeit()).toBe(false); // still in flight
 
     vi.advanceTimersByTime(3000); // past the one card's 700ms stagger + the 2s clear buffer
     expect(c.cardTable.dealing()).toBe(false);
-    expect(c.canForfeit()).toBe(true);
+    expect(c.turnActions.canForfeit()).toBe(true);
   });
 
   // A trade flies a card into the hand exactly like a deal does, so the naive "something is
@@ -386,7 +386,7 @@ describe('Board', () => {
   it('leaves forfeit enabled while a single traded-in card animates', async () => {
     const c = component as unknown as {
       handleGameState: (push: unknown) => void;
-      canForfeit: () => boolean;
+      turnActions: { canForfeit: () => boolean };
       cardTable: { dealing: () => boolean };
     };
     const king = { uuid: 7, suit: 0, value: 13 };
@@ -398,7 +398,7 @@ describe('Board', () => {
     c.handleGameState(forfeitablePush([ace])); // the trade: king out, ace in — the hand never grows
     await fixture.whenStable();
     expect(c.cardTable.dealing()).toBe(true); // the incoming card IS animating…
-    expect(c.canForfeit()).toBe(true); // …but it is not a round deal, so the button stays live
+    expect(c.turnActions.canForfeit()).toBe(true); // …but it is not a round deal, so the button stays live
   });
 
   // Card uuids are reused across rounds; the client pile must be cleared on a new deal or a

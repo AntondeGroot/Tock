@@ -10,23 +10,14 @@ import {
   OnInit,
   OnDestroy,
 } from '@angular/core';
-import {
-  GameStatePush,
-  MovesService,
-  CardsService,
-  Card as CardModel,
-  MoveRequest,
-  MoveResponse,
-  TradeAction,
-  TradeService,
-} from '../../api';
-import { finalize } from 'rxjs';
+import { GameStatePush, MovesService, MoveResponse, TradeAction, TradeService } from '../../api';
 import { BoardChoice } from './board-choice';
 import { tableLayout } from './cards/table-layout';
 import { PileSlot } from './cards/pile-slot';
 import { measuredHeight } from './geometry/measured-height';
 import { TurnStreak } from './turn/turn-streak';
 import { turnEdge } from './turn/turn-edge';
+import { TurnActions } from './turn/turn-actions';
 import { resolveGameSession } from '../../session';
 import { basePath } from '../../base-path';
 import { SoundService } from '../../sound.service';
@@ -62,7 +53,6 @@ import { TurnAlert } from '../turn-alert/turn-alert';
 import { largeBoardTop } from '../large-board/board-top';
 import { MoveRejection } from './feedback/move-rejected/move-rejection.service';
 import { TeamHandoff } from '../team-handoff/team-handoff.service';
-import { localRejectionKey, rejectionMessageKey } from './feedback/rejection-message';
 import { allPawnsHome, teammateOf } from './selection/team-control';
 import { TransitionSounds } from './feedback/transition-sounds';
 import { RoundCardsAnimator } from './cards/round/round-cards-animator';
@@ -137,7 +127,6 @@ export class Board implements OnInit, OnDestroy {
     this.transitionSounds.react(next, finishLandingsMs);
   }
   private readonly movesService = inject(MovesService);
-  private readonly cardsService = inject(CardsService);
   private readonly tradeService = inject(TradeService);
   protected readonly i18n = inject(Translations);
   protected readonly cardHints = inject(CardHints);
@@ -415,37 +404,18 @@ export class Board implements OnInit, OnDestroy {
   /** Your turn, once the board has settled: a buzz, and the large board's gold screen edge. */
   protected readonly turnAlert = new TurnAlert(this.isMyTurn, this.pawnAnimator, this.roundCards);
 
-  // Set while a play waits for the server's answer. A second click in that window used to send the
-  // same move again, and the two ran side by side on the server and broke the player's hand.
-  private readonly moveInFlight = signal(false);
-
-  // A trade is settled before you play on, also while its window is minimized to look at the board:
-  // a hand that changes halfway would leave the trade waiting for a card that is gone.
-  private readonly mayAct = computed(() => this.isMyTurn() && this.teamTrade.pending() === null);
-
-  // Held shut while pawns are still moving: a player who plays straight away has not yet seen where
-  // the last move left the pawns — a pawn that was just switched or sent home, say.
-  protected readonly canPlay = computed(
-    () =>
-      this.mayAct() &&
-      this.selection.isComplete() &&
-      !this.moveInFlight() &&
-      !this.pawnAnimator.moving(),
-  );
-
-  // The backend allows a forfeit only when the player has no legal move; when they
-  // do have one they must play it, so the Forfeit button is disabled. Defaults to
-  // enabled until a state with the flag arrives (don't lock the player out).
-  //
-  // Held shut while a new ROUND is still dealing in. The server computes `canForfeit`
-  // from the COMPLETE new hand and pushes it before the first card has landed, so an
-  // enabled Forfeit button would announce "nothing you're about to be dealt is
-  // playable" while the cards are still flying in — the reveal is the suspense.
-  // A team trade also flies a card into the hand, but that one you asked for and already know
-  // about — nothing to spoil there, so only a round deal holds the button shut.
-  protected readonly canForfeit = computed(
-    () => this.mayAct() && !this.roundCards.dealingNewRound() && (this.state()?.canForfeit ?? true),
-  );
+  /** Playing the selected card and forfeiting: when each is allowed, and doing it. */
+  protected readonly turnActions = new TurnActions({
+    session: this.session,
+    state: this.state,
+    isMyTurn: this.isMyTurn,
+    hand: this.hand,
+    selection: this.selection,
+    trade: this.teamTrade,
+    pawns: this.pawnAnimator,
+    cards: this.roundCards,
+    cardFly: this.cardFly,
+  });
 
   /** The card value currently hovered in the hand (drives the hint), or null. */
   private readonly hoveredCardValue = signal<number | null>(null);
@@ -502,70 +472,4 @@ export class Board implements OnInit, OnDestroy {
 
   protected readonly highlightForPawn1 = highlightForPawn1;
   protected readonly highlightForPawn2 = highlightForPawn2;
-
-  // Submit the current selection (the green "play card" button). The server
-  // re-derives the move type from the card + pawns, so we just send the pieces.
-  protected playCard(): void {
-    const card = this.selection.card();
-    const pawn1 = this.selection.pawn1();
-    if (!card || !pawn1 || !this.sessionId || !this.viewerId) return;
-    this.sound.play('buttonClick');
-
-    // Explain selections the server would reject with a bare 400 (no reason),
-    // instead of misreporting them as "not your turn".
-    const localKey = localRejectionKey(pawn1.tileNr, card.value);
-    if (localKey) {
-      this.rejection.show(this.i18n.t(localKey));
-      return;
-    }
-
-    const move = this.selection.moveRequest('MAKE_MOVE');
-    if (!move) return;
-    const handCard = this.hand().find((c) => c.uuid === card.id);
-    this.send(handCard, move);
-  }
-
-  private send(card: CardModel | undefined, move: MoveRequest): void {
-    if (!this.sessionId || !this.viewerId || this.moveInFlight()) return;
-    this.moveInFlight.set(true);
-    this.selection.clearPreview(); // stop the move preview while submitting
-    const from = this.cardFly.handSlotOf(card); // the hand slot the card flies from, if accepted
-    this.movesService
-      .makeMove(this.sessionId, this.viewerId, move)
-      .pipe(finalize(() => this.moveInFlight.set(false)))
-      .subscribe({
-        next: (response) => {
-          if (response.result === 'CAN_MAKE_MOVE') {
-            this.selection.resetAfterMove(); // accepted → only the first pawn stays selected
-            this.cardFly.ownPlay(from, card);
-          } else {
-            // Rejected by the rules (still a 200): explain why, and keep the
-            // selection so the player can adjust it.
-            this.rejection.show(
-              this.i18n.t(
-                rejectionMessageKey(response.rejectionReason),
-                response.rejectionDetail ?? '',
-              ),
-            );
-          }
-        },
-        error: () => {
-          // 400 — typically not your turn (or a stale double-submit).
-          this.rejection.show(this.i18n.t('moveRejectedNotYourTurn'));
-        },
-      });
-  }
-
-  // Forfeit the turn (the amber forfeit button) — DELETE /cards/{session}/{player}.
-  protected forfeit(): void {
-    if (!this.sessionId || !this.viewerId) return;
-    this.sound.play('buttonClick');
-    this.cardsService.playerForfeits(this.sessionId, this.viewerId).subscribe({
-      error: () => {
-        /* fire-and-forget: errors are non-critical here */
-      },
-    });
-    this.selection.clear();
-    this.cardFly.ownForfeit(); // the hand empties onto the pile, one card at a time
-  }
 }
