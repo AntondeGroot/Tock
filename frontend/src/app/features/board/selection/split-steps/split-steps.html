@@ -33,4 +33,7 @@
     />
     <button type="button" class="pawn-step-btn" (click)="step2(1)">+</button>
   </div>
+  @if (tip()) {
+    <p class="pawn-steps__tip">{{ tip() }}</p>
+  }
 </div>

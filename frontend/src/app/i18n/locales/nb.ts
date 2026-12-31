@@ -9,6 +9,7 @@ export const nb: Dictionary = {
   send: 'Send',
   pawn1: 'Brikke 1',
   pawn2: 'Brikke 2',
+  splitCaptureTip: 'Slå en brikke? Trykk på den for å stille inn stegene.',
   confirmLeaveGame: 'Er du sikker på at du vil forlate spillet?',
   confirmLeaveYes: 'Forlat',
   confirmLeaveNo: 'Bli',

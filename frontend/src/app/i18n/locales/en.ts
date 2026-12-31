@@ -10,6 +10,7 @@ export const en: Dictionary = {
   send: 'Send',
   pawn1: 'Pawn 1',
   pawn2: 'Pawn 2',
+  splitCaptureTip: 'Capture a pawn? Tap it to set the steps.',
   confirmLeaveGame: 'Are you sure you want to leave the game?',
   confirmLeaveYes: 'Leave',
   confirmLeaveNo: 'Stay',
