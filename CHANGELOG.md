@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.5.0](https://github.com/AntondeGroot/Tock/compare/v3.4.0...v3.5.0) (2026-12-31)
+
+
+### Features
+
+* show a tip that tapping a pawn sets the Seven's steps ([#973](https://github.com/AntondeGroot/Tock/issues/973)) ([43af0c1](https://github.com/AntondeGroot/Tock/commit/43af0c1d32e08f6aeb8600eb2ecfb80b02cdf1df))
+* skip pawns that can't move when choosing one by keyboard ([#970](https://github.com/AntondeGroot/Tock/issues/970)) ([d48c565](https://github.com/AntondeGroot/Tock/commit/d48c56543b466ec9006a4e1f1a4cbfc5f8977789))
+* split a Seven to capture the enemy pawn you click ([#972](https://github.com/AntondeGroot/Tock/issues/972)) ([baa5f83](https://github.com/AntondeGroot/Tock/commit/baa5f83c3b159670f4b311a21a1932e635fcb6f0))
+
 ## [3.4.0](https://github.com/AntondeGroot/Tock/compare/v3.3.0...v3.4.0) (2026-12-28)
 
 
