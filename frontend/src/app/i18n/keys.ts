@@ -22,6 +22,7 @@ export type TranslationKey =
   | 'send'
   | 'pawn1'
   | 'pawn2'
+  | 'splitCaptureTip'
   | 'confirmLeaveGame'
   | 'confirmLeaveYes'
   | 'confirmLeaveNo'

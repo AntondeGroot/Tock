@@ -9,6 +9,7 @@ export const de: Dictionary = {
   send: 'Senden',
   pawn1: 'Figur 1',
   pawn2: 'Figur 2',
+  splitCaptureTip: 'Figur schlagen? Antippen stellt die Schritte ein.',
   confirmLeaveGame: 'Möchtest du das Spiel wirklich verlassen?',
   confirmLeaveYes: 'Verlassen',
   confirmLeaveNo: 'Bleiben',

@@ -9,6 +9,7 @@ export const fr: Dictionary = {
   send: 'Envoyer',
   pawn1: 'Pion 1',
   pawn2: 'Pion 2',
+  splitCaptureTip: 'Capturer un pion ? Touche-le pour régler les pas.',
   confirmLeaveGame: 'Êtes-vous sûr de vouloir quitter le jeu ?',
   confirmLeaveYes: 'Quitter',
   confirmLeaveNo: 'Rester',
