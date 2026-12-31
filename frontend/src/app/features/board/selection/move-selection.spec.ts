@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { Card as CardModel, MoveRequest, MovesService, TestMoveResponse } from '../../../api';
 import { TranslationKey } from '../../../i18n/translations';
 import { MoveSelection, SelectableState } from './move-selection';
@@ -8,10 +8,14 @@ const SESSION = { sessionId: 's1', playerId: '1' };
 const VIEWER = '1';
 const PAWN_KEY = '1:0';
 const FIVE: CardModel = { uuid: 5, suit: 0, value: 5 };
+const SEVEN: CardModel = { uuid: 7, suit: 0, value: 7 };
+const JACK: CardModel = { uuid: 11, suit: 0, value: 11 };
 
 /** Records every move check so a test can count how often the board asked the server. */
 class FakeMovesService {
   readonly sent: MoveRequest[] = [];
+  /** What the next checks are answered with: at once, and no recommended steps, unless changed. */
+  answer: Observable<TestMoveResponse> = of({ tiles: [] });
 
   checkMove(
     _sessionId: string,
@@ -19,7 +23,7 @@ class FakeMovesService {
     move: MoveRequest,
   ): Observable<TestMoveResponse> {
     this.sent.push(move);
-    return of({ tiles: [] });
+    return this.answer;
   }
 }
 
@@ -35,7 +39,10 @@ describe('MoveSelection', () => {
     selection = new MoveSelection(
       moves as unknown as MovesService,
       SESSION,
-      (id) => ({ pawnId: { playerId: VIEWER, pawnNr: Number(id.split(':')[1]) } }),
+      (id) => {
+        const [playerId, pawnNr] = id.split(':');
+        return { pawnId: { playerId, pawnNr: Number(pawnNr) } };
+      },
       (message) => notices.push(message),
     );
   });
@@ -80,5 +87,83 @@ describe('MoveSelection', () => {
     selection.sync(pushWithPawnOn(3, 1));
 
     expect(moves.sent).toHaveLength(1);
+  });
+
+  /**
+   * The viewer holding `hand`, with two pawns and an opponent on the board, by default out of
+   * range: for that the server recommends no steps, as the fake one does.
+   */
+  const pushWithOpponent = (hand: CardModel[], opponentTile = 14): void =>
+    selection.sync({
+      ...pushWithPawnOn(2),
+      seatedPlayerIds: [VIEWER, '2'],
+      pawns: [
+        { id: PAWN_KEY, playerId: VIEWER, tileNr: 2 },
+        { id: '1:1', playerId: VIEWER, tileNr: 4 },
+        { id: '2:0', playerId: '2', tileNr: opponentTile },
+      ],
+      hand,
+    });
+
+  /** That same board, with the Seven picked and split over both pawns. */
+  const splitSevenWithOpponent = (hand: CardModel[], opponentTile?: number): void => {
+    pushWithOpponent(hand, opponentTile);
+    selection.selectCard(SEVEN.uuid);
+    selection.selectPawn(PAWN_KEY);
+    selection.selectPawn('1:1');
+    expect(selection.splitVisible()).toBe(true);
+  };
+
+  it('picks the Jack when an opponent is clicked that no split can capture', () => {
+    splitSevenWithOpponent([SEVEN, JACK]);
+
+    selection.selectPawn('2:0');
+
+    // The server was asked about a capture first; only its "no" makes this a switch.
+    expect(moves.sent.map((m) => m.targetPawnId)).toContainEqual({ playerId: '2', pawnNr: 0 });
+    expect(selection.cardUuid()).toBe(JACK.uuid);
+    expect(selection.pawn2Id()).toBe('2:0');
+  });
+
+  it('keeps the split when an opponent is clicked that it cannot capture, without a Jack', () => {
+    splitSevenWithOpponent([SEVEN, FIVE]);
+    selection.setStepsPawn1('2'); // the player's own division, not the default
+
+    selection.selectPawn('2:0');
+
+    expect(moves.sent.map((m) => m.targetPawnId)).toContainEqual({ playerId: '2', pawnNr: 0 });
+    expect(selection.cardUuid()).toBe(SEVEN.uuid);
+    expect([selection.pawn1Id(), selection.pawn2Id()]).toEqual([PAWN_KEY, '1:1']);
+    expect([selection.stepsPawn1(), selection.stepsPawn2()].map(Number)).toEqual([2, 5]);
+  });
+
+  // A Seven the player never clicked is let go of as soon as the pawns no longer call for it, so an
+  // opponent's pawn could take the whole split with it.
+  it('keeps the split when the Seven was picked by clicking two own pawns', () => {
+    pushWithOpponent([SEVEN, FIVE]);
+    selection.selectPawn(PAWN_KEY);
+    selection.selectPawn('1:1');
+    expect(selection.cardUuid()).toBe(SEVEN.uuid); // picked by the game
+    selection.setStepsPawn1('2');
+
+    selection.selectPawn('2:0');
+
+    expect(selection.cardUuid()).toBe(SEVEN.uuid);
+    expect([selection.pawn1Id(), selection.pawn2Id()]).toEqual([PAWN_KEY, '1:1']);
+    expect([selection.stepsPawn1(), selection.stepsPawn2()]).toEqual([2, 5]);
+  });
+
+  it('ignores a capturing split that arrives after the player set the steps', () => {
+    splitSevenWithOpponent([SEVEN], 5); // 3 ahead of the first pawn
+    const lateAnswer = new Subject<TestMoveResponse>();
+    moves.answer = lateAnswer;
+    selection.selectPawn('2:0');
+    expect(moves.sent.at(-1)?.targetPawnId).toEqual({ playerId: '2', pawnNr: 0 });
+
+    moves.answer = of({ tiles: [] });
+    selection.setStepsPawn1('2');
+    lateAnswer.next({ tiles: [], recommendedStepsPawn1: 3, recommendedStepsPawn2: 4 });
+
+    expect([selection.stepsPawn1(), selection.stepsPawn2()]).toEqual([2, 5]);
   });
 });

@@ -6,6 +6,7 @@ import static com.adg.openapi.model.TempMessageType.MAKE_MOVE;
 import adg.keezen.GameRegistry;
 import adg.keezen.GameSession;
 import adg.processing.MoveDispatch;
+import adg.processing.legal.CapturingSplit;
 import adg.processing.legal.SevenSplitRecommender;
 import adg.services.bots.BotTurnDriver;
 import adg.services.sse.SseEmitterService;
@@ -55,11 +56,14 @@ public class MovesApiDelegateImpl implements MovesApiDelegate {
       testMoveResponse.addBlockedTilesItem(move.getBlockedTile());
     }
 
-    // For a 7-split, suggest the allocation that lands a pawn deepest in the finish (the obvious
-    // intent). Pawn order is preserved and only valid splits are suggested; null when N/A.
+    // For a 7-split, suggest the allocation that captures the pawn the player pointed at, or else
+    // the one that lands a pawn deepest in the finish (the obvious intent). Pawn order is preserved
+    // and only valid splits are suggested; null when N/A.
     GameSession session = GameRegistry.getGame(sessionId);
     if (session != null) {
-      int[] recommended = SevenSplitRecommender.recommend(session.getGameState(), moveRequest);
+      int[] recommended = moveRequest.getTargetPawnId() != null
+          ? CapturingSplit.find(session.getGameState(), moveRequest)
+          : SevenSplitRecommender.recommend(session.getGameState(), moveRequest);
       if (recommended != null) {
         testMoveResponse.setRecommendedStepsPawn1(recommended[0]);
         testMoveResponse.setRecommendedStepsPawn2(recommended[1]);

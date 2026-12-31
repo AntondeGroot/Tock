@@ -1,9 +1,11 @@
 package adg.processing.legal;
 
+import static com.adg.openapi.model.MoveType.SPLIT;
 import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 
 import adg.keezen.GameState;
 import adg.processing.ProcessOnMove;
+import adg.processing.ProcessOnSplit;
 import com.adg.openapi.model.MoveRequest;
 import com.adg.openapi.model.MoveResponse;
 import com.adg.openapi.model.MoveType;
@@ -32,5 +34,21 @@ final class MoveChecks {
     MoveResponse resp = new MoveResponse();
     ProcessOnMove.process(gs, req, resp);
     return resp;
+  }
+
+  /** Check the 7-split of {@code base}'s card and pawns with this division of the steps. */
+  static MoveResponse checkSplit(GameState gs, MoveRequest base, int steps1, int steps2) {
+    MoveRequest split = new MoveRequest();
+    split.setPlayerId(base.getPlayerId());
+    split.setCardId(base.getCardId());
+    split.setPawn1Id(base.getPawn1Id());
+    split.setPawn2Id(base.getPawn2Id());
+    split.setStepsPawn1(steps1);
+    split.setStepsPawn2(steps2);
+    split.setMoveType(SPLIT);
+    split.setTempMessageType(CHECK_MOVE);
+    MoveResponse response = new MoveResponse();
+    ProcessOnSplit.process(gs, split, response);
+    return response;
   }
 }

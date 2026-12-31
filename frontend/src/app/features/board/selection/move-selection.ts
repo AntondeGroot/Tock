@@ -8,6 +8,8 @@ import { TranslationKey } from '../../../i18n/translations';
 
 /** The King: picking it picks a pawn in the nest too (see PawnAndCardSelection.setCard). */
 const KING = 13;
+/** The Jack: it switches a pawn of the viewer's with someone else's. */
+const JACK = 11;
 
 const toSelCard = (card: CardModel): SelCard => ({ id: card.uuid, value: card.value });
 
@@ -166,7 +168,28 @@ export class MoveSelection {
     if (this.card()?.value === KING && !this.pawn1()) this.notify('kingNoPawnInNest');
   }
 
+  /**
+   * A click on a pawn. With a Seven split over two pawns, clicking an opponent's pawn divides the
+   * steps to capture it; when no split does, a Jack in hand is picked to switch with it instead.
+   */
   selectPawn(id: string): void {
+    const target = this.splitVisible() && !this.isControllable(id) ? this.findPawn(id) : undefined;
+    if (target) this.preview.splitToCapture(target.pawnId, () => this.switchByJack(id));
+    else this.addPawn(id);
+  }
+
+  /** Pick the Jack to switch with this pawn. Without one, the split keeps the steps it has. */
+  private switchByJack(id: string): void {
+    if (this.playableCards().some((c) => c.value === JACK)) this.addPawn(id);
+    else this.preview.refresh();
+  }
+
+  private isControllable(pawnId: string): boolean {
+    const owner = this.state?.pawns.find((p) => p.id === pawnId)?.playerId;
+    return owner != null && (this.state?.controllablePlayerIds ?? []).includes(owner);
+  }
+
+  private addPawn(id: string): void {
     this.selection.addPawnById(id);
     this.changed();
     this.preview.refresh();

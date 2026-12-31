@@ -226,6 +226,11 @@ public final class GameState {
     return teamPlayRules.mayControlPawn(moverId, pawn);
   }
 
+  /** Whether two players are on one team; never when teams are off. */
+  public boolean sameTeam(String playerA, String playerB) {
+    return roster.sameTeam(playerA, playerB);
+  }
+
   // ── Team card trade (step 5) ──────────────────────────────────────────────
 
   public void setTeamCardTrade(boolean teamCardTrade) {

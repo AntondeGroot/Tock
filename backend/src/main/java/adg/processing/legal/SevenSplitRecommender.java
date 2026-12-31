@@ -3,7 +3,6 @@ package adg.processing.legal;
 import static adg.util.CardValueCheck.isSeven;
 import static com.adg.openapi.model.MoveResult.CAN_MAKE_MOVE;
 import static com.adg.openapi.model.MoveType.SPLIT;
-import static com.adg.openapi.model.TempMessageType.CHECK_MOVE;
 
 import adg.keezen.GameState;
 import adg.processing.ProcessOnSplit;
@@ -79,7 +78,7 @@ public final class SevenSplitRecommender {
     }
     int s1 = steps1;
     int s2 = 7 - s1;
-    if (!isValidSplit(gs, request, cardId, s1, s2)) {
+    if (!isValidSplit(gs, request, s1, s2)) {
       return null;
     }
     return new int[] {s1, s2};
@@ -160,18 +159,8 @@ public final class SevenSplitRecommender {
    * tile pawn1 just left. (Checking each pawn alone against the current board would reject that.)
    */
   private static boolean isValidSplit(
-      GameState gs, MoveRequest base, int cardId, int steps1, int steps2) {
-    MoveRequest split = new MoveRequest();
-    split.setPlayerId(base.getPlayerId());
-    split.setCardId(cardId);
-    split.setPawn1Id(base.getPawn1Id());
-    split.setPawn2Id(base.getPawn2Id());
-    split.setStepsPawn1(steps1);
-    split.setStepsPawn2(steps2);
-    split.setMoveType(SPLIT);
-    split.setTempMessageType(CHECK_MOVE);
-    MoveResponse response = new MoveResponse();
-    ProcessOnSplit.process(gs, split, response);
+      GameState gs, MoveRequest base, int steps1, int steps2) {
+    MoveResponse response = MoveChecks.checkSplit(gs, base, steps1, steps2);
     return CAN_MAKE_MOVE.equals(response.getResult());
   }
 

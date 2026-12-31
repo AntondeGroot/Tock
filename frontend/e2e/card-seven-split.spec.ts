@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setOnlyCard, setPawn } from './support/seed';
+import { setHand, setOnlyCard, setPawn } from './support/seed';
 import { openBoard, clickPawn, handCard, pawnCentre, waitPawnSettled, dist } from './support/steps';
 
 // Rewrite of CardSevenSplit_IT: the step-box/model desync regression. After the
@@ -98,6 +98,78 @@ test.describe('playing a 7-split', () => {
     await clickPawn(page, 'player0:0');
     await expect(page.locator('ct-card.card.selected')).toHaveCount(0);
 
+    await page.context().close();
+  });
+});
+
+test.describe('capturing with a 7-split', () => {
+  test('clicking an opponent in range sets the steps that capture it', async ({ browser }) => {
+    const { page } = await openBoard(browser, {
+      setup: async (api, s) => {
+        await setPawn(api, s, 'player0', 0, 'player0', 2);
+        await setPawn(api, s, 'player0', 1, 'player0', 8);
+        await setPawn(api, s, 'player1', 0, 'player0', 5); // 3 ahead of pawn 0, behind pawn 1
+        await setOnlyCard(api, s, 'player0', 7);
+      },
+    });
+    const box1 = page.locator('.pawn-steps__input').first();
+    const box2 = page.locator('.pawn-steps__input').nth(1);
+    const opponentTile = await pawnCentre(page, 'player1:0');
+
+    await handCard(page, 7).dispatchEvent('click');
+    await clickPawn(page, 'player0:0');
+    await clickPawn(page, 'player0:1');
+    await expect(box1).not.toHaveValue('3'); // so the 3 below comes from the click
+    await clickPawn(page, 'player1:0');
+    await expect(box1).toHaveValue('3');
+    await expect(box2).toHaveValue('4');
+
+    const play = page.locator('.send-button');
+    await expect(play).toBeEnabled();
+    await play.click();
+
+    // Pawn 0 now stands where the opponent stood, and the opponent is gone from there.
+    await expect
+      .poll(async () => dist(await pawnCentre(page, 'player0:0'), opponentTile))
+      .toBeLessThan(5);
+    await expect
+      .poll(async () => dist(await pawnCentre(page, 'player1:0'), opponentTile))
+      .toBeGreaterThan(20);
+    await page.context().close();
+  });
+
+  test('clicking a teammate in range switches with it by Jack instead', async ({ browser }) => {
+    const { page } = await openBoard(browser, {
+      players: 4,
+      gameOptions: { teamPlay: true }, // player2 sits opposite player0: their teammate
+      setup: async (api, s) => {
+        await setPawn(api, s, 'player0', 0, 'player0', 2);
+        await setPawn(api, s, 'player0', 1, 'player0', 8);
+        await setPawn(api, s, 'player2', 0, 'player0', 5); // where an opponent would be captured
+        await setHand(api, s, 'player0', [7, 11]);
+      },
+    });
+    const ownTile = await pawnCentre(page, 'player0:0');
+    const teammateTile = await pawnCentre(page, 'player2:0');
+
+    await handCard(page, 7).dispatchEvent('click');
+    await clickPawn(page, 'player0:0');
+    await clickPawn(page, 'player0:1');
+    await expect(page.locator('.pawn-steps__input').first()).toBeVisible();
+    await clickPawn(page, 'player2:0');
+    await expect(handCard(page, 11)).toHaveClass(/selected/);
+
+    const play = page.locator('.send-button');
+    await expect(play).toBeEnabled();
+    await play.click();
+
+    // The two pawns trade places; the teammate is not sent home.
+    await expect
+      .poll(async () => dist(await pawnCentre(page, 'player0:0'), teammateTile))
+      .toBeLessThan(5);
+    await expect
+      .poll(async () => dist(await pawnCentre(page, 'player2:0'), ownTile))
+      .toBeLessThan(5);
     await page.context().close();
   });
 });
