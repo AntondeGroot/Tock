@@ -221,7 +221,7 @@
             [color2]="pawn2Highlight()"
             [label1]="i18n.t('pawn1')"
             [label2]="i18n.t('pawn2')"
-            [tip]="cardHints.visible() ? i18n.t('splitCaptureTip') : ''"
+            [tip]="i18n.t('splitCaptureTip')"
             (steps1Change)="selection.setStepsPawn1($event)"
             (steps2Change)="selection.setStepsPawn2($event)"
           />
@@ -243,7 +243,7 @@
             [color2]="pawn2Highlight()"
             [label1]="i18n.t('pawn1')"
             [label2]="i18n.t('pawn2')"
-            [tip]="cardHints.visible() ? i18n.t('splitCaptureTip') : ''"
+            [tip]="i18n.t('splitCaptureTip')"
             (steps1Change)="selection.setStepsPawn1($event)"
             (steps2Change)="selection.setStepsPawn2($event)"
           />

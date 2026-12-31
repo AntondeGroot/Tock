@@ -22,7 +22,7 @@ export class SplitSteps {
   readonly color2 = input<string | undefined>(undefined);
   readonly label1 = input<string>('');
   readonly label2 = input<string>('');
-  /** A line of advice under the boxes; empty shows none. */
+  /** How to use the boxes, in a line under them. */
   readonly tip = input<string>('');
 
   /** The requested step count, raw — the selection parses it and wraps 8 → 0 and −1 → 7. */

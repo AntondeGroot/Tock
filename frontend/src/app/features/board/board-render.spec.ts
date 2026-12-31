@@ -103,6 +103,26 @@ describe('Board rendering (Board_IT / MobileLocale_IT)', () => {
     expect(q('.play.play--no-hints')).toBe(1);
   });
 
+  // The tip explains the steps boxes, not a card, so the card hints setting has no say in it.
+  it('shows how to capture with a split Seven, also with card hints turned off', () => {
+    onTestFinished(() => {
+      document.cookie = 'cardHints=; path=/; max-age=0';
+      document.cookie = 'cardHintsDecided=; path=/; max-age=0';
+    });
+    const click = (testId: string): void => {
+      fixture.nativeElement.querySelector(`[data-testid="${testId}"]`).click();
+      fixture.detectChanges();
+    };
+    TestBed.inject(CardHints).setVisible(false);
+
+    click('card-7');
+    click('pawn-0:0');
+    click('pawn-0:1');
+
+    const tip = fixture.nativeElement.querySelector('.pawn-steps__tip');
+    expect(tip?.textContent).toBe('Capture a pawn? Tap it to set the steps.');
+  });
+
   // A colour picked in Settings must show on the board at once — the player is looking at it to see
   // whether the new colour is easier to tell apart. Nothing new comes from the server for that, so
   // the board has to follow the pick by itself.
