@@ -826,6 +826,11 @@ components:
           type: integer
         stepsPawn2:
           type: integer
+        targetPawnId:
+          description: |
+            Only when checking a 7-split: the opponent's pawn to capture. The recommended steps in
+            the answer are then a split that sends it home, or absent when no split does.
+          $ref: '#/components/schemas/PawnId'
         tempMessageType:
           description: only temporary, to give it test/make_move functionality in order to make the switch to openapi easier
           $ref: '#/components/schemas/TempMessageType'
@@ -904,6 +909,7 @@ components:
         # For a 7-split: the recommended step allocation that lands a pawn deepest in the finish.
         # Only set when the selection is a valid 7-split and at least one allocation reaches the
         # finish; otherwise omitted (client keeps its 0/7 default). Pawn order is never changed.
+        # When the request names a targetPawnId: a split that captures that pawn, or omitted.
         recommendedStepsPawn1:
           type: integer
         recommendedStepsPawn2:

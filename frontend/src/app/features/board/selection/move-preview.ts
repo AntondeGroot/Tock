@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { MoveRequest, MovesService } from '../../../api';
+import { MoveRequest, MovesService, PawnId } from '../../../api';
 import { GameSessionRef } from '../../../session';
 import { PawnAndCardSelection } from './pawn-and-card-selection';
 
@@ -79,6 +79,34 @@ export class MovePreview {
         /* fire-and-forget: errors are non-critical here */
       },
     });
+  }
+
+  /**
+   * Divide the steps of the selected 7-split so that one of its pawns captures the target, and
+   * preview that. Calls `otherwise` when no split does.
+   */
+  splitToCapture(targetPawnId: PawnId, otherwise: () => void): void {
+    const { sessionId, playerId } = this.session;
+    const move = this.moveRequest('CHECK_MOVE');
+    if (!move || !sessionId || !playerId) {
+      otherwise();
+      return;
+    }
+    this.pendingCheck?.unsubscribe();
+    this.pendingCheck = this.moves
+      .checkMove(sessionId, playerId, { ...move, targetPawnId })
+      .subscribe({
+        next: ({ recommendedStepsPawn1: steps }) => {
+          if (steps == null) {
+            otherwise();
+            return;
+          }
+          this.selection.setNrStepsPawn1ForSplit(String(steps));
+          this.selectionChanged();
+          this.refresh();
+        },
+        error: otherwise,
+      });
   }
 
   /**
