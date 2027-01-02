@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.0](https://github.com/AntondeGroot/Tock/compare/v3.5.0...v3.6.0) (2027-01-02)
+
+
+### Features
+
+* always show the Seven's capture tip, also with card hints off ([#974](https://github.com/AntondeGroot/Tock/issues/974)) ([1b31337](https://github.com/AntondeGroot/Tock/commit/1b313378754d29d1fc0a985ac28f6914ca58fa24))
+
 ## [3.5.0](https://github.com/AntondeGroot/Tock/compare/v3.4.0...v3.5.0) (2026-12-31)
 
 
