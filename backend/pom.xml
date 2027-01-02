@@ -228,7 +228,7 @@
       <plugin>
         <groupId>org.openapitools</groupId>
         <artifactId>openapi-generator-maven-plugin</artifactId>
-        <version>7.28.0</version>
+        <version>7.29.0</version>
         <configuration>
           <output>${project.build.directory}/generated-sources/openapi</output>
         </configuration>
